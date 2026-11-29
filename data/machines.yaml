@@ -456,6 +456,8 @@ machines:
           port: 80
           scheme: http
           siteMonitor: ""
+          credentials:
+            username: admin
       tailscale:
         enabled: false
         service_cluster: syd

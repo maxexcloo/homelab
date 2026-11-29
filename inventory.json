@@ -587,6 +587,9 @@
       "username": "syd-backups"
     },
     "slzb-06m/management": {
+      "credentials": {
+        "username": "admin"
+      },
       "description": "Zigbee Ethernet Adapter",
       "group": "Smart Home",
       "hostnames": ["slzb-06m.mbk.excloo.net"],
