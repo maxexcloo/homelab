@@ -56,6 +56,10 @@ Run `mise run hosts:ignition mercury` to render Mercury's installation file into
 `Workstation: mercury.mbk.excloo.net` login from a reviewed apply. Password
 changes in 1Password do not update an installed host.
 
+To retire a systemd unit, sync it with `enabled: false` before removing its
+entry and file. To remove a formerly managed file from a host, drop its source
+and list the absolute path in that machine's `retired_files` until sync succeeds.
+
 On Cloudflare Tunnel hosts, run this once after syncing their configuration:
 
 ```shell

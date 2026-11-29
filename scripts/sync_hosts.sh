@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Syncs every host's generated files from the `hosts` output and its Butane
-# trees, or those of the hosts named as arguments.
+# Syncs generated files, host trees and units for all targets or the named hosts.
 set -euo pipefail
 
 # Runs as root on the host from the uploaded staging directory.
@@ -17,6 +16,14 @@ install_files() {
       changed=true
     fi
   done < <(find . -type f)
+
+  while IFS= read -r path; do
+    if [[ -e "${path}" || -L "${path}" ]]; then
+      rm -- "${path}"
+      echo "Removed ${path}"
+      changed=true
+    fi
+  done <../retired-files
 
   if [[ "${changed}" == true ]]; then
     systemctl daemon-reload
@@ -40,30 +47,44 @@ fi
 
 hosts_json="$(fnox exec -- tofu output -json hosts)"
 inventory_json="$(scripts/read_inventory.sh)"
+generated_hosts="$(jq -c 'keys' <<<"${hosts_json}")"
+sync_targets="$(jq -c --argjson generated_hosts "${generated_hosts}" '
+  .machines | with_entries(
+    select(
+      .key as $name |
+      ($generated_hosts | index($name) != null) or
+      ((.value.butane.trees // []) | length > 0) or
+      ((.value.butane.units // []) | length > 0) or
+      ((.value.retired_files // []) | length > 0)
+    ) |
+    .value |= "\(.username)@\(.fqdn)"
+  )
+' <<<"${inventory_json}")"
 staging_root="$(mktemp -d)"
 trap 'rm -rf -- "${staging_root}"' EXIT
 
 if (($# == 0)); then
-  names="$(jq -r 'keys[]' <<<"${hosts_json}")"
-  # Host names contain no whitespace.
-  # shellcheck disable=SC2086
-  set -- ${names}
+  while IFS= read -r name; do
+    set -- "$@" "${name}"
+  done < <(jq -r 'keys[]' <<<"${sync_targets}")
 fi
 
 skipped=()
 for name in "$@"; do
-  address="$(jq -er --arg name "${name}" '.[$name].address' <<<"${hosts_json}")"
+  address="$(jq -er --arg name "${name}" '.[$name] // error("No sync target named \($name)")' <<<"${sync_targets}")"
+  files="$(jq -c --arg name "${name}" '.[$name].files // {}' <<<"${hosts_json}")"
   staging="${staging_root}/${name}"
   mkdir -p "${staging}/root"
   cp "${BASH_SOURCE[0]}" "${staging}/sync_hosts.sh"
-  jq --arg name "${name}" '.[$name].files | with_entries(.value = (.value.user.name // "root"))' <<<"${hosts_json}" >"${staging}/owners"
+  jq 'with_entries(.value = (.value.user.name // "root"))' <<<"${files}" >"${staging}/owners"
+  jq -r --arg name "${name}" '.machines[$name].retired_files[]?' <<<"${inventory_json}" >"${staging}/retired-files"
   jq -r --arg name "${name}" '.machines[$name].butane.units[]? | [.name, .enabled] | @tsv' <<<"${inventory_json}" >"${staging}/units"
 
   while IFS=$'\t' read -r path mode; do
     mkdir -p "$(dirname "${staging}/root${path}")"
-    jq -j --arg name "${name}" --arg path "${path}" '.[$name].files[$path].content' <<<"${hosts_json}" >"${staging}/root${path}"
+    jq -j --arg path "${path}" '.[$path].content' <<<"${files}" >"${staging}/root${path}"
     chmod "${mode}" "${staging}/root${path}"
-  done < <(jq -r --arg name "${name}" '.[$name].files | to_entries[] | [.key, .value.mode] | @tsv' <<<"${hosts_json}")
+  done < <(jq -r 'to_entries[] | [.key, .value.mode] | @tsv' <<<"${files}")
 
   while IFS=$'\t' read -r source path; do
     mkdir -p "${staging}/root${path}"
@@ -77,7 +98,9 @@ for name in "$@"; do
     continue
   fi
   # Runs through bash, as login shells may be fish.
-  ssh -t "${address}" bash -c "'sudo bash .cache/homelab-sync/sync_hosts.sh --install; status=\$?; rm -rf .cache/homelab-sync; exit \$status'"
+  if ! ssh -t "${address}" bash -c "'sudo bash .cache/homelab-sync/sync_hosts.sh --install; status=\$?; rm -rf .cache/homelab-sync; exit \$status'"; then
+    skipped+=("${name}")
+  fi
 done
 
 if ((${#skipped[@]} > 0)); then
