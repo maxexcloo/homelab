@@ -64,7 +64,7 @@ while IFS= read -r cluster; do
         cp "${talos_file}" "${talosconfig_path}"
       fi
     fi
-    TALOSCONFIG_SOURCE="${talos_file}" yq -i '.contexts *= load(strenv(TALOSCONFIG_SOURCE)).contexts' "${talosconfig_path}"
+    TALOSCONFIG_SOURCE="${talos_file}" yq -i '.contexts = (.contexts + load(strenv(TALOSCONFIG_SOURCE)).contexts)' "${talosconfig_path}"
   else
     echo "    (warning: no talosconfig found for cluster ${cluster})" >&2
   fi
