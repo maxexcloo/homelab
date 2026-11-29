@@ -18,6 +18,10 @@ locals {
     }
   ]...)
 
+  truenas_dataset_mountpoints = {
+    for key, dataset in merge(truenas_dataset.nested, truenas_dataset.top_level) : key => dataset.mountpoint
+  }
+
   truenas_datasets = merge([
     for target, storage in local.storage : {
       for path, dataset in storage.datasets : "${target}/${path}" => merge(dataset, {
@@ -460,7 +464,7 @@ resource "truenas_smb_share" "dataset" {
   abe      = true
   name     = each.value.name
   options  = try(each.value.options, null)
-  path     = merge(truenas_dataset.nested, truenas_dataset.top_level)[each.key].mountpoint
+  path     = local.truenas_dataset_mountpoints[each.key]
   provider = truenas.hosts[each.value.target]
   purpose  = try(each.value.purpose, "DEFAULT_SHARE")
 
