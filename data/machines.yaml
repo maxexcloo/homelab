@@ -175,6 +175,7 @@ machines:
         syncthing:
           description: File Synchronisation
           icon: sh-syncthing
+          monitoring_name: Syncthing (mbk-luna)
           name: Syncthing (Luna)
           path: /app/a0d7b954_syncthing
           port: 443
@@ -232,6 +233,7 @@ machines:
         syncthing:
           description: File Synchronisation
           icon: sh-syncthing
+          monitoring_name: Syncthing (mbk-mars)
           name: Syncthing (Mars)
           port: 8384
           scheme: http
@@ -269,6 +271,7 @@ machines:
           description: Browser Automation
           dns_record: true
           icon: https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico
+          monitoring_name: Agent Browser
           name: Agent Browser (Mercury)
           port: 443
           scheme: https
@@ -284,6 +287,7 @@ machines:
           description: File Synchronisation
           dns_record: true
           icon: sh-syncthing
+          monitoring_name: Syncthing (mbk-mercury)
           name: Syncthing (Mercury)
           port: 443
           scheme: https
