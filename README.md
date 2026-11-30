@@ -112,6 +112,9 @@ These TrueNAS settings stay under native management:
 
 ## Workstation Access
 
+After `mise run sync:clusters`, use `kubectl --kubeconfig ~/.kube/homelab/syd.yaml`
+for the Sydney cluster, or set `KUBECONFIG` to that file.
+
 After `mise run sync:ssh`, add this near the start of `~/.ssh/config`:
 
 ```sshconfig
