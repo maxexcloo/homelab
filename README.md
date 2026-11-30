@@ -60,10 +60,12 @@ To retire a systemd unit, sync it with `enabled: false` before removing its
 entry and file. To remove a formerly managed file from a host, drop its source
 and list the absolute path in that machine's `retired_files` until sync succeeds.
 
-On Cloudflare Tunnel hosts, run this once after syncing their configuration:
+On Cloudflare Tunnel hosts, enable the service after the first sync and restart
+it after syncing a changed token or unit:
 
 ```shell
-sudo /usr/bin/cloudflared service install --no-update-service
+sudo systemctl enable --now cloudflared.service
+sudo systemctl restart cloudflared.service
 ```
 
 ## Cluster Upgrades
