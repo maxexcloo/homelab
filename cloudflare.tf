@@ -119,30 +119,18 @@ locals {
     name => one(groups.result).id
   }
 
-  cloudflare_tunnel_credentials = {
-    for name, tunnel in data.cloudflare_zero_trust_tunnel_cloudflared_token.cluster : name => jsondecode(base64decode(tunnel.token))
-    if contains(["bazzite", "ucore"], try(local.machines[name].platform, ""))
-  }
-
   cloudflare_tunnel_files = {
-    for name, credentials in local.cloudflare_tunnel_credentials : name => {
-      "/etc/cloudflared/config.yml" = {
-        content = yamlencode({
-          credentials-file = "/etc/cloudflared/credentials.json"
-          tunnel           = credentials.t
-        })
-        mode = "0644"
+    for name, tunnel in data.cloudflare_zero_trust_tunnel_cloudflared_token.cluster : name => {
+      "/etc/cloudflared/token" = {
+        content = tunnel.token
+        mode    = "0600"
       }
-      "/etc/cloudflared/credentials.json" = {
-        content = jsonencode({
-          AccountTag   = credentials.a
-          Endpoint     = try(credentials.e, null)
-          TunnelID     = credentials.t
-          TunnelSecret = credentials.s
-        })
-        mode = "0600"
+      "/etc/systemd/system/cloudflared.service" = {
+        content = file("${path.module}/templates/hosts/cloudflared.service")
+        mode    = "0644"
       }
     }
+    if contains(["bazzite", "ucore"], try(local.machines[name].platform, ""))
   }
 
   cloudflare_tunnel_mtls_hostnames = {
