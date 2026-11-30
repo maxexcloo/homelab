@@ -220,8 +220,6 @@ machines:
         - name: enp5s0
           disabled: true
           mac_address: c8:ff:bf:0f:9f:d1
-      retired_files:
-        - /etc/containers/systemd/users/1000/romm-streaming.container
       services:
         polaris:
           description: Game Streaming Host
