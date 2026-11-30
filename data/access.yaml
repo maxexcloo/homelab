@@ -54,6 +54,12 @@ tailscale:
       src:
         - tag:ci
         - tag:monitoring
+    - cluster: syd
+      external: true
+      ip:
+        - tcp:443
+      src:
+        - tag:monitoring
     - dst:
         - "*"
         - autogroup:internet

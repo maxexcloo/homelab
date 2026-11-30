@@ -143,9 +143,9 @@ locals {
     grants = concat(
       [
         for grant in local.access.tailscale.grants : merge(
-          { for key, value in grant : key => value if key != "cluster" },
+          { for key, value in grant : key => value if !contains(["cluster", "external"], key) },
           can(grant.cluster) ? {
-            dst = [tailscale_service.cluster_ingress[grant.cluster].name]
+            dst = [try(grant.external, false) ? tailscale_service.external_ingress[grant.cluster].name : tailscale_service.cluster_ingress[grant.cluster].name]
           } : {},
         )
       ],
