@@ -75,8 +75,8 @@ resource "unifi_firewall_policy" "configured" {
 resource "unifi_setting" "site" {
   site = "default"
 
-  # IDS is managed in the UniFi UI: this provider version's ips block does not
-  # update the controller's threat-management settings.
+  # IDS stays disabled and is managed in the UniFi UI. The provider's ips
+  # block does not update the controller's threat-management settings.
   mgmt = {
     auto_upgrade = {
       enabled = true
