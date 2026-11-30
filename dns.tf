@@ -86,6 +86,22 @@ locals {
       }
     },
     {
+      for cluster_name, addresses in local.tailscale_external_ingress_addresses : "cluster/${cluster_name}/tailscale-external" => {
+        content = addresses.ipv4
+        name    = "private-external.${cluster_name}.${local.domains.services}"
+        type    = "A"
+        zone    = local.domains.services
+      }
+    },
+    {
+      for cluster_name, addresses in local.tailscale_external_ingress_addresses : "cluster/${cluster_name}/tailscale-external-aaaa" => {
+        content = addresses.ipv6
+        name    = "private-external.${cluster_name}.${local.domains.services}"
+        type    = "AAAA"
+        zone    = local.domains.services
+      }
+    },
+    {
       for cluster_name in keys(local.cloudflare_consumers_tunnel) : "cluster/${cluster_name}/tunnel" => {
         content = "${cloudflare_zero_trust_tunnel_cloudflared.cluster[cluster_name].id}.cfargotunnel.com"
         name    = "tunnel.${cluster_name}.${local.domains.services}"
