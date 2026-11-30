@@ -229,8 +229,7 @@ locals {
           "TS_TAILSCALED_EXTRA_ARGS=--port=${local.talos_tailscale_port}",
         ]
         configFiles = [{
-          # The public node stays out: private ingress would cross the WAN to reach internal apps.
-          content   = name == local.clusters[node.cluster].public_node ? jsonencode({}) : local.tailscale_cluster_serve_configs[node.cluster]
+          content   = name == local.clusters[node.cluster].public_node ? local.tailscale_external_ingress_configs[node.cluster] : local.tailscale_cluster_serve_configs[node.cluster]
           mountPath = local.talos_tailscale_serve_config_path
         }]
       },

@@ -12,7 +12,7 @@ records:
     content: _acme-challenge.www.reddit.excloo.com.043847.xyz
   - type: CNAME
     name: "*.mini"
-    content: private.syd.excloo.dev
+    content: private-external.syd.excloo.dev
   - type: CNAME
     name: mesmtp._domainkey
     content: mesmtp.excloo.com.dkim.fmhosted.com
