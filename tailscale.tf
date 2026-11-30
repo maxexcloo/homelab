@@ -63,6 +63,25 @@ locals {
     regex("^[^.]+", device.name) => device...
   }
 
+  tailscale_external_ingress_addresses = {
+    for name, service in tailscale_service.external_ingress : name => {
+      ipv4 = one([for address in service.addrs : address if can(cidrnetmask("${address}/32"))])
+      ipv6 = one([for address in service.addrs : address if startswith(address, "fd7a:")])
+    }
+  }
+
+  tailscale_external_ingress_configs = {
+    for name, cluster in local.clusters : name => jsonencode({
+      Services = {
+        (tailscale_service.external_ingress[name].name) = {
+          TCP = {
+            for port in [80, 443] : tostring(port) => { TCPForward = "${cluster.tailscale_ingress_target}:${port}" }
+          }
+        }
+      }
+    })
+  }
+
   tailscale_ipset_machines = toset([
     for name in keys(local.tailscale_monitoring_machine_ports) : name
     if local.machines[name].type == "workstation"
@@ -212,6 +231,14 @@ resource "tailscale_service" "cluster_ingress" {
   for_each = local.clusters
 
   name  = "svc:${each.value.tailscale_ingress_service}"
+  ports = ["tcp:80", "tcp:443"]
+  tags  = ["tag:cluster-${each.key}"]
+}
+
+resource "tailscale_service" "external_ingress" {
+  for_each = local.clusters
+
+  name  = "svc:${each.value.tailscale_ingress_service}-external"
   ports = ["tcp:80", "tcp:443"]
   tags  = ["tag:cluster-${each.key}"]
 }
