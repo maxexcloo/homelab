@@ -4,10 +4,12 @@ set -euo pipefail
 
 # Runs as root on the host from the uploaded staging directory.
 install_files() {
-  local changed=false owner path
+  local changed=false owner path paths
 
   cd "$(dirname "${BASH_SOURCE[0]}")/root"
+  paths="$(find . -type f)"
   while IFS= read -r path; do
+    [[ -n "${path}" ]] || continue
     path="${path#.}"
     owner="$(jq -r --arg path "${path}" '.[$path] // "root"' ../owners)"
     if ! cmp -s ".${path}" "${path}" || [[ "$(stat -c %a ".${path}")" != "$(stat -c %a "${path}")" || "${owner}" != "$(stat -c %U "${path}")" ]]; then
@@ -15,7 +17,7 @@ install_files() {
       install -D -Z -o "${owner}" -m "$(stat -c %a ".${path}")" ".${path}" "${path}"
       changed=true
     fi
-  done < <(find . -type f)
+  done <<<"${paths}"
 
   while IFS= read -r path; do
     if [[ -e "${path}" || -L "${path}" ]]; then
@@ -64,9 +66,11 @@ staging_root="$(mktemp -d)"
 trap 'rm -rf -- "${staging_root}"' EXIT
 
 if (($# == 0)); then
+  names="$(jq -r 'keys[]' <<<"${sync_targets}")"
   while IFS= read -r name; do
+    [[ -n "${name}" ]] || continue
     set -- "$@" "${name}"
-  done < <(jq -r 'keys[]' <<<"${sync_targets}")
+  done <<<"${names}"
 fi
 
 skipped=()
@@ -80,16 +84,20 @@ for name in "$@"; do
   jq -r --arg name "${name}" '.machines[$name].retired_files[]?' <<<"${inventory_json}" >"${staging}/retired-files"
   jq -r --arg name "${name}" '.machines[$name].butane.units[]? | [.name, .enabled] | @tsv' <<<"${inventory_json}" >"${staging}/units"
 
+  file_entries="$(jq -r 'to_entries[] | [.key, .value.mode] | @tsv' <<<"${files}")"
   while IFS=$'\t' read -r path mode; do
+    [[ -n "${path}" ]] || continue
     mkdir -p "$(dirname "${staging}/root${path}")"
     jq -j --arg path "${path}" '.[$path].content' <<<"${files}" >"${staging}/root${path}"
     chmod "${mode}" "${staging}/root${path}"
-  done < <(jq -r 'to_entries[] | [.key, .value.mode] | @tsv' <<<"${files}")
+  done <<<"${file_entries}"
 
+  tree_entries="$(jq -r --arg name "${name}" '.machines[$name].butane.trees[]? | [.local, .path] | @tsv' <<<"${inventory_json}")"
   while IFS=$'\t' read -r source path; do
+    [[ -n "${source}" ]] || continue
     mkdir -p "${staging}/root${path}"
     cp -R "${source}/." "${staging}/root${path}/"
-  done < <(jq -r --arg name "${name}" '.machines[$name].butane.trees[]? | [.local, .path] | @tsv' <<<"${inventory_json}")
+  done <<<"${tree_entries}"
 
   echo "Syncing ${name}" >&2
   if ! remote_staging="$(COPYFILE_DISABLE=1 tar --no-xattrs -C "${staging}" -cf - . |
