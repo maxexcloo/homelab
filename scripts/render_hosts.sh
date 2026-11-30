@@ -15,11 +15,12 @@ inventory_file="${temporary_directory}/inventory.json"
 "${repo_dir}/scripts/read_inventory.sh" |
   jq '.machines |= with_entries(select(.value.platform == "ucore" and .value.butane != null))' >"${inventory_file}"
 
-names=("$@")
-if ((${#names[@]} == 0)); then
+if (($# == 0)); then
+  machine_names="$(jq -r '.machines | keys[]' "${inventory_file}")"
   while IFS= read -r name; do
-    names+=("${name}")
-  done < <(jq -r '.machines | keys[]' "${inventory_file}")
+    [[ -n "${name}" ]] || continue
+    set -- "$@" "${name}"
+  done <<<"${machine_names}"
 fi
 
 # Checks render without credentials; installable Ignition always gets a real
@@ -38,7 +39,7 @@ else
   mkdir -p "${output_directory}"
 fi
 
-for name in "${names[@]}"; do
+for name in "$@"; do
   password_hash="${temporary_directory}/${name}.password-hash"
   if [[ "${output_directory}" == --check ]]; then
     printf '%s\n' '!' >"${password_hash}"
