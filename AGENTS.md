@@ -12,8 +12,7 @@ image defaults; Dotfiles owns application runtime definitions, image versions an
 user configuration, including rootless ingress. Homelab supplies shared inventory
 and protected configuration and credentials rather than installing or supervising
 applications.
-Mars applies only the HTTPS proxy from Dotfiles. Its RomM streaming Quadlet remains in
-`data/hosts/mars/` as an explicit exception.
+Mars applies only the Polaris HTTPS proxy and RomM streaming Quadlet from Dotfiles.
 Host-specific infrastructure files live in `data/hosts/`; provisioning templates
 live in `templates/hosts/`. Other application runtime configuration belongs to its
 owning repository.

@@ -68,6 +68,28 @@ sudo systemctl enable --now cloudflared.service
 sudo systemctl restart cloudflared.service
 ```
 
+### Mars Reinstall
+
+1. Install Bluemax Bazzite with hostname `mars` and the inventory user. Rejoin
+   Tailscale. Compare `tailscale ip -4` with the address in the
+   [Kubelab Webstation EndpointSlice](https://github.com/maxexcloo/kubelab/blob/main/apps/base/romm/webstation.yaml)
+   and update the EndpointSlice if the address changed.
+2. Restore `~/.local/share/webstation` from the Mars runtime backup, including
+   `.config` and Webstation's saves. Restore `~/retrodeck/bios` and
+   `~/retrodeck/roms` from Syncthing or backup.
+3. As the Mars user, pipe the `streaming-broker-secret` field from the `RoMM`
+   item in the `Kubelab SYD` vault into `podman secret create romm-streaming-broker -`.
+4. Run `mise run sync:hosts mars` from Homelab to install the linger file and
+   ACME credential. With chezmoi installed on Mars, run
+   `./chezmoi.sh apply "$HOME/.config/containers/systemd" "$HOME/.config/traefik"`
+   from [Dotfiles](https://github.com/maxexcloo/dotfiles).
+5. On Mars, run `sudo tailscale serve --bg --tcp=443 tcp://127.0.0.1:8443` to
+   restore tailnet access to the Polaris proxy. As the Mars user, run
+   `systemctl --user daemon-reload`, then
+   `systemctl --user start traefik.service romm-streaming.service`.
+6. From a client, open the Polaris HTTPS page and start a game from RomM to
+   verify the streaming connection and restored saves.
+
 ## Cluster Upgrades
 
 Upgrade one cluster at a time, after reading the upstream
