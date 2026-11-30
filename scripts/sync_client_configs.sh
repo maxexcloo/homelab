@@ -5,7 +5,7 @@ umask 077
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 access_path="${repo_dir}/data/access.yaml"
 clusters_path="${repo_dir}/data/clusters.yaml"
-kubeconfig_dest="${HOME}/.kube/config"
+kubeconfig_directory="${HOME}/.kube/homelab"
 talosconfig_dest="${HOME}/.talos/config"
 
 cluster_vault_prefix="$(yq -er '.onepassword.cluster_vault_prefix' "${access_path}")"
@@ -13,8 +13,8 @@ cluster_vault_prefix="$(yq -er '.onepassword.cluster_vault_prefix' "${access_pat
 tmpdir="$(mktemp -d)"
 trap 'rm -fr -- "${tmpdir}"' EXIT
 
-mkdir -p "${HOME}/.kube" "${HOME}/.talos"
-chmod 700 "${HOME}/.kube" "${HOME}/.talos"
+mkdir -p "${kubeconfig_directory}" "${HOME}/.talos"
+chmod 700 "${kubeconfig_directory}" "${HOME}/.talos"
 
 install_config() {
   local source="$1"
@@ -28,11 +28,13 @@ install_config() {
 
 get_note() {
   # Vault names containing colons cannot be used in op:// references.
-  op item get "$2" --format json --vault "$1" |
-    jq -er '.fields[] | select(.id == "notesPlain") | .value | select(length > 0)' >"$3"
+  if ! op item get "$2" --format json --vault "$1" |
+    jq -er '.fields[] | select(.id == "notesPlain") | .value | select(length > 0)' >"$3"; then
+    printf 'Could not read %s from %s\n' "$2" "$1" >&2
+    return 1
+  fi
 }
 
-kubeconfig_paths=()
 talosconfig_path=""
 
 yq -r '.clusters | keys | .[]' "${clusters_path}" >"${tmpdir}/clusters"
@@ -45,51 +47,34 @@ while IFS= read -r cluster; do
 
   echo "  - Fetching ${cluster} from vault '${vault}'..."
 
-  if get_note "${vault}" "Kubernetes Client Configuration" "${kube_file}"; then
-    context="$(kubectl --kubeconfig "${kube_file}" config current-context)"
-    if [[ "${context}" != "${cluster}" ]]; then
-      kubectl --kubeconfig "${kube_file}" config rename-context "${context}" "${cluster}" >/dev/null
-    fi
-    kubeconfig_paths+=("${kube_file}")
-  else
-    echo "    (warning: no kubeconfig found for cluster ${cluster})" >&2
+  get_note "${vault}" "Kubernetes Client Configuration" "${kube_file}"
+  context="$(kubectl --kubeconfig "${kube_file}" config current-context)"
+  if [[ "${context}" != "${cluster}" ]]; then
+    kubectl --kubeconfig "${kube_file}" config rename-context "${context}" "${cluster}" >/dev/null
   fi
 
-  if get_note "${vault}" "Talos Client Configuration" "${talos_file}"; then
-    if [[ -z "${talosconfig_path}" ]]; then
-      talosconfig_path="${tmpdir}/talosconfig"
-      if [[ -f "${talosconfig_dest}" ]]; then
-        cp "${talosconfig_dest}" "${talosconfig_path}"
-      else
-        cp "${talos_file}" "${talosconfig_path}"
-      fi
+  get_note "${vault}" "Talos Client Configuration" "${talos_file}"
+  talosctl --talosconfig "${talos_file}" config contexts >/dev/null
+  if [[ -z "${talosconfig_path}" ]]; then
+    talosconfig_path="${tmpdir}/talosconfig"
+    if [[ -f "${talosconfig_dest}" ]]; then
+      cp "${talosconfig_dest}" "${talosconfig_path}"
+    else
+      cp "${talos_file}" "${talosconfig_path}"
     fi
-    TALOSCONFIG_SOURCE="${talos_file}" yq -i '.contexts = (.contexts + load(strenv(TALOSCONFIG_SOURCE)).contexts)' "${talosconfig_path}"
-  else
-    echo "    (warning: no talosconfig found for cluster ${cluster})" >&2
   fi
+  TALOSCONFIG_SOURCE="${talos_file}" yq -i '.contexts = (.contexts + load(strenv(TALOSCONFIG_SOURCE)).contexts)' "${talosconfig_path}"
 done <"${tmpdir}/clusters"
 
-if [[ ${#kubeconfig_paths[@]} -gt 0 ]]; then
-  kubeconfig_path="${tmpdir}/kubeconfig"
-  kubeconfig_merge_paths=("${kubeconfig_paths[@]}")
-  if [[ -f "${kubeconfig_dest}" ]]; then
-    kubeconfig_merge_paths+=("${kubeconfig_dest}")
-  fi
-  KUBECONFIG="$(IFS=:; printf '%s' "${kubeconfig_merge_paths[*]}")" kubectl config view --flatten >"${kubeconfig_path}"
-  install_config "${kubeconfig_path}" "${kubeconfig_dest}"
+while IFS= read -r cluster; do
+  kubeconfig_dest="${kubeconfig_directory}/${cluster}.yaml"
+  install_config "${tmpdir}/${cluster}.kubeconfig" "${kubeconfig_dest}"
   echo "Updated ${kubeconfig_dest}"
-fi
+done <"${tmpdir}/clusters"
 
 if [[ -n "${talosconfig_path}" ]]; then
   install_config "${talosconfig_path}" "${talosconfig_dest}"
   echo "Updated ${talosconfig_dest}"
-fi
-
-if [[ -f "${kubeconfig_dest}" ]]; then
-  echo
-  echo "Available kubectl contexts:"
-  kubectl --kubeconfig "${kubeconfig_dest}" config get-contexts -o name
 fi
 
 if [[ -f "${talosconfig_dest}" ]]; then
