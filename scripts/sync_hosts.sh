@@ -92,13 +92,23 @@ for name in "$@"; do
   done < <(jq -r --arg name "${name}" '.machines[$name].butane.trees[]? | [.local, .path] | @tsv' <<<"${inventory_json}")
 
   echo "Syncing ${name}" >&2
-  if ! COPYFILE_DISABLE=1 tar --no-xattrs -C "${staging}" -cf - . |
-    ssh -o ConnectTimeout=5 "${address}" 'rm -rf .cache/homelab-sync && mkdir -p -m 700 .cache/homelab-sync && tar -xpf - -C .cache/homelab-sync'; then
+  if ! remote_staging="$(COPYFILE_DISABLE=1 tar --no-xattrs -C "${staging}" -cf - . |
+    ssh -o ConnectTimeout=5 "${address}" "sh -c '
+      set -eu
+      mkdir -p .cache
+      staging=\$(mktemp -d .cache/homelab-sync.XXXXXXXX)
+      if tar --no-overwrite-dir -xpf - -C \"\$staging\"; then
+        printf \"%s\\n\" \"\$staging\"
+      else
+        rm -rf -- \"\$staging\"
+        exit 1
+      fi
+    '")"; then
     skipped+=("${name}")
     continue
   fi
   # Runs through bash, as login shells may be fish.
-  if ! ssh -t "${address}" bash -c "'sudo bash .cache/homelab-sync/sync_hosts.sh --install; status=\$?; rm -rf .cache/homelab-sync; exit \$status'"; then
+  if ! ssh -t "${address}" bash -c "'sudo bash \"\$1/sync_hosts.sh\" --install; status=\$?; rm -rf -- \"\$1\"; exit \"\$status\"' bash $(printf '%q' "${remote_staging}")"; then
     skipped+=("${name}")
   fi
 done
