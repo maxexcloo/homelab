@@ -84,12 +84,14 @@ and confirm the RetroDECK library is recoverable from Syncthing or backup.
    item in the `Kubelab SYD` vault into `podman secret create romm-streaming-broker -`.
 4. Run `mise run sync:hosts mars` from Homelab to install the linger file and
    ACME credential. With chezmoi installed on Mars, run
-   `./chezmoi.sh apply "$HOME/.config/containers/systemd" "$HOME/.config/traefik"`
+   `./chezmoi.sh apply "$HOME/.config/containers/systemd" "$HOME/.config/systemd/user/syncthingy.service" "$HOME/.config/traefik"`
    from [Dotfiles](https://github.com/maxexcloo/dotfiles).
 5. On Mars, run `sudo tailscale serve --bg --tcp=443 tcp://127.0.0.1:8443` to
    restore tailnet access to the Polaris proxy. As the Mars user, run
    `systemctl --user daemon-reload`, then
-   `systemctl --user start traefik.service romm-streaming.service`.
+   `systemctl --user start traefik.service romm-streaming.service`. Enable
+   `syncthingy.service` after installing the SyncThingy Flatpak. Set the
+   Syncthing GUI login to the Mars workstation login from 1Password.
 6. From a client, open the Polaris HTTPS page and start a game from RomM to
    verify the streaming connection and restored saves.
 

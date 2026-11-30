@@ -478,15 +478,17 @@
     },
     "mars/syncthing": {
       "description": "File Synchronisation",
-      "hostnames": ["mars.mbk.excloo.net"],
+      "dns_record": true,
+      "hostname": "syncthing.mars.mbk.excloo.net",
+      "hostnames": ["syncthing.mars.mbk.excloo.net"],
       "icon": "sh-syncthing",
       "machine": "mars",
       "monitoring": false,
       "monitoring_name": "Syncthing (mbk-mars)",
       "name": "Syncthing (Mars)",
-      "port": 8384,
-      "scheme": "http",
-      "url": "http://mars.mbk.excloo.net:8384"
+      "port": 443,
+      "scheme": "https",
+      "url": "https://syncthing.mars.mbk.excloo.net"
     },
     "mercury/agent-browser": {
       "description": "Browser Automation",

@@ -230,11 +230,12 @@ machines:
           scheme: https
         syncthing:
           description: File Synchronisation
+          dns_record: true
           icon: sh-syncthing
           monitoring_name: Syncthing (mbk-mars)
           name: Syncthing (Mars)
-          port: 8384
-          scheme: http
+          port: 443
+          scheme: https
     mercury:
       beszel: true
       monitoring: false
