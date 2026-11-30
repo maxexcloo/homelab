@@ -70,6 +70,9 @@ sudo systemctl restart cloudflared.service
 
 ### Mars Reinstall
 
+Before erasing Mars's disk, verify an off-host copy of the Webstation backup
+and confirm the RetroDECK library is recoverable from Syncthing or backup.
+
 1. Install Bluemax Bazzite with hostname `mars` and the inventory user. Rejoin
    Tailscale. Compare `tailscale ip -4` with the address in the
    [Kubelab Webstation EndpointSlice](https://github.com/maxexcloo/kubelab/blob/main/apps/base/romm/webstation.yaml)
