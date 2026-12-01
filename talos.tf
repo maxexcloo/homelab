@@ -196,6 +196,15 @@ locals {
 
   talos_container_tailscale_state_directory = "/var/lib/tailscale"
 
+  # Setting evictionHard replaces every default signal, so all of them are listed.
+  talos_kubelet_eviction_hard = {
+    "imagefs.available"  = "10%"
+    "imagefs.inodesFree" = "5%"
+    "memory.available"   = "100Mi"
+    "nodefs.available"   = "10%"
+    "nodefs.inodesFree"  = "5%"
+  }
+
   talos_machine_bootstrap_nodes = {
     for name, node in local.talos_nodes : name => node
     if node.machine_type == "controlplane" && try(node.bootstrap, false)
@@ -208,6 +217,11 @@ locals {
           length(node.sysctls) > 0 ? { sysctls = node.sysctls } : {},
           length(node.time_servers) > 0 ? { time = { servers = node.time_servers } } : {},
         )
+      },
+      {
+        apiVersion = "v1alpha1"
+        kind       = "KubeletConfig"
+        config     = { evictionHard = local.talos_kubelet_eviction_hard }
       },
       ], local.talos_machine_configuration_documents_common[name], [
       {

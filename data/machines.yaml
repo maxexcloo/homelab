@@ -16,6 +16,8 @@ machines:
             path: /etc
         units:
           - enabled: true
+            name: cloudflared.service
+          - enabled: true
             name: sanoid.timer
           - enabled: true
             name: zfs-scrub-monthly@pluto.timer
@@ -217,6 +219,9 @@ machines:
         trees:
           - local: data/hosts/mars/var
             path: /var
+        units:
+          - enabled: true
+            name: cloudflared.service
       cloudflare:
         acme: delegated
         tunnel: {}
@@ -257,6 +262,8 @@ machines:
           - local: data/hosts/mercury/var
             path: /var
         units:
+          - enabled: true
+            name: cloudflared.service
           - enabled: true
             name: podman-restart.service
           - enabled: true
