@@ -16,8 +16,6 @@ data "oci_objectstorage_namespace" "default" {
 }
 
 locals {
-  oci_network_regions = toset([for network in values(local.oci_networks) : network.region])
-
   oci_image_shapes = merge([
     for node in values(local.oci_instances) : {
       "${node.cluster}/${node.oci.shape}" = {
@@ -36,6 +34,8 @@ locals {
     for name, machine in local.machines : name => machine
     if try(machine.provider, null) == "oci"
   }
+
+  oci_network_regions = toset([for network in values(local.oci_networks) : network.region])
 
   oci_network_security_group_rules_egress = merge(
     {
