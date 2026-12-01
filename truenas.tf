@@ -326,8 +326,8 @@ resource "truenas_mail" "host" {
     if contains(local.resend_hosts, name)
   }
 
-  fromemail       = "${each.value.network}-${local.machine_hostnames[each.key]}@${local.domains.infrastructure}"
-  fromname        = "${each.value.network}-${local.machine_hostnames[each.key]}"
+  fromemail       = "${local.machine_locations[each.key]}@${local.domains.infrastructure}"
+  fromname        = local.machine_locations[each.key]
   outgoingserver  = "smtp.resend.com"
   pass            = resend_api_key.host[each.key].token
   pass_wo_version = parseint(substr(sha256(resend_api_key.host[each.key].id), 0, 12), 16)
