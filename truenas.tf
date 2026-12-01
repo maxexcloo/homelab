@@ -110,8 +110,10 @@ locals {
           }]
           extraConfig = {
             # Image GC can only fail without dataset capacity (see below); 100 disables it.
+            # Age-based GC runs before that capacity check, so unused images still age out.
             imageGCHighThresholdPercent = 100
             imageGCLowThresholdPercent  = 98
+            imageMaximumGCAge           = "168h"
 
             # A larger node filesystem reserve takes too much of the shared model disk.
             evictionHard = merge(local.talos_kubelet_eviction_hard, { "nodefs.available" = "1%" })
