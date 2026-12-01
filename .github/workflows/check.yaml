@@ -26,6 +26,7 @@ jobs:
       - name: Set Up Shared Tools & Tasks
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
+          # Renovate requires Node 24.
           tools: actionlint aqua:coreos/butane gh hk jq node@24 npm:renovate opentofu oxfmt shellcheck yq
       - name: Initialise Providers
         run: mise run init:offline
