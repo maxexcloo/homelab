@@ -127,12 +127,6 @@ locals {
     for name, cluster in local.clusters : name => "https://${local.talos_cluster_api_addresses[name]}:6443"
   }
 
-  talos_tailscale_port = 41641
-
-  talos_tailscale_serve_config_path = "/etc/tailscale/serve.json"
-
-  talos_container_tailscale_state_directory = "/var/lib/tailscale"
-
   talos_container_tailscale_documents = {
     for name, container in local.truenas_talos_containers : name => [
       {
@@ -199,6 +193,8 @@ locals {
       TS_USERSPACE             = "false"
     }
   }
+
+  talos_container_tailscale_state_directory = "/var/lib/tailscale"
 
   talos_machine_bootstrap_nodes = {
     for name, node in local.talos_nodes : name => node
@@ -373,6 +369,10 @@ locals {
     for name, node in local.talos_nodes : name => node
     if node.configuration_delivery != "container"
   }
+
+  talos_tailscale_port = 41641
+
+  talos_tailscale_serve_config_path = "/etc/tailscale/serve.json"
 
   talos_user_volume_local_path = {
     apiVersion = "v1alpha1"
