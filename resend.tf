@@ -1,4 +1,6 @@
 locals {
+  resend_api_keys_url = "https://resend.com/api-keys"
+
   resend_domains = {
     for dns_zone in local.dns_zones : dns_zone.name => local.provider_settings.dns.resend
     if contains(try(dns_zone.providers, []), "resend")

@@ -285,7 +285,7 @@ resource "onepassword_item" "resend" {
   password = resend_api_key.cluster[each.key].token
   tags     = [local.access.onepassword.ownership_tag]
   title    = "Resend"
-  url      = "https://resend.com/api-keys"
+  url      = local.resend_api_keys_url
   username = resend_api_key.cluster[each.key].id
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
@@ -295,7 +295,7 @@ resource "onepassword_item" "resend_fly" {
   password = resend_api_key.fly.token
   tags     = [local.access.onepassword.ownership_tag]
   title    = "Resend"
-  url      = "https://resend.com/api-keys"
+  url      = local.resend_api_keys_url
   username = resend_api_key.fly.id
   vault    = data.onepassword_vault.configured["flylab"].uuid
 }
@@ -306,7 +306,7 @@ resource "onepassword_item" "resend_host" {
   category = "login"
   password = resend_api_key.host[each.key].token
   title    = "Resend: ${local.machine_fqdns[each.key]}"
-  url      = "https://resend.com/api-keys"
+  url      = local.resend_api_keys_url
   username = resend_api_key.host[each.key].id
   vault    = data.onepassword_vault.configured["homelab"].uuid
 }
