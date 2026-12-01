@@ -112,15 +112,9 @@ locals {
             # Image GC can only fail without dataset capacity (see below); 100 disables it.
             imageGCHighThresholdPercent = 100
             imageGCLowThresholdPercent  = 98
-            # The stock 15% eviction reserve is too much of a shared model disk; keep 1% free.
-            # Setting evictionHard replaces every default signal, so all of them are listed.
-            evictionHard = {
-              "imagefs.available"  = "1%"
-              "imagefs.inodesFree" = "5%"
-              "memory.available"   = "100Mi"
-              "nodefs.available"   = "1%"
-              "nodefs.inodesFree"  = "5%"
-            }
+
+            # A larger node filesystem reserve takes too much of the shared model disk.
+            evictionHard = merge(local.talos_kubelet_eviction_hard, { "nodefs.available" = "1%" })
 
             # The stock kubelet image cannot report capacity for the host ZFS dataset.
             localStorageCapacityIsolation = false
