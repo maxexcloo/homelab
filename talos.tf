@@ -49,6 +49,18 @@ data "talos_machine_configuration" "container" {
       yamlencode(local.talos_cluster_authentication_configuration),
       # Collect pods left Failed by graceful node shutdowns instead of waiting for 12,500.
       yamlencode({ apiVersion = "v1alpha1", kind = "KubeControllerManagerConfig", extraArgs = { "terminated-pod-gc-threshold" = "20" } }),
+      # Kubelab's etcd-backup CronJob takes snapshots through the Talos API.
+      yamlencode({
+        machine = {
+          features = {
+            kubernetesTalosAPIAccess = {
+              allowedKubernetesNamespaces = ["etcd-backup"]
+              allowedRoles                = ["os:etcd:backup"]
+              enabled                     = true
+            }
+          }
+        }
+      }),
     ] : [],
     [
       # v1.14's standalone KubeletConfig does not expose extraMounts.
