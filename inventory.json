@@ -13,6 +13,18 @@
   "control_d_profile": "653224sydwhf",
   "home_assistant_host": "luna.mbk.excloo.net",
   "machines": {
+    "dashboard-tablet": {
+      "acme": null,
+      "beszel": false,
+      "fqdn": "dashboard-tablet.mbk.excloo.net",
+      "location": "mbk-dashboard-tablet",
+      "monitoring": true,
+      "name": "Dashboard Tablet",
+      "network": "mbk",
+      "public_fqdn": null,
+      "tailscale": true,
+      "type": "appliance"
+    },
     "glkvm": {
       "acme": "delegated",
       "beszel": false,

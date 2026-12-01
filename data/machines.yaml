@@ -16,6 +16,8 @@ machines:
             path: /etc
         units:
           - enabled: true
+            name: cloudflared.service
+          - enabled: true
             name: sanoid.timer
           - enabled: true
             name: zfs-scrub-monthly@pluto.timer
@@ -33,6 +35,13 @@ machines:
         - name: enp1s0
           mac_address: 44:65:8a:e1:40:ed
   mbk:
+    dashboard-tablet:
+      name: Dashboard Tablet
+      platform: android
+      type: appliance
+      interfaces:
+        - address: 10.0.0.177
+          mac_address: 14:05:89:7e:37:e7
     glkvm:
       name: GLKVM
       platform: glkvm
@@ -210,6 +219,9 @@ machines:
         trees:
           - local: data/hosts/mars/var
             path: /var
+        units:
+          - enabled: true
+            name: cloudflared.service
       cloudflare:
         acme: delegated
         tunnel: {}
@@ -250,6 +262,8 @@ machines:
           - local: data/hosts/mercury/var
             path: /var
         units:
+          - enabled: true
+            name: cloudflared.service
           - enabled: true
             name: podman-restart.service
           - enabled: true
