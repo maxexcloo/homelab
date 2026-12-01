@@ -8,15 +8,19 @@ locals {
     }
   }
 
+  tailscale_cluster_ingress_forwards = {
+    for name, cluster in local.clusters : name => {
+      for port in [80, 443] : tostring(port) => { TCPForward = "${cluster.tailscale_ingress_target}:${port}" }
+    }
+  }
+
   # Each internal node's Tailscale serves the cluster's ingress Service and any machine Services assigned to it.
   tailscale_cluster_serve_configs = {
     for name, cluster in local.clusters : name => jsonencode({
       Services = merge(
         {
           "svc:${cluster.tailscale_ingress_service}" = {
-            TCP = {
-              for port in [80, 443] : tostring(port) => { TCPForward = "${cluster.tailscale_ingress_target}:${port}" }
-            }
+            TCP = local.tailscale_cluster_ingress_forwards[name]
           }
         },
         {
@@ -71,12 +75,10 @@ locals {
   }
 
   tailscale_external_ingress_configs = {
-    for name, cluster in local.clusters : name => jsonencode({
+    for name in keys(local.clusters) : name => jsonencode({
       Services = {
         (tailscale_service.external_ingress[name].name) = {
-          TCP = {
-            for port in [80, 443] : tostring(port) => { TCPForward = "${cluster.tailscale_ingress_target}:${port}" }
-          }
+          TCP = local.tailscale_cluster_ingress_forwards[name]
         }
       }
     })
@@ -180,14 +182,11 @@ locals {
     )
     groups = local.access.tailscale.groups
     ipsets = {
-      for name in local.tailscale_ipset_machines : "ipset:${name}" => compact([
-        try(local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4, null) != null ? (
-          "add ${local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4}/32"
-        ) : null,
-        try(local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv6, null) != null ? (
-          "add ${local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv6}/128"
-        ) : null,
-      ])
+      for name in local.tailscale_ipset_machines : "ipset:${name}" => [
+        for family, address in try(local.tailscale_device_addresses[local.machine_tailscale_names[name]], {}) :
+        "add ${address}/${family == "ipv4" ? 32 : 128}"
+        if address != null
+      ]
     }
     tagOwners = local.tailscale_tag_owners
   }
