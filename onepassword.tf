@@ -82,7 +82,7 @@ locals {
     for service_key, service in local.machine_services : service_key => {
       name     = service.name
       url      = service.url
-      username = service.credentials.username
+      username = try(service.credentials.username, null)
     }
     if can(service.credentials)
   }
