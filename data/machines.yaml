@@ -42,6 +42,17 @@ machines:
       interfaces:
         - address: 10.0.0.177
           mac_address: 14:05:89:7e:37:e7
+      services:
+        management:
+          description: Dashboard Kiosk
+          group: Smart Home
+          icon: mdi-tablet-dashboard
+          name: Kiosk Satellite
+          port: 2324
+          scheme: http
+          siteMonitor: ""
+          # The admin page asks only for a password.
+          credentials: {}
     glkvm:
       name: GLKVM
       platform: glkvm

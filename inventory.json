@@ -286,6 +286,20 @@
     }
   },
   "services": {
+    "dashboard-tablet/management": {
+      "credentials": {},
+      "description": "Dashboard Kiosk",
+      "group": "Smart Home",
+      "hostnames": ["dashboard-tablet.mbk.excloo.net"],
+      "icon": "mdi-tablet-dashboard",
+      "machine": "dashboard-tablet",
+      "monitoring": false,
+      "name": "Kiosk Satellite",
+      "port": 2324,
+      "scheme": "http",
+      "siteMonitor": "",
+      "url": "http://dashboard-tablet.mbk.excloo.net:2324"
+    },
     "glkvm/management": {
       "description": "Remote Console & Power Control",
       "group": "Infrastructure",
