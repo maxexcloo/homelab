@@ -71,6 +71,25 @@ machines:
           name: GLKVM
           port: 443
           scheme: https
+    living-room-air-conditioner:
+      name: Living Room Air Conditioner
+      platform: faikin
+      type: appliance
+      interfaces:
+        - address: 10.3.0.12
+          mac_address: d0:cf:13:0a:6f:e8
+      services:
+        management:
+          description: Air Conditioner Controller
+          group: Smart Home
+          icon: mdi-air-conditioner
+          name: Faikin
+          port: 80
+          scheme: http
+          siteMonitor: ""
+      tailscale:
+        enabled: false
+        service_cluster: syd
     luna:
       beszel: true
       name: Luna
@@ -146,15 +165,6 @@ machines:
           icon: sh-matter-light
           name: Matter Server
           path: /app/core_matter_server
-          port: 443
-          scheme: https
-          siteMonitor: ""
-        piper:
-          description: Local Text-to-Speech
-          group: Smart Home
-          icon: sh-piper-tts-light
-          name: Piper
-          path: /app/core_piper
           port: 443
           scheme: https
           siteMonitor: ""
@@ -506,6 +516,25 @@ machines:
           widget:
             key: "{{HOMEPAGE_VAR_UNIFI_API_KEY}}"
             type: unifi
+    spare-room-printer:
+      name: Spare Room Printer
+      platform: brother
+      type: appliance
+      interfaces:
+        - address: 10.0.0.188
+          mac_address: 48:45:e6:51:3c:f6
+      services:
+        management:
+          description: Printer & Scanner
+          group: Smart Home
+          icon: mdi-printer
+          name: Brother Printer
+          port: 80
+          scheme: http
+          siteMonitor: ""
+      tailscale:
+        enabled: false
+        service_cluster: syd
     steam-deck:
       name: Steam Deck
       platform: steamos

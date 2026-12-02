@@ -37,6 +37,18 @@
       "tailscale": true,
       "type": "appliance"
     },
+    "living-room-air-conditioner": {
+      "acme": null,
+      "beszel": false,
+      "fqdn": "living-room-air-conditioner.mbk.excloo.net",
+      "location": "mbk-living-room-air-conditioner",
+      "monitoring": true,
+      "name": "Living Room Air Conditioner",
+      "network": "mbk",
+      "public_fqdn": null,
+      "tailscale": false,
+      "type": "appliance"
+    },
     "luna": {
       "acme": "delegated",
       "beszel": true,
@@ -156,6 +168,18 @@
       "public_fqdn": null,
       "tailscale": true,
       "type": "router"
+    },
+    "spare-room-printer": {
+      "acme": null,
+      "beszel": false,
+      "fqdn": "spare-room-printer.mbk.excloo.net",
+      "location": "mbk-spare-room-printer",
+      "monitoring": true,
+      "name": "Spare Room Printer",
+      "network": "mbk",
+      "public_fqdn": null,
+      "tailscale": false,
+      "type": "appliance"
     },
     "steam-deck": {
       "acme": null,
@@ -312,6 +336,19 @@
       "scheme": "https",
       "url": "https://glkvm.mbk.excloo.net"
     },
+    "living-room-air-conditioner/management": {
+      "description": "Air Conditioner Controller",
+      "group": "Smart Home",
+      "hostnames": ["living-room-air-conditioner.mbk.excloo.net"],
+      "icon": "mdi-air-conditioner",
+      "machine": "living-room-air-conditioner",
+      "monitoring": false,
+      "name": "Faikin",
+      "port": 80,
+      "scheme": "http",
+      "siteMonitor": "",
+      "url": "http://living-room-air-conditioner.mbk.excloo.net"
+    },
     "luna/esphome": {
       "description": "ESP Device Builder",
       "group": "Smart Home",
@@ -383,20 +420,6 @@
       "scheme": "https",
       "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/core_matter_server"
-    },
-    "luna/piper": {
-      "description": "Local Text-to-Speech",
-      "group": "Smart Home",
-      "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-piper-tts-light",
-      "machine": "luna",
-      "monitoring": false,
-      "name": "Piper",
-      "path": "/app/core_piper",
-      "port": 443,
-      "scheme": "https",
-      "siteMonitor": "",
-      "url": "https://luna.mbk.excloo.net/app/core_piper"
     },
     "luna/roborock": {
       "aliases": [],
@@ -645,6 +668,19 @@
         "key": "{{HOMEPAGE_VAR_UNIFI_API_KEY}}",
         "type": "unifi"
       }
+    },
+    "spare-room-printer/management": {
+      "description": "Printer & Scanner",
+      "group": "Smart Home",
+      "hostnames": ["spare-room-printer.mbk.excloo.net"],
+      "icon": "mdi-printer",
+      "machine": "spare-room-printer",
+      "monitoring": false,
+      "name": "Brother Printer",
+      "port": 80,
+      "scheme": "http",
+      "siteMonitor": "",
+      "url": "http://spare-room-printer.mbk.excloo.net"
     }
   },
   "unifi_host": "sol.mbk.excloo.net"
