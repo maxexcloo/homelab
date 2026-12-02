@@ -513,6 +513,7 @@
       "url": "https://luna.mbk.excloo.net/app/45df7312_zigbee2mqtt"
     },
     "mars/punktfunk": {
+      "credentials": {},
       "description": "Game Streaming Console",
       "dns_record": true,
       "hostname": "punktfunk.mars.mbk.excloo.net",

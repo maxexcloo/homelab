@@ -91,8 +91,10 @@ and confirm the RetroDECK library is recoverable from Syncthing or backup.
    `systemctl --user start traefik.service romm-streaming.service`. Enable
    `syncthingy.service` after installing the SyncThingy Flatpak. Set the
    Syncthing GUI login to the Mars workstation login from 1Password.
-6. Open the Punktfunk HTTPS console and pair a client. Start a game from RoMM
-   to verify emulator streaming and restored saves.
+6. Restore the Punktfunk console password from the **Punktfunk** item in the
+   Homelab vault using [Punktfunk's password reset procedure](https://docs.punktfunk.unom.io/docs/troubleshooting-startup).
+   Open the HTTPS console and pair a client. Start a game from RoMM to verify
+   emulator streaming and restored saves.
 
 ## Cluster Upgrades
 
