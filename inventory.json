@@ -512,18 +512,18 @@
       "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/45df7312_zigbee2mqtt"
     },
-    "mars/polaris": {
-      "description": "Game Streaming Host",
+    "mars/punktfunk": {
+      "description": "Game Streaming Console",
       "dns_record": true,
-      "hostname": "polaris.mars.mbk.excloo.net",
-      "hostnames": ["polaris.mars.mbk.excloo.net"],
-      "icon": "sh-polaris-game-streaming",
+      "hostname": "punktfunk.mars.mbk.excloo.net",
+      "hostnames": ["punktfunk.mars.mbk.excloo.net"],
+      "icon": "mdi-gamepad-variant",
       "machine": "mars",
       "monitoring": false,
-      "name": "Polaris",
+      "name": "Punktfunk",
       "port": 443,
       "scheme": "https",
-      "url": "https://polaris.mars.mbk.excloo.net"
+      "url": "https://punktfunk.mars.mbk.excloo.net"
     },
     "mars/syncthing": {
       "description": "File Synchronisation",
