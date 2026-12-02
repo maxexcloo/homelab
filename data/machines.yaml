@@ -254,11 +254,12 @@ machines:
           disabled: true
           mac_address: c8:ff:bf:0f:9f:d1
       services:
-        polaris:
-          description: Game Streaming Host
+        punktfunk:
+          credentials: {}
+          description: Game Streaming Console
           dns_record: true
-          icon: sh-polaris-game-streaming
-          name: Polaris
+          icon: mdi-gamepad-variant
+          name: Punktfunk
           port: 443
           scheme: https
         syncthing:

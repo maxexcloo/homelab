@@ -86,13 +86,15 @@ and confirm the RetroDECK library is recoverable from Syncthing or backup.
    `./chezmoi.sh apply "$HOME/.config/containers/systemd" "$HOME/.config/systemd/user/syncthingy.service" "$HOME/.config/traefik"`
    from [Dotfiles](https://github.com/maxexcloo/dotfiles).
 5. On Mars, run `sudo tailscale serve --bg --tcp=443 tcp://127.0.0.1:8443` to
-   restore tailnet access to the Polaris proxy. As the Mars user, run
+   restore tailnet access to the Punktfunk and Syncthing consoles. As the Mars user, run
    `systemctl --user daemon-reload`, then
    `systemctl --user start traefik.service romm-streaming.service`. Enable
    `syncthingy.service` after installing the SyncThingy Flatpak. Set the
    Syncthing GUI login to the Mars workstation login from 1Password.
-6. From a client, open the Polaris HTTPS page and start a game from RomM to
-   verify the streaming connection and restored saves.
+6. Restore the Punktfunk console password from the **Punktfunk** item in the
+   Homelab vault using [Punktfunk's password reset procedure](https://docs.punktfunk.unom.io/docs/troubleshooting-startup).
+   Open the HTTPS console and pair a client. Start a game from RoMM to verify
+   emulator streaming and restored saves.
 
 ## Cluster Upgrades
 
