@@ -48,6 +48,37 @@ depends = ["fmt:mise", "fmt:oxfmt"]
 run = "tofu fmt -recursive"
 
 # Scripts
+[tasks."hosts:bootstrap"]
+description = "Preview Or Apply The Mise Bootstrap Pilot On Mars"
+usage = '''
+arg "<host>" {
+    choices "mars"
+}
+flag "--apply"
+'''
+run = '''
+set -eu
+target=$(scripts/read_inventory.sh | jq -er --arg host "${usage_host?}" '.machines[$host] | "\(.username)@\(.fqdn)"')
+linger="/var/lib/systemd/linger/${target%@*}"
+project=$(mktemp -d)
+trap 'rm -rf -- "$project"' EXIT
+cp "data/hosts/$usage_host$linger" "$project/linger"
+cat > "$project/mise.toml" <<EOF
+[bootstrap.files."$linger"]
+mode = "0644"
+os = "linux"
+owner = "root"
+source = "./linger"
+EOF
+set -- --host "$target" --source "$project" --only files
+if [ "${usage_apply:-false}" = true ]; then
+  set -- "$@" --ask-sudo-password
+else
+  set -- "$@" --dry-run
+fi
+mise bootstrap remote "$@"
+'''
+
 [tasks."hosts:ignition"]
 description = "Render Host Installation Files"
 run = 'fnox exec --only OP_CONNECT_TOKEN -- scripts/render_hosts.sh "${IGNITION_OUTPUT_DIRECTORY:-${XDG_CACHE_HOME:-${HOME}/.cache}/homelab/ignition}"'
