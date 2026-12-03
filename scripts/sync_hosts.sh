@@ -86,7 +86,7 @@ done
 files_changed=false
 "{{ mise_bin }}" bootstrap files status --missing >/dev/null || files_changed=true
 "{{ mise_bin }}" bootstrap files apply --yes
-if ((${#paths[@]})) && selinuxenabled; then sudo restorecon -- "${paths[@]}"; fi
+if [[ -s paths ]] && selinuxenabled; then sudo restorecon -- "${paths[@]}"; fi
 if "$files_changed"; then sudo systemctl daemon-reload; fi
 "{{ mise_bin }}" bootstrap services apply --yes
 '''
