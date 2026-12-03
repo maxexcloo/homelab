@@ -49,35 +49,14 @@ run = "tofu fmt -recursive"
 
 # Scripts
 [tasks."hosts:bootstrap"]
-description = "Preview Or Apply The Mise Bootstrap Pilot On Mars"
+description = "Preview Or Apply Tracked Host Files With Mise"
 usage = '''
-arg "<host>" {
-    choices "mars"
-}
+arg "<host>"
 flag "--apply"
+flag "--ask-sudo-password"
+flag "--sudo-askpass <command>"
 '''
-run = '''
-set -eu
-target=$(scripts/read_inventory.sh | jq -er --arg host "${usage_host?}" '.machines[$host] | "\(.username)@\(.fqdn)"')
-linger="/var/lib/systemd/linger/${target%@*}"
-project=$(mktemp -d)
-trap 'rm -rf -- "$project"' EXIT
-cp "data/hosts/$usage_host$linger" "$project/linger"
-cat > "$project/mise.toml" <<EOF
-[bootstrap.files."$linger"]
-mode = "0644"
-os = "linux"
-owner = "root"
-source = "./linger"
-EOF
-set -- --host "$target" --source "$project" --only files
-if [ "${usage_apply:-false}" = true ]; then
-  set -- "$@" --ask-sudo-password
-else
-  set -- "$@" --dry-run
-fi
-mise bootstrap remote "$@"
-'''
+run = "scripts/bootstrap_hosts.sh"
 
 [tasks."hosts:ignition"]
 description = "Render Host Installation Files"

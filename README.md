@@ -50,9 +50,11 @@ mise exec -- tofu providers lock -platform=darwin_arm64 -platform=linux_amd64
 
 ## Hosts
 
-Run `mise run hosts:bootstrap mars` to preview the Mise pilot over SSH. It
-stages only the Mars linger file and its bootstrap configuration. Add `--apply`
-to install that file. Use `sync:hosts` for the full host synchronisation.
+Run `mise run hosts:bootstrap <host>` to preview the tracked uCore or Bazzite
+host files over SSH. Add `--apply` to apply them, with `--ask-sudo-password`
+if the host needs authentication. The destination directories must already
+exist. Use `sync:hosts` for the full host synchronisation, including generated
+files and system services.
 
 Run `mise run hosts:ignition mercury` to render Mercury's installation file into
 `${XDG_CACHE_HOME:-$HOME/.cache}/homelab/ignition/`. Rendering needs an unlocked
