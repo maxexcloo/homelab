@@ -48,16 +48,6 @@ depends = ["fmt:mise", "fmt:oxfmt"]
 run = "tofu fmt -recursive"
 
 # Scripts
-[tasks."hosts:bootstrap"]
-description = "Preview Or Apply Tracked Host Files With Mise"
-usage = '''
-arg "<host>"
-flag "--apply"
-flag "--ask-sudo-password"
-flag "--sudo-askpass <command>"
-'''
-run = "scripts/bootstrap_hosts.sh"
-
 [tasks."hosts:ignition"]
 description = "Render Host Installation Files"
 run = 'fnox exec --only OP_CONNECT_TOKEN -- scripts/render_hosts.sh "${IGNITION_OUTPUT_DIRECTORY:-${XDG_CACHE_HOME:-${HOME}/.cache}/homelab/ignition}"'
@@ -71,7 +61,12 @@ description = "Sync Workstation Kubeconfig & Talosconfig From 1Password"
 run = "fnox exec --only OP_CONNECT_TOKEN -- scripts/sync_client_configs.sh"
 
 [tasks."sync:hosts"]
-description = "Sync Generated Host Files"
+description = "Sync Host Files & Services With Mise"
+usage = """
+arg "[host]" var=#true
+flag "--dry-run"
+flag "--sudo-askpass <command>"
+"""
 run = "scripts/sync_hosts.sh"
 
 [tasks."sync:ssh"]

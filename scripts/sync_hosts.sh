@@ -1,127 +1,110 @@
 #!/usr/bin/env bash
-# Syncs generated files, host trees and units for all targets or the named hosts.
 set -euo pipefail
+umask 077
 
-# Runs as root on the host from the uploaded staging directory.
-install_files() {
-  local changed=false owner path paths
-
-  cd "$(dirname "${BASH_SOURCE[0]}")/root"
-  paths="$(find . -type f)"
-  while IFS= read -r path; do
-    [[ -n "${path}" ]] || continue
-    path="${path#.}"
-    owner="$(jq -r --arg path "${path}" '.[$path] // "root"' ../owners)"
-    if ! cmp -s ".${path}" "${path}" || [[ "$(stat -c %a ".${path}")" != "$(stat -c %a "${path}")" || "${owner}" != "$(stat -c %U "${path}")" ]]; then
-      echo "Changed ${path}"
-      install -D -Z -o "${owner}" -m "$(stat -c %a ".${path}")" ".${path}" "${path}"
-      changed=true
-    fi
-  done <<<"${paths}"
-
-  while IFS= read -r path; do
-    if [[ -e "${path}" || -L "${path}" ]]; then
-      rm -- "${path}"
-      echo "Removed ${path}"
-      changed=true
-    fi
-  done <../retired-files
-
-  if [[ "${changed}" == true ]]; then
-    systemctl daemon-reload
-  else
-    echo "Files up to date"
-  fi
-
-  while IFS=$'\t' read -r unit enabled; do
-    if [[ "${enabled}" == true ]]; then
-      systemctl enable --now "${unit}"
-    else
-      systemctl disable --now "${unit}"
-    fi
-  done <../units
+record_file() {
+  jq -nc --arg path "$1" --arg mode "$2" --arg owner "$3" '{path: $path, mode: $mode, owner: $owner}'
 }
 
-if [[ "${1:-}" == "--install" ]]; then
-  install_files
-  exit
-fi
-
 hosts_json="$(fnox exec -- tofu output -json hosts)"
-inventory_json="$(scripts/read_inventory.sh)"
-generated_hosts="$(jq -c 'keys' <<<"${hosts_json}")"
-sync_targets="$(jq -c --argjson generated_hosts "${generated_hosts}" '
-  .machines | with_entries(
-    select(
-      .key as $name |
-      ($generated_hosts | index($name) != null) or
-      ((.value.butane.trees // []) | length > 0) or
-      ((.value.butane.units // []) | length > 0) or
-      ((.value.retired_files // []) | length > 0)
-    ) |
-    .value |= "\(.username)@\(.fqdn)"
-  )
-' <<<"${inventory_json}")"
-staging_root="$(mktemp -d)"
-trap 'rm -rf -- "${staging_root}"' EXIT
+inventory="$(scripts/read_inventory.sh)"
+generated_hosts="$(jq -c 'keys' <<<"$hosts_json")"
+targets="$(jq -c --argjson generated "$generated_hosts" '
+  .machines | with_entries(select(
+    (.key as $host | $generated | index($host) != null) or
+    (.value.butane.trees | length > 0) or (.value.butane.units | length > 0) or
+    (.value.retired_files | length > 0)
+  ))
+' <<<"$inventory")"
 
+# Mise quotes the variadic arguments for the shell.
+eval "set -- ${usage_host:-}"
 if (($# == 0)); then
-  names="$(jq -r 'keys[]' <<<"${sync_targets}")"
-  while IFS= read -r name; do
-    [[ -n "${name}" ]] || continue
-    set -- "$@" "${name}"
-  done <<<"${names}"
+  while IFS= read -r host; do set -- "$@" "$host"; done < <(jq -r 'keys[]' <<<"$targets")
 fi
-
-skipped=()
-for name in "$@"; do
-  address="$(jq -er --arg name "${name}" '.[$name] // error("No sync target named \($name)")' <<<"${sync_targets}")"
-  files="$(jq -c --arg name "${name}" '.[$name].files // {}' <<<"${hosts_json}")"
-  staging="${staging_root}/${name}"
-  mkdir -p "${staging}/root"
-  cp "${BASH_SOURCE[0]}" "${staging}/sync_hosts.sh"
-  jq 'with_entries(.value = (.value.user.name // "root"))' <<<"${files}" >"${staging}/owners"
-  jq -r --arg name "${name}" '.machines[$name].retired_files[]?' <<<"${inventory_json}" >"${staging}/retired-files"
-  jq -r --arg name "${name}" '.machines[$name].butane.units[]? | [.name, .enabled] | @tsv' <<<"${inventory_json}" >"${staging}/units"
-
-  file_entries="$(jq -r 'to_entries[] | [.key, .value.mode] | @tsv' <<<"${files}")"
-  while IFS=$'\t' read -r path mode; do
-    [[ -n "${path}" ]] || continue
-    mkdir -p "$(dirname "${staging}/root${path}")"
-    jq -j --arg path "${path}" '.[$path].content' <<<"${files}" >"${staging}/root${path}"
-    chmod "${mode}" "${staging}/root${path}"
-  done <<<"${file_entries}"
-
-  tree_entries="$(jq -r --arg name "${name}" '.machines[$name].butane.trees[]? | [.local, .path] | @tsv' <<<"${inventory_json}")"
-  while IFS=$'\t' read -r source path; do
-    [[ -n "${source}" ]] || continue
-    mkdir -p "${staging}/root${path}"
-    cp -R "${source}/." "${staging}/root${path}/"
-  done <<<"${tree_entries}"
-
-  echo "Syncing ${name}" >&2
-  if ! remote_staging="$(COPYFILE_DISABLE=1 tar --no-xattrs -C "${staging}" -cf - . |
-    ssh -o ConnectTimeout=5 "${address}" "sh -c '
-      set -eu
-      mkdir -p .cache
-      staging=\$(mktemp -d .cache/homelab-sync.XXXXXXXX)
-      if tar --no-overwrite-dir -xpf - -C \"\$staging\"; then
-        printf \"%s\\n\" \"\$staging\"
-      else
-        rm -rf -- \"\$staging\"
-        exit 1
-      fi
-    '")"; then
-    skipped+=("${name}")
-    continue
-  fi
-  # Runs through bash, as login shells may be fish.
-  if ! ssh -t "${address}" bash -c "'sudo bash \"\$1/sync_hosts.sh\" --install; status=\$?; rm -rf -- \"\$1\"; exit \"\$status\"' bash $(printf '%q' "${remote_staging}")"; then
-    skipped+=("${name}")
+for host; do
+  if ! jq -e --arg host "$host" 'has($host)' <<<"$targets" >/dev/null; then
+    echo "No sync target named $host" >&2
+    exit 1
   fi
 done
 
-if ((${#skipped[@]} > 0)); then
-  echo "Not synced: ${skipped[*]}" >&2
+staging="$(mktemp -d)"
+trap 'rm -rf -- "$staging"' EXIT
+failed=()
+for host; do
+  machine="$(jq -c --arg host "$host" '.[$host]' <<<"$targets")"
+  destination="$(jq -r '"\(.username)@\(.fqdn)"' <<<"$machine")"
+  generated="$(jq -c --arg host "$host" '.[$host].files // {}' <<<"$hosts_json")"
+  project="$staging/$host"
+  mkdir -p "$project/files"
+  : > "$project/entries"
+  while IFS=$'\t' read -r path mode owner; do
+    mkdir -p "$project/files${path%/*}"
+    jq -j --arg path "$path" '.[$path].content' <<<"$generated" > "$project/files$path"
+    record_file "$path" "$mode" "$owner" >> "$project/entries"
+  done < <(jq -r 'to_entries[] | [.key, .value.mode, (.value.user.name // "root")] | @tsv' <<<"$generated")
+
+  while IFS=$'\t' read -r tree path; do
+    while IFS= read -r -d '' entry; do
+      file="${entry#*$'\t'}"
+      target="${path%/}/${file#"$tree"/}"
+      case "${entry%% *}" in
+        100644) mode=0644 ;;
+        100755) mode=0755 ;;
+        *) echo "Unsupported host file: $file" >&2; exit 1 ;;
+      esac
+      mkdir -p "$project/files${target%/*}"
+      cp "$file" "$project/files$target"
+      record_file "$target" "$mode" root >> "$project/entries"
+    done < <(git ls-files --stage -z -- "$tree")
+  done < <(jq -r '.butane.trees[]? | [.local, .path] | @tsv' <<<"$machine")
+
+  retired="$(jq -c '.retired_files // []' <<<"$machine")"
+  present="$(jq -sc --argjson retired "$retired" '
+    reduce .[] as $file ({}; .[$file.path] = $file) | delpaths($retired | map([.])) | [.[]]
+  ' "$project/entries")"
+  rm "$project/entries"
+  jq -jr '.[].path + "\u0000"' <<<"$present" > "$project/paths"
+  {
+    jq -r '.[] | "[bootstrap.files.\(.path | @json)]", "mode = \(.mode | @json)", "owner = \(.owner | @json)", "source = \(("./files" + .path) | @json)", ""' <<<"$present"
+    jq -r '.[] | "[bootstrap.files.\(. | @json)]", "state = \"absent\"", ""' <<<"$retired"
+    jq -r '.butane.units[]? | "[bootstrap.services.\(.name | @json)]", "enabled = \(.enabled)", "state = \((if .enabled then "running" else "stopped" end) | @json)", "on_change = \"none\"", ""' <<<"$machine"
+    cat <<'TOML'
+[tasks.bootstrap]
+shell = "bash -c"
+run = '''
+set -euo pipefail
+mapfile -d '' -t paths < paths
+for path in "${paths[@]}"; do
+  parent="${path%/*}"
+  if [ ! -d "$parent" ]; then sudo install -d -- "$parent"; fi
+done
+files_changed=false
+"{{ mise_bin }}" bootstrap files status --missing >/dev/null || files_changed=true
+"{{ mise_bin }}" bootstrap files apply --yes
+if ((${#paths[@]})) && selinuxenabled; then sudo restorecon -- "${paths[@]}"; fi
+if "$files_changed"; then sudo systemctl daemon-reload; fi
+"{{ mise_bin }}" bootstrap services apply --yes
+'''
+TOML
+  } > "$project/mise.toml"
+
+  options=(--host "$destination" --source "$project")
+  if [[ "${usage_dry_run:-false}" == true ]]; then
+    options+=(--only "files,services" --dry-run)
+  else
+    options+=(--only task --yes)
+    if [[ -n "${usage_sudo_askpass:-}" ]]; then
+      options+=(--sudo-askpass "$usage_sudo_askpass")
+    else
+      options+=(--ask-sudo-password)
+    fi
+  fi
+  if ! mise bootstrap remote "${options[@]}"; then failed+=("$host"); fi
+done
+
+if ((${#failed[@]})); then
+  echo "Not synced: ${failed[*]}" >&2
   exit 1
 fi
