@@ -75,6 +75,9 @@ for host; do
 shell = "bash -c"
 run = '''
 set -euo pipefail
+if [[ -f preview ]]; then
+  exec "{{ mise_bin }}" bootstrap --only files,services --dry-run
+fi
 mapfile -d '' -t paths < paths
 for path in "${paths[@]}"; do
   parent="${path%/*}"
@@ -90,16 +93,12 @@ if "$files_changed"; then sudo systemctl daemon-reload; fi
 TOML
   } > "$project/mise.toml"
 
-  options=(--host "$destination" --source "$project")
-  if [[ "${usage_dry_run:-false}" == true ]]; then
-    options+=(--only "files,services" --dry-run)
+  options=(--host "$destination" --source "$project" --only task --yes)
+  if [[ "${usage_dry_run:-false}" == true ]]; then touch "$project/preview"; fi
+  if [[ -n "${usage_sudo_askpass:-}" ]]; then
+    options+=(--sudo-askpass "$usage_sudo_askpass")
   else
-    options+=(--only task --yes)
-    if [[ -n "${usage_sudo_askpass:-}" ]]; then
-      options+=(--sudo-askpass "$usage_sudo_askpass")
-    else
-      options+=(--ask-sudo-password)
-    fi
+    options+=(--ask-sudo-password)
   fi
   if ! mise bootstrap remote "${options[@]}"; then failed+=("$host"); fi
 done
