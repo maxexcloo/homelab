@@ -40,7 +40,7 @@ fi
 labels="$(op item get "${title}" --format json --vault "${vault}" | jq -r '.fields[].label')"
 for field do
   shift
-  grep -Fqx "${field%%\[*}" <<< "${labels}" || set -- "$@" "${field}"
+  grep -Fqx "${field%%\[*}" <<<"${labels}" || set -- "$@" "${field}"
 done
 if [ "$#" -eq 0 ]; then
   echo "${vault}/${title} has every field."

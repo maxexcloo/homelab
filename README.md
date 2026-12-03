@@ -33,7 +33,7 @@ name, with the `api_key` and `url` of each TrueNAS API.
 | `mise run plan`                             | Preview infrastructure changes                |
 | `mise run setup`                            | Set up the workstation                        |
 | `mise run sync:clusters`                    | Sync Kubernetes & Talos client configurations |
-| `mise run sync:hosts [host...]`             | Sync generated host files & trees             |
+| `mise run sync:hosts [host...]`             | Sync host files & services                    |
 | `mise run sync:ssh`                         | Install configured SSH aliases                |
 
 Plans and applies run locally; review each plan before applying it.
@@ -49,6 +49,10 @@ mise exec -- tofu providers lock -platform=darwin_arm64 -platform=linux_amd64
 ```
 
 ## Hosts
+
+Run `mise run sync:hosts --dry-run [host...]` to preview Mise Bootstrap over
+SSH, then omit `--dry-run` to sync the hosts. Omit host names to select every
+configured sync target. Mise prompts for sudo when needed.
 
 Run `mise run hosts:ignition mercury` to render Mercury's installation file into
 `${XDG_CACHE_HOME:-$HOME/.cache}/homelab/ignition/`. Rendering needs an unlocked

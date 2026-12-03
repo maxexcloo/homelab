@@ -61,7 +61,12 @@ description = "Sync Workstation Kubeconfig & Talosconfig From 1Password"
 run = "fnox exec --only OP_CONNECT_TOKEN -- scripts/sync_client_configs.sh"
 
 [tasks."sync:hosts"]
-description = "Sync Generated Host Files"
+description = "Sync Host Files & Services With Mise"
+usage = """
+arg "[host]" var=#true
+flag "--dry-run"
+flag "--sudo-askpass <command>"
+"""
 run = "scripts/sync_hosts.sh"
 
 [tasks."sync:ssh"]
