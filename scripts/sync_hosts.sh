@@ -65,28 +65,26 @@ for host; do
     reduce .[] as $file ({}; .[$file.path] = $file) | delpaths($retired | map([.])) | [.[]]
   ' "$project/entries")"
   rm "$project/entries"
-  jq -jr '.[].path + "\u0000"' <<<"$present" > "$project/paths"
+  jq -r '.[].path' <<<"$present" > "$project/paths"
   {
     jq -r '.[] | "[bootstrap.files.\(.path | @json)]", "mode = \(.mode | @json)", "owner = \(.owner | @json)", "source = \(("./files" + .path) | @json)", ""' <<<"$present"
     jq -r '.[] | "[bootstrap.files.\(. | @json)]", "state = \"absent\"", ""' <<<"$retired"
     jq -r '.butane.units[]? | "[bootstrap.services.\(.name | @json)]", "enabled = \(.enabled)", "state = \((if .enabled then "running" else "stopped" end) | @json)", "on_change = \"none\"", ""' <<<"$machine"
     cat <<'TOML'
 [tasks.bootstrap]
-shell = "bash -c"
 run = '''
-set -euo pipefail
-if [[ -f preview ]]; then
+set -eu
+if [ -f preview ]; then
   exec "{{ mise_bin }}" bootstrap --only files,services --dry-run
 fi
-mapfile -d '' -t paths < paths
-for path in "${paths[@]}"; do
+while IFS= read -r path; do
   parent="${path%/*}"
   if [ ! -d "$parent" ]; then sudo install -d -- "$parent"; fi
-done
+done < paths
 files_changed=false
 "{{ mise_bin }}" bootstrap files status --missing >/dev/null || files_changed=true
 "{{ mise_bin }}" bootstrap files apply --yes
-if [[ -s paths ]] && selinuxenabled; then sudo restorecon -- "${paths[@]}"; fi
+if [ -s paths ] && selinuxenabled; then sudo restorecon -f paths; fi
 if "$files_changed"; then sudo systemctl daemon-reload; fi
 "{{ mise_bin }}" bootstrap services apply --yes
 '''
