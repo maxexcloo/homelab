@@ -10,7 +10,10 @@ locals {
 
   tailscale_cluster_ingress_forwards = {
     for name, cluster in local.clusters : name => {
-      for port in [80, 443] : tostring(port) => { TCPForward = "${cluster.tailscale_ingress_target}:${port}" }
+      for port in [80, 443] : tostring(port) => {
+        ProxyProtocol = 2
+        TCPForward    = "${cluster.tailscale_ingress_target}:${port}"
+      }
     }
   }
 
