@@ -41,10 +41,11 @@ Keep conventional root files for backend, locals, outputs, providers,
 requirements, and variables. Put provider resources and their exclusive data
 sources in the corresponding domain file.
 
-Each local lives with its primary owner: decoded shared inputs and the machine
-values `scripts/read_inventory.sh` evaluates in `locals.tf`, which must reference
-no other file; other derived values in the domain file that owns them. Name locals from largest
-scope to smallest as `provider_resource_qualifier`.
+Each local lives with its primary owner: decoded shared inputs, constants shared
+across domain files and the machine values `scripts/read_inventory.sh` evaluates
+in `locals.tf`, which must reference no other file; other derived values in the
+domain file that owns them. Name locals from largest scope to smallest as
+`provider_resource_qualifier`.
 
 ## OpenTofu Safety
 
