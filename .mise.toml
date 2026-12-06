@@ -50,7 +50,7 @@ run = "tofu fmt -recursive"
 # Scripts
 [tasks."hosts:ignition"]
 description = "Render Host Installation Files"
-run = 'fnox exec --only OP_CONNECT_TOKEN -- scripts/render_hosts.sh "${IGNITION_OUTPUT_DIRECTORY:-${XDG_CACHE_HOME:-${HOME}/.cache}/homelab/ignition}"'
+run = 'fnox exec --only OP_CONNECT_TOKEN -- scripts/render_hosts.sh "${XDG_CACHE_HOME:-${HOME}/.cache}/homelab/ignition"'
 
 [tasks."oci:image"]
 description = "Download A Cluster Installation Image"
