@@ -345,6 +345,15 @@ machines:
           name: NanoKVM
           port: 443
           scheme: https
+    network-ups:
+      name: Network UPS
+      platform: esp32-nut
+      type: appliance
+      interfaces:
+        - address: 10.0.0.8
+          mac_address: 80:f1:b2:da:e4:1f
+      tailscale:
+        enabled: false
     saturn:
       beszel: true
       memory_bytes: 66814214144

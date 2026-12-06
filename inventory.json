@@ -121,6 +121,18 @@
       "tailscale": true,
       "type": "vm"
     },
+    "network-ups": {
+      "acme": null,
+      "beszel": false,
+      "fqdn": "network-ups.mbk.excloo.net",
+      "location": "mbk-network-ups",
+      "monitoring": true,
+      "name": "Network UPS",
+      "network": "mbk",
+      "public_fqdn": null,
+      "tailscale": false,
+      "type": "appliance"
+    },
     "pluto": {
       "acme": null,
       "beszel": true,
