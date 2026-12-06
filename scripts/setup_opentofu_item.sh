@@ -1,27 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-title="OpenTofu"
-vault="Homelab"
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+references="$(yq -p toml -oy -r '.secrets[] | select(.provider == "homelab") | .value' "${repo_dir}/fnox.toml")"
+title="$(cut -d/ -f1 <<<"${references}" | sort -u)"
+vault="$(yq -er '.onepassword.vaults.homelab' "${repo_dir}/data/access.yaml")"
 
-set -- \
-  "b2_application_key[password]=" \
-  "b2_application_key_id[text]=" \
-  "cloudflare_api_key[password]=" \
-  "cloudflare_email[email]=" \
-  "control_d_api_key[password]=" \
-  "google_credentials[password]=" \
-  "oci_fingerprint[text]=" \
-  "oci_private_key_base64[password]=" \
-  "oci_tenancy_ocid[text]=" \
-  "oci_user_ocid[text]=" \
-  "resend_api_key[password]=" \
-  "tailscale_oauth_client_id[text]=" \
-  "tailscale_oauth_client_secret[password]=" \
-  "tailscale_tailnet[text]=" \
-  "truenas_connections[password]=" \
-  "unifi_api[url]=" \
-  "unifi_api_key[password]="
+set --
+while IFS= read -r reference; do
+  set -- "$@" "${reference#*/}[password]="
+done <<<"${references}"
 
 items="$(op item list --format json --vault "${vault}")"
 if ! printf '%s' "${items}" | jq -e --arg title "${title}" 'any(.[]; .title == $title)' >/dev/null; then
