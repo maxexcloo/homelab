@@ -473,7 +473,7 @@ machines:
           type: SYSCTL
           value: "1"
       ups:
-        driver: usbhid-ups$CP1500AVRLCD
+        driver: usbhid-ups$VP1200ELCD (ValueII_1200E)
         port: auto
         remotehost: study-homelab-ups.internal
         shutdown: LOWBATT
