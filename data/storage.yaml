@@ -9,7 +9,8 @@ truenas:
       truenas-nvme/romm: {}
       truenas-nvme/studio: {}
       truenas-nvme/studio-next: {}
-      truenas-nvme/talos: {}
+      truenas-nvme/talos:
+        recordsize: 16K
       truenas/ai: {}
       truenas/s3: {}
       truenas/backups:

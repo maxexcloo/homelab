@@ -286,9 +286,10 @@ resource "truenas_cronjob" "configured" {
 resource "truenas_dataset" "nested" {
   for_each = local.truenas_datasets_child
 
-  name     = "${truenas_dataset.top_level[each.value.parent_dataset_key].name}/${each.value.name}"
-  provider = truenas.hosts[each.value.target]
-  quota    = try(each.value.quota, null)
+  name       = "${truenas_dataset.top_level[each.value.parent_dataset_key].name}/${each.value.name}"
+  provider   = truenas.hosts[each.value.target]
+  quota      = try(each.value.quota, null)
+  recordsize = try(each.value.recordsize, null)
 
   lifecycle {
     prevent_destroy = true
@@ -298,9 +299,10 @@ resource "truenas_dataset" "nested" {
 resource "truenas_dataset" "top_level" {
   for_each = local.truenas_datasets_root
 
-  name     = each.value.path
-  provider = truenas.hosts[each.value.target]
-  quota    = try(each.value.quota, null)
+  name       = each.value.path
+  provider   = truenas.hosts[each.value.target]
+  quota      = try(each.value.quota, null)
+  recordsize = try(each.value.recordsize, null)
 
   lifecycle {
     prevent_destroy = true

@@ -405,6 +405,12 @@ machines:
           schedule_minute: "00"
           smart_test: SHORT
           user: root
+        truenas-nvme-trim:
+          command: /usr/sbin/zpool trim truenas-nvme
+          description: TRIM truenas-nvme
+          schedule_dow: "7"
+          schedule_hour: "4"
+          user: root
       init_scripts:
         crucial-x9-trim:
           command: >-
