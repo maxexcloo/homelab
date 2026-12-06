@@ -605,6 +605,22 @@
       "scheme": "https",
       "url": "https://nanokvm.mbk.excloo.net"
     },
+    "network-ups/management": {
+      "credentials": {
+        "username": "root"
+      },
+      "description": "UPS Network Monitor",
+      "group": "Infrastructure",
+      "hostnames": ["network-ups.mbk.excloo.net"],
+      "icon": "mdi-power-plug-battery",
+      "machine": "network-ups",
+      "monitoring": false,
+      "name": "Network UPS",
+      "port": 80,
+      "scheme": "http",
+      "siteMonitor": "",
+      "url": "http://network-ups.mbk.excloo.net"
+    },
     "saturn/management": {
       "description": "Storage Appliance",
       "group": "Infrastructure",
