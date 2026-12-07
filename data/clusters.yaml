@@ -47,7 +47,7 @@ clusters:
             - name: truenas-nvme/immich
             - name: truenas-nvme/papra
             - name: truenas-nvme/romm
-            - name: truenas-nvme/studio-next
+            - name: truenas-nvme/studio
             - name: truenas/ai
             - name: truenas/backups
             - name: truenas/documents
