@@ -72,6 +72,17 @@ clusters:
             rules:
               # Match both R9700s by hardware identity, not hwmon index.
               - 'ACTION=="add", SUBSYSTEM=="hwmon", ATTRS{vendor}=="0x1002", ATTRS{device}=="0x7551", ATTR{power1_cap}="210000000"'
+          # Radiance locks its GPU-registered host memory; any rlimit listed replaces the default list.
+          - machine:
+              baseRuntimeSpecOverrides:
+                process:
+                  rlimits:
+                    - type: RLIMIT_MEMLOCK
+                      hard: 18446744073709551615
+                      soft: 18446744073709551615
+                    - type: RLIMIT_NOFILE
+                      hard: 1048576
+                      soft: 1048576
         image:
           architecture: amd64
           platform: metal
@@ -80,4 +91,9 @@ clusters:
             - siderolabs/amdgpu
             - siderolabs/realtek-firmware
             - siderolabs/tailscale
-        sysctls: *exit_node_sysctls
+        # Compaction migrating GPU-registered host pages evicts every GPU queue of their process.
+        sysctls:
+          net.ipv6.conf.all.forwarding: "1"
+          vm.compact_unevictable_allowed: "0"
+          vm.compaction_proactiveness: "0"
+          vm.watermark_boost_factor: "0"
