@@ -21,6 +21,7 @@
       "monitoring": true,
       "name": "Dashboard Tablet",
       "network": "mbk",
+      "platform": "android",
       "public_fqdn": null,
       "tailscale": true,
       "type": "appliance"
@@ -33,6 +34,7 @@
       "monitoring": true,
       "name": "GLKVM",
       "network": "mbk",
+      "platform": "glkvm",
       "public_fqdn": null,
       "tailscale": true,
       "type": "appliance"
@@ -45,6 +47,7 @@
       "monitoring": true,
       "name": "Living Room Air Conditioner",
       "network": "mbk",
+      "platform": "faikin",
       "public_fqdn": null,
       "tailscale": false,
       "type": "appliance"
@@ -57,6 +60,7 @@
       "monitoring": true,
       "name": "Luna",
       "network": "mbk",
+      "platform": "haos",
       "public_fqdn": null,
       "tailscale": true,
       "type": "appliance"
@@ -69,6 +73,7 @@
       "monitoring": true,
       "name": "MacBook Pro",
       "network": "mbk",
+      "platform": "macos",
       "public_fqdn": null,
       "tailscale": true,
       "type": null
@@ -81,6 +86,7 @@
       "monitoring": false,
       "name": "Mars",
       "network": "mbk",
+      "platform": "bazzite",
       "public_fqdn": null,
       "tailscale": true,
       "type": "workstation"
@@ -93,6 +99,7 @@
       "monitoring": false,
       "name": "Mercury",
       "network": "mbk",
+      "platform": "ucore",
       "public_fqdn": null,
       "tailscale": true,
       "type": "workstation"
@@ -105,6 +112,7 @@
       "monitoring": false,
       "name": "NanoKVM",
       "network": "mbk",
+      "platform": "nanokvm",
       "public_fqdn": null,
       "tailscale": true,
       "type": "appliance"
@@ -117,6 +125,7 @@
       "monitoring": true,
       "name": "Neptune",
       "network": "syd",
+      "platform": "talos",
       "public_fqdn": "public.neptune.syd.excloo.net",
       "tailscale": true,
       "type": "vm"
@@ -129,6 +138,7 @@
       "monitoring": true,
       "name": "Network UPS",
       "network": "mbk",
+      "platform": "esp32-nut",
       "public_fqdn": null,
       "tailscale": false,
       "type": "appliance"
@@ -141,6 +151,7 @@
       "monitoring": true,
       "name": "Pluto",
       "network": "fre",
+      "platform": "ucore",
       "public_fqdn": "public.pluto.fre.excloo.net",
       "tailscale": true,
       "type": "backup"
@@ -153,6 +164,7 @@
       "monitoring": true,
       "name": "Saturn",
       "network": "mbk",
+      "platform": "truenas",
       "public_fqdn": null,
       "tailscale": true,
       "type": "server"
@@ -165,6 +177,7 @@
       "monitoring": true,
       "name": "SLZB-06M",
       "network": "mbk",
+      "platform": "slzb",
       "public_fqdn": null,
       "tailscale": false,
       "type": "appliance"
@@ -177,6 +190,7 @@
       "monitoring": true,
       "name": "Sol",
       "network": "mbk",
+      "platform": "unifi",
       "public_fqdn": null,
       "tailscale": true,
       "type": "router"
@@ -189,6 +203,7 @@
       "monitoring": true,
       "name": "Spare Room Printer",
       "network": "mbk",
+      "platform": "brother",
       "public_fqdn": null,
       "tailscale": false,
       "type": "appliance"
@@ -201,6 +216,7 @@
       "monitoring": true,
       "name": "Steam Deck",
       "network": "mbk",
+      "platform": "steamos",
       "public_fqdn": null,
       "tailscale": true,
       "type": null
@@ -213,6 +229,7 @@
       "monitoring": false,
       "name": "Venus",
       "network": "mbk",
+      "platform": "talos",
       "public_fqdn": null,
       "tailscale": true,
       "type": "server"
