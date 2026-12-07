@@ -71,7 +71,7 @@ locals {
     },
     {
       for cluster_name in keys(local.clusters) : "cluster/${cluster_name}/tailscale" => {
-        content = local.tailscale_cluster_addresses[cluster_name].ipv4
+        content = local.tailscale_service_addresses[tailscale_service.cluster_ingress[cluster_name].name].ipv4
         name    = "*.${cluster_name}.${local.domains.services}"
         type    = "A"
         zone    = local.domains.services
@@ -79,23 +79,23 @@ locals {
     },
     {
       for cluster_name in keys(local.clusters) : "cluster/${cluster_name}/tailscale-aaaa" => {
-        content = local.tailscale_cluster_addresses[cluster_name].ipv6
+        content = local.tailscale_service_addresses[tailscale_service.cluster_ingress[cluster_name].name].ipv6
         name    = "*.${cluster_name}.${local.domains.services}"
         type    = "AAAA"
         zone    = local.domains.services
       }
     },
     {
-      for cluster_name, addresses in local.tailscale_external_ingress_addresses : "cluster/${cluster_name}/tailscale-external" => {
-        content = addresses.ipv4
+      for cluster_name in keys(local.clusters) : "cluster/${cluster_name}/tailscale-external" => {
+        content = local.tailscale_service_addresses[tailscale_service.external_ingress[cluster_name].name].ipv4
         name    = "private-external.${cluster_name}.${local.domains.services}"
         type    = "A"
         zone    = local.domains.services
       }
     },
     {
-      for cluster_name, addresses in local.tailscale_external_ingress_addresses : "cluster/${cluster_name}/tailscale-external-aaaa" => {
-        content = addresses.ipv6
+      for cluster_name in keys(local.clusters) : "cluster/${cluster_name}/tailscale-external-aaaa" => {
+        content = local.tailscale_service_addresses[tailscale_service.external_ingress[cluster_name].name].ipv6
         name    = "private-external.${cluster_name}.${local.domains.services}"
         type    = "AAAA"
         zone    = local.domains.services
@@ -156,7 +156,7 @@ locals {
     },
     {
       for name in keys(local.tailscale_machine_services) : "machine/${name}/a" => {
-        content = local.tailscale_machine_service_addresses[name].ipv4
+        content = local.tailscale_service_addresses[tailscale_service.machine[name].name].ipv4
         name    = local.machine_fqdns[name]
         type    = "A"
         zone    = local.domains.infrastructure
@@ -164,7 +164,7 @@ locals {
     },
     {
       for name in keys(local.tailscale_machine_services) : "machine/${name}/aaaa" => {
-        content = local.tailscale_machine_service_addresses[name].ipv6
+        content = local.tailscale_service_addresses[tailscale_service.machine[name].name].ipv6
         name    = local.machine_fqdns[name]
         type    = "AAAA"
         zone    = local.domains.infrastructure
