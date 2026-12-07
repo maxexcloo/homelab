@@ -39,6 +39,7 @@ locals {
         monitoring  = try(machine.monitoring, true)
         name        = machine.name
         network     = machine.network
+        platform    = machine.platform
         public_fqdn = try(local.machine_public_fqdns[name], null)
         tailscale   = can(local.machine_tailscale_names[name])
         type        = machine.type

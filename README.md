@@ -86,9 +86,8 @@ and confirm the RetroDECK library is recoverable from Syncthing or backup.
 3. As the Mars user, pipe the `streaming-broker-secret` field from the `RoMM`
    item in the `Kubelab SYD` vault into `podman secret create romm-streaming-broker -`.
 4. Run `mise run sync:hosts mars` from Homelab to install the linger file and
-   ACME credential. With chezmoi installed on Mars, run
-   `./chezmoi.sh apply "$HOME/.config/containers/systemd" "$HOME/.config/systemd/user/syncthingy.service" "$HOME/.config/traefik"`
-   from [Dotfiles](https://github.com/maxexcloo/dotfiles).
+   ACME credential. From a checkout of [Dotfiles](https://github.com/maxexcloo/dotfiles)
+   on Mars, run `mise trust`, `mise run setup` and `mise run setup:finish`.
 5. On Mars, run `sudo tailscale serve --bg --tcp=443 tcp://127.0.0.1:8443` to
    restore tailnet access to the Punktfunk and Syncthing consoles. As the Mars user, run
    `systemctl --user daemon-reload`, then
