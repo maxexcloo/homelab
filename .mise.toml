@@ -34,7 +34,7 @@ description = "Render Kubelab Main Homepage Services From This Checkout"
 run = '''
 set -eu
 kubelab_directory=$(mktemp -d)
-trap 'rm -fr -- "$kubelab_directory"' EXIT
+trap 'rm -rf -- "$kubelab_directory"' EXIT
 curl -fsSL https://codeload.github.com/maxexcloo/kubelab/tar.gz/refs/heads/main | tar -xz -C "$kubelab_directory" --strip-components=1
 cd "$kubelab_directory"
 mkdir -p output
