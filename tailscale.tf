@@ -1,13 +1,6 @@
 data "tailscale_devices" "all" {}
 
 locals {
-  tailscale_cluster_addresses = {
-    for name, cluster in local.clusters : name => {
-      ipv4 = one([for address in tailscale_service.cluster_ingress[name].addrs : address if can(cidrnetmask("${address}/32"))])
-      ipv6 = one([for address in tailscale_service.cluster_ingress[name].addrs : address if startswith(address, "fd7a:")])
-    }
-  }
-
   tailscale_cluster_ingress_forwards = {
     for name, cluster in local.clusters : name => {
       for port in [80, 443] : tostring(port) => {
@@ -70,13 +63,6 @@ locals {
     regex("^[^.]+", device.name) => device...
   }
 
-  tailscale_external_ingress_addresses = {
-    for name, service in tailscale_service.external_ingress : name => {
-      ipv4 = one([for address in service.addrs : address if can(cidrnetmask("${address}/32"))])
-      ipv6 = one([for address in service.addrs : address if startswith(address, "fd7a:")])
-    }
-  }
-
   tailscale_external_ingress_configs = {
     for name in keys(local.clusters) : name => jsonencode({
       Services = {
@@ -97,13 +83,6 @@ locals {
   tailscale_key_machines = {
     for name, machine in local.machines : name => machine
     if can(local.machine_tailscale_names[name]) && machine.type != null
-  }
-
-  tailscale_machine_service_addresses = {
-    for name in keys(local.tailscale_machine_services) : name => {
-      ipv4 = one([for address in tailscale_service.machine[name].addrs : address if can(cidrnetmask("${address}/32"))])
-      ipv6 = one([for address in tailscale_service.machine[name].addrs : address if startswith(address, "fd7a:")])
-    }
   }
 
   tailscale_machine_services = {
@@ -192,6 +171,13 @@ locals {
       ]
     }
     tagOwners = local.tailscale_tag_owners
+  }
+
+  tailscale_service_addresses = {
+    for service in concat(values(tailscale_service.cluster_ingress), values(tailscale_service.external_ingress), values(tailscale_service.machine)) : service.name => {
+      ipv4 = one([for address in service.addrs : address if can(cidrnetmask("${address}/32"))])
+      ipv6 = one([for address in service.addrs : address if startswith(address, "fd7a:")])
+    }
   }
 
   tailscale_tag_owners = merge(
