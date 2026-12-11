@@ -91,14 +91,13 @@ machines:
         enabled: false
         service_cluster: syd
     luna:
+      backblaze: true
       beszel: true
       name: Luna
       platform: haos
       smtp: resend
       type: appliance
       username: root
-      backblaze:
-        bucket_name: au-haos-rt81yb
       cloudflare:
         acme: delegated
         tunnel:
@@ -367,14 +366,13 @@ machines:
         enabled: false
         service_cluster: syd
     saturn:
+      backblaze: true
       beszel: true
       memory_bytes: 66814214144
       platform: truenas
       smtp: resend
       type: server
       username: root
-      backblaze:
-        bucket_name: au-truenas-494jkq
       cloudflare:
         acme: direct
         tunnel: {}

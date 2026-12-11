@@ -1,11 +1,7 @@
 locals {
   b2_clusters = toset([for name, cluster in local.clusters : name if try(cluster.backblaze, false)])
   b2_endpoint = local.provider_settings.providers.backblaze.endpoint
-
-  b2_hosts = {
-    for name, machine in local.machines : name => machine.backblaze
-    if can(machine.backblaze)
-  }
+  b2_hosts    = toset([for name, machine in local.machines : name if try(machine.backblaze, false)])
 }
 
 resource "b2_application_key" "cluster" {
@@ -44,7 +40,7 @@ resource "b2_application_key" "host" {
 resource "b2_bucket" "host" {
   for_each = local.b2_hosts
 
-  bucket_name = each.value.bucket_name
+  bucket_name = "excloo-${each.key}"
   bucket_type = "allPrivate"
 
   default_server_side_encryption {
