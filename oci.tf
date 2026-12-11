@@ -370,12 +370,14 @@ resource "oci_core_vcn" "default" {
 resource "oci_objectstorage_bucket" "talos_images" {
   for_each = local.oci_images_talos
 
+  # Versioning can't return to Disabled once enabled. Each Talos release uploads a
+  # new object, so retained versions would only accumulate.
   access_type    = "NoPublicAccess"
   compartment_id = var.oci_tenancy_ocid
   name           = each.value.image.bucket_name
   namespace      = data.oci_objectstorage_namespace.default[each.key].namespace
   storage_tier   = "Standard"
-  versioning     = "Enabled"
+  versioning     = "Suspended"
 
   lifecycle {
     prevent_destroy = true
