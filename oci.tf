@@ -132,6 +132,15 @@ resource "oci_core_default_route_table" "default" {
   }
 }
 
+resource "oci_core_default_security_list" "default" {
+  for_each = local.oci_networks
+
+  # No rules: the node NSGs declare all traffic permissions.
+  compartment_id             = var.oci_tenancy_ocid
+  display_name               = "${each.key}.${local.domains.infrastructure}"
+  manage_default_resource_id = oci_core_vcn.default[each.key].default_security_list_id
+}
+
 resource "oci_core_image" "talos" {
   for_each = local.oci_images_talos
 
@@ -328,16 +337,6 @@ resource "oci_core_network_security_group_security_rule" "node_path_mtu_ipv6" {
   }
 }
 
-resource "oci_core_security_list" "default" {
-  for_each = local.oci_networks
-
-  compartment_id = var.oci_tenancy_ocid
-  display_name   = "${each.key}-nsg-only"
-  vcn_id         = oci_core_vcn.default[each.key].id
-
-  # All traffic permissions are declared by the node NSGs.
-}
-
 resource "oci_core_shape_management" "talos" {
   for_each = local.oci_image_shapes
 
@@ -354,7 +353,7 @@ resource "oci_core_subnet" "default" {
   display_name      = "${each.key}.${local.domains.infrastructure}"
   dns_label         = each.key
   ipv6cidr_block    = each.value.ipv6_enabled ? cidrsubnet(one(oci_core_vcn.default[each.key].ipv6cidr_blocks), 8, 0) : null
-  security_list_ids = [oci_core_security_list.default[each.key].id]
+  security_list_ids = [oci_core_default_security_list.default[each.key].id]
   vcn_id            = oci_core_vcn.default[each.key].id
 }
 
@@ -371,12 +370,14 @@ resource "oci_core_vcn" "default" {
 resource "oci_objectstorage_bucket" "talos_images" {
   for_each = local.oci_images_talos
 
+  # Versioning can't return to Disabled once enabled. Each Talos release uploads a
+  # new object, so retained versions would only accumulate.
   access_type    = "NoPublicAccess"
   compartment_id = var.oci_tenancy_ocid
   name           = each.value.image.bucket_name
   namespace      = data.oci_objectstorage_namespace.default[each.key].namespace
   storage_tier   = "Standard"
-  versioning     = "Enabled"
+  versioning     = "Suspended"
 
   lifecycle {
     prevent_destroy = true
