@@ -49,20 +49,3 @@ output "hosts" {
     }
   }
 }
-
-output "machines" {
-  description = "Managed machine network identities and addresses."
-  value = {
-    for name, machine in local.machines : name => {
-      address      = try(coalesce(local.machine_private_ipv4_addresses[name], try(machine.public_ipv4, null)), null)
-      fqdn         = local.machine_fqdns[name]
-      hostname     = local.machine_hostnames[name]
-      tailscale_ip = try(local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4, null)
-    }
-  }
-}
-
-output "storage" {
-  description = "TrueNAS persistent dataset mount points."
-  value       = local.truenas_dataset_mountpoints
-}
