@@ -4,7 +4,7 @@ umask 077
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 access_path="${repo_dir}/data/access.yaml"
-clusters_path="${repo_dir}/data/clusters.yaml"
+inventory_path="${repo_dir}/inventory.json"
 kubeconfig_directory="${HOME}/.kube/homelab"
 talosconfig_dest="${HOME}/.talos/config"
 
@@ -28,7 +28,7 @@ install_config() {
 
 talosconfig_path=""
 
-yq -r '.clusters | keys | .[]' "${clusters_path}" >"${temporary_directory}/clusters"
+yq -r '.clusters | keys | .[]' "${inventory_path}" >"${temporary_directory}/clusters"
 echo "Fetching credentials from 1Password..."
 
 while IFS= read -r cluster; do
