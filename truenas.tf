@@ -140,7 +140,7 @@ locals {
     for name, node in local.talos_nodes : name => merge(node, node.container, {
       device_name = "${local.machine_locations[name]}-talos"
       image       = "ghcr.io/siderolabs/talos:${local.clusters[node.cluster].talos_version}"
-      name        = local.machine_hostnames[name]
+      name        = name
       subnet_cidr = one([
         for subnet in try(local.networks[local.machines[name].network].subnets, {}) : subnet.cidr
         if cidrcontains(subnet.cidr, node.address)
@@ -349,7 +349,7 @@ resource "truenas_network_config" "global" {
   }
 
   domain      = "${each.value.network}.${local.domains.infrastructure}"
-  hostname    = local.machine_hostnames[each.key]
+  hostname    = each.key
   ipv4gateway = cidrhost(local.networks[each.value.network].subnets.default.cidr, 1)
   ipv6gateway = each.value.network_configuration.ipv6gateway
   nameserver1 = cidrhost(local.networks[each.value.network].subnets.default.cidr, 1)
@@ -451,7 +451,7 @@ resource "truenas_smb_config" "global" {
   }
 
   aapl_extensions = each.value.aapl_extensions
-  netbiosname     = upper(local.machine_hostnames[each.key])
+  netbiosname     = upper(each.key)
   provider        = truenas.hosts[each.key]
 }
 

@@ -1,16 +1,14 @@
 locals {
-  dns_machine_services = merge([
-    for service_key, service in local.machine_services : {
-      for hostname in service.hostnames : "${service_key}${hostname == service.hostname ? "" : "/${hostname}"}" => {
-        content  = try(service.dns_lan, false) ? local.machine_private_ipv4_addresses[service.machine] : local.machine_fqdns[service.machine]
-        hostname = hostname
-        machine  = service.machine
-        type     = try(service.dns_lan, false) ? "A" : "CNAME"
-        zone     = one([for zone in local.cloudflare_zones : zone if endswith(".${hostname}", ".${zone}")])
-      }
+  dns_machine_services = {
+    for service_key, service in local.machine_services : service_key => {
+      content  = try(service.dns_lan, false) ? local.machine_private_ipv4_addresses[service.machine] : local.machine_fqdns[service.machine]
+      hostname = service.hostname
+      machine  = service.machine
+      type     = try(service.dns_lan, false) ? "A" : "CNAME"
+      zone     = one([for zone in local.cloudflare_zones : zone if endswith(".${service.hostname}", ".${zone}")])
     }
     if try(service.dns_record, false)
-  ]...)
+  }
 
   dns_records = {
     for record_key, record in merge(local.dns_records_derived_specs, local.dns_records_manual) : record_key => merge(
