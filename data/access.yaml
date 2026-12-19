@@ -16,7 +16,6 @@ ssh:
   authorized_keys:
     - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIaF+DCJq1CyGrafKzDMtNjW02M5XJoH5MLFFSlHPjyz Max Schaefer
 tailscale:
-  key_expiry_seconds: 7776000
   auto_approvers:
     exit_node:
       - tag:appliance

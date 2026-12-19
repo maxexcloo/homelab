@@ -1,3 +1,18 @@
+locals {
+  host_network_files = {
+    for name, machine in local.machines : name => {
+      "/etc/NetworkManager/conf.d/90-disabled-interfaces.conf" = {
+        content = join("", [
+          for interface in machine.interfaces : "[device-${interface.name}]\nmatch-device=mac:${interface.mac_address}\nmanaged=0\n"
+          if try(interface.disabled, false)
+        ])
+        mode = "0644"
+      }
+    }
+    if can(machine.butane) && anytrue([for interface in try(machine.interfaces, []) : try(interface.disabled, false)])
+  }
+}
+
 output "clusters" {
   description = "Talos Kubernetes cluster substrate configuration and endpoints."
   value = {
@@ -41,10 +56,10 @@ output "hosts" {
   description = "Generated files for host installs and `mise run sync:hosts`, by host."
   sensitive   = true
   value = {
-    for name in setunion(keys(local.cloudflare_tunnel_files), keys(local.cloudflare_acme_files)) : name => {
+    for name in setunion(keys(local.cloudflare_acme_files), keys(local.host_network_files)) : name => {
       files = merge(
-        try(local.cloudflare_tunnel_files[name], {}),
         try(local.cloudflare_acme_files[name], {}),
+        try(local.host_network_files[name], {}),
       )
     }
   }

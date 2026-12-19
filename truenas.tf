@@ -458,7 +458,7 @@ resource "truenas_smb_config" "global" {
 resource "truenas_smb_share" "dataset" {
   for_each = local.truenas_smb_shares
 
-  # Preserve TrueNAS enumeration; the pinned provider defaults it to false.
+  # Hide shares from users without access; TrueNAS and the provider default to false.
   abe      = true
   name     = each.value.name
   options  = try(each.value.options, null)
@@ -503,11 +503,11 @@ resource "truenas_ups_config" "global" {
     if can(host.ups)
   }
 
-  driver     = each.value.driver
-  port       = each.value.port
-  provider   = truenas.hosts[each.key]
-  remotehost = each.value.remotehost
-  shutdown   = each.value.shutdown
+  driver   = each.value.driver
+  mode     = each.value.mode
+  port     = each.value.port
+  provider = truenas.hosts[each.key]
+  shutdown = each.value.shutdown
 }
 
 resource "truenas_user" "backup_storage" {
