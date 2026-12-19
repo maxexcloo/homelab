@@ -583,19 +583,6 @@
       "scheme": "https",
       "url": "https://agent-browser.mercury.mbk.excloo.net"
     },
-    "mercury/dsh": {
-      "description": "Coding Agent",
-      "dns_record": true,
-      "hostname": "code.excloo.com",
-      "hostnames": ["code.excloo.com", "dsh.mercury.mbk.excloo.net"],
-      "icon": "sh-deepseek",
-      "machine": "mercury",
-      "monitoring": false,
-      "name": "DeepSeek Harness",
-      "port": 443,
-      "scheme": "https",
-      "url": "https://code.excloo.com"
-    },
     "mercury/syncthing": {
       "description": "File Synchronisation",
       "dns_record": true,
