@@ -223,7 +223,7 @@ locals {
   }
 
   talos_machine_configuration_documents = {
-    for name, node in local.talos_nodes : name => concat([
+    for name, node in local.talos_nodes_installed : name => concat([
       {
         machine = merge(
           length(node.sysctls) > 0 ? { sysctls = node.sysctls } : {},
@@ -346,7 +346,7 @@ locals {
         apiVersion = "v1alpha1"
         kind       = "HostnameConfig"
         auto       = "off"
-        hostname   = local.machine_hostnames[name]
+        hostname   = name
       },
       ],
       # Map both DNS families to the IPv4 gateway so AAAA cannot fall back to the public issuer.
@@ -370,7 +370,7 @@ locals {
   }
 
   talos_node_tailscale_endpoints = {
-    for name, node in local.talos_nodes : name => [
+    for name, node in local.talos_nodes_installed : name => [
       for interface in try(local.machines[name].interfaces, []) : "${interface.address}:${local.talos_tailscale_port}"
       if can(interface.address)
     ]

@@ -32,7 +32,6 @@ locals {
     }
     machines = {
       for name, machine in local.machines : name => {
-        acme        = try(machine.cloudflare.acme, null)
         beszel      = try(machine.beszel, false)
         fqdn        = local.machine_fqdns[name]
         location    = local.machine_locations[name]
@@ -63,12 +62,7 @@ locals {
 
   machine_fqdns = {
     for name, machine in local.machines :
-    name => "${local.machine_hostnames[name]}.${machine.network}.${local.domains.infrastructure}"
-  }
-
-  machine_hostnames = {
-    for name, machine in local.machines :
-    name => try(machine.hostname, name)
+    name => "${name}.${machine.network}.${local.domains.infrastructure}"
   }
 
   machine_interface_assignments = flatten([
@@ -87,7 +81,7 @@ locals {
 
   machine_locations = {
     for name, machine in local.machines :
-    name => machine.type == null ? local.machine_hostnames[name] : "${machine.network}-${local.machine_hostnames[name]}"
+    name => machine.type == null ? name : "${machine.network}-${name}"
   }
 
   machine_login_titles = {
@@ -109,10 +103,10 @@ locals {
 
   machine_service_hostnames = merge([
     for machine_name, machine in local.machines : {
-      for service_name, service in machine.services : "${machine_name}/${service_name}" => distinct(concat(
-        [try(service.hostname, try(service.dns_record, false) ? "${service_name}.${local.machine_fqdns[machine_name]}" : local.machine_fqdns[machine_name])],
-        try(service.aliases, try(service.dns_record, false) ? ["${service_name}.${local.machine_fqdns[machine_name]}"] : []),
-      ))
+      for service_name, service in machine.services : "${machine_name}/${service_name}" => try(
+        service.hostname,
+        try(service.dns_record, false) ? "${service_name}.${local.machine_fqdns[machine_name]}" : local.machine_fqdns[machine_name],
+      )
     }
   ]...)
 
@@ -121,12 +115,12 @@ locals {
       for service_name, service in machine.services : "${machine_name}/${service_name}" => merge(
         service,
         {
-          hostnames  = local.machine_service_hostnames["${machine_name}/${service_name}"]
+          hostnames  = [local.machine_service_hostnames["${machine_name}/${service_name}"]]
           machine    = machine_name
           monitoring = try(service.monitoring, false)
-          url        = "${service.scheme}://${local.machine_service_hostnames["${machine_name}/${service_name}"][0]}${contains(["http:80", "https:443"], "${service.scheme}:${service.port}") ? "" : ":${service.port}"}${try(service.path, "")}"
+          url        = "${service.scheme}://${local.machine_service_hostnames["${machine_name}/${service_name}"]}${contains(["http:80", "https:443"], "${service.scheme}:${service.port}") ? "" : ":${service.port}"}${try(service.path, "")}"
         },
-        try(service.dns_record, false) ? { hostname = local.machine_service_hostnames["${machine_name}/${service_name}"][0] } : {},
+        try(service.dns_record, false) ? { hostname = local.machine_service_hostnames["${machine_name}/${service_name}"] } : {},
       )
     }
   ]...)

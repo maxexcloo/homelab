@@ -47,14 +47,12 @@ locals {
     }
   }
 
+  # Keep the most recently seen device when duplicate hostnames exist.
   tailscale_devices = {
     for name, devices in local.tailscale_devices_by_name :
     name => one([
       for device in devices : device
-      if "${device.last_seen}|${device.id}" == element(
-        sort([for candidate in devices : "${candidate.last_seen}|${candidate.id}"]),
-        length(devices) - 1,
-      )
+      if "${device.last_seen}|${device.id}" == reverse(sort([for candidate in devices : "${candidate.last_seen}|${candidate.id}"]))[0]
     ])
   }
 
@@ -234,7 +232,7 @@ resource "tailscale_service" "external_ingress" {
 resource "tailscale_service" "machine" {
   for_each = local.tailscale_machine_services
 
-  name  = "svc:${local.machine_hostnames[each.key]}"
+  name  = "svc:${each.key}"
   ports = [for port in each.value.ports : "tcp:${port}"]
   tags  = ["tag:cluster-${each.value.cluster}"]
 }

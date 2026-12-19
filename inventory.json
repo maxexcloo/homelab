@@ -14,7 +14,6 @@
   "home_assistant_host": "luna.mbk.excloo.net",
   "machines": {
     "dashboard-tablet": {
-      "acme": null,
       "beszel": false,
       "fqdn": "dashboard-tablet.mbk.excloo.net",
       "location": "mbk-dashboard-tablet",
@@ -27,7 +26,6 @@
       "type": "appliance"
     },
     "glkvm": {
-      "acme": "delegated",
       "beszel": false,
       "fqdn": "glkvm.mbk.excloo.net",
       "location": "mbk-glkvm",
@@ -40,7 +38,6 @@
       "type": "appliance"
     },
     "living-room-air-conditioner": {
-      "acme": null,
       "beszel": false,
       "fqdn": "living-room-air-conditioner.mbk.excloo.net",
       "location": "mbk-living-room-air-conditioner",
@@ -53,7 +50,6 @@
       "type": "appliance"
     },
     "luna": {
-      "acme": "delegated",
       "beszel": true,
       "fqdn": "luna.mbk.excloo.net",
       "location": "mbk-luna",
@@ -66,7 +62,6 @@
       "type": "appliance"
     },
     "macbook-pro": {
-      "acme": null,
       "beszel": false,
       "fqdn": "macbook-pro.mbk.excloo.net",
       "location": "macbook-pro",
@@ -79,7 +74,6 @@
       "type": null
     },
     "mars": {
-      "acme": "delegated",
       "beszel": true,
       "fqdn": "mars.mbk.excloo.net",
       "location": "mbk-mars",
@@ -92,7 +86,6 @@
       "type": "workstation"
     },
     "mercury": {
-      "acme": "delegated",
       "beszel": true,
       "fqdn": "mercury.mbk.excloo.net",
       "location": "mbk-mercury",
@@ -105,7 +98,6 @@
       "type": "workstation"
     },
     "nanokvm": {
-      "acme": "delegated",
       "beszel": false,
       "fqdn": "nanokvm.mbk.excloo.net",
       "location": "mbk-nanokvm",
@@ -118,7 +110,6 @@
       "type": "appliance"
     },
     "neptune": {
-      "acme": null,
       "beszel": true,
       "fqdn": "neptune.syd.excloo.net",
       "location": "syd-neptune",
@@ -131,7 +122,6 @@
       "type": "vm"
     },
     "network-ups": {
-      "acme": null,
       "beszel": false,
       "fqdn": "network-ups.mbk.excloo.net",
       "location": "mbk-network-ups",
@@ -144,7 +134,6 @@
       "type": "appliance"
     },
     "pluto": {
-      "acme": null,
       "beszel": true,
       "fqdn": "pluto.fre.excloo.net",
       "location": "fre-pluto",
@@ -157,7 +146,6 @@
       "type": "backup"
     },
     "saturn": {
-      "acme": "direct",
       "beszel": true,
       "fqdn": "saturn.mbk.excloo.net",
       "location": "mbk-saturn",
@@ -170,7 +158,6 @@
       "type": "server"
     },
     "slzb-06m": {
-      "acme": null,
       "beszel": false,
       "fqdn": "slzb-06m.mbk.excloo.net",
       "location": "mbk-slzb-06m",
@@ -183,7 +170,6 @@
       "type": "appliance"
     },
     "sol": {
-      "acme": "delegated",
       "beszel": true,
       "fqdn": "sol.mbk.excloo.net",
       "location": "mbk-sol",
@@ -196,7 +182,6 @@
       "type": "router"
     },
     "spare-room-printer": {
-      "acme": null,
       "beszel": false,
       "fqdn": "spare-room-printer.mbk.excloo.net",
       "location": "mbk-spare-room-printer",
@@ -209,7 +194,6 @@
       "type": "appliance"
     },
     "steam-deck": {
-      "acme": null,
       "beszel": false,
       "fqdn": "steam-deck.mbk.excloo.net",
       "location": "steam-deck",
@@ -222,7 +206,6 @@
       "type": null
     },
     "venus": {
-      "acme": null,
       "beszel": true,
       "fqdn": "venus.mbk.excloo.net",
       "location": "mbk-venus",
@@ -451,7 +434,6 @@
       "url": "https://luna.mbk.excloo.net/app/core_matter_server"
     },
     "luna/roborock": {
-      "aliases": [],
       "credentials": {
         "username": "max@excloo.com"
       },

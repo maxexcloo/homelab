@@ -18,15 +18,7 @@ run = "fnox exec -- tofu plan"
 
 # Development
 [tasks.check]
-depends = [
-  "check:actions",
-  "check:mise",
-  "check:oxfmt",
-  "check:shell",
-  "check:updates",
-  "check:whitespace",
-  "hooks:check",
-]
+depends = ["check:base", "check:shell", "hooks:check"]
 
 # Kubelab's Homepage downloads this repository's inventory at runtime.
 [tasks."check:kubelab"]

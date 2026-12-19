@@ -179,8 +179,6 @@ machines:
           path: /admin
           port: 555
           scheme: https
-          # The native certificate does not cover a service-name alias.
-          aliases: []
           credentials:
             username: max@excloo.com
         scrypted:
