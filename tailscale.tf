@@ -241,7 +241,6 @@ resource "tailscale_tailnet_key" "server" {
   for_each = local.tailscale_key_machines
 
   description         = "Machine ${each.key} recovery bootstrap"
-  expiry              = local.access.tailscale.key_expiry_seconds
   preauthorized       = true
   recreate_if_invalid = "never"
   reusable            = false
@@ -254,7 +253,6 @@ resource "tailscale_tailnet_key" "talos_container" {
   for_each = local.truenas_talos_containers
 
   description         = "Talos container bootstrap"
-  expiry              = local.access.tailscale.key_expiry_seconds
   preauthorized       = true
   recreate_if_invalid = "never"
   reusable            = false
