@@ -41,11 +41,6 @@ output "hosts" {
   description = "Generated files for host installs and `mise run sync:hosts`, by host."
   sensitive   = true
   value = {
-    for name in setunion(keys(local.cloudflare_tunnel_files), keys(local.cloudflare_acme_files)) : name => {
-      files = merge(
-        try(local.cloudflare_tunnel_files[name], {}),
-        try(local.cloudflare_acme_files[name], {}),
-      )
-    }
+    for name, files in local.cloudflare_acme_files : name => { files = files }
   }
 }

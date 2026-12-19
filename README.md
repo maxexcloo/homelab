@@ -55,13 +55,6 @@ To retire a systemd unit, sync it with `enabled: false` before removing its
 entry and file. To delete a formerly managed file, drop its source and list its
 absolute path in the machine's `retired_files` until sync succeeds.
 
-On Cloudflare Tunnel hosts, restart the service after syncing a changed token or
-unit:
-
-```shell
-sudo systemctl restart cloudflared.service
-```
-
 ### Mars Reinstall
 
 Before erasing Mars's disk, verify an off-host Webstation backup and confirm the
