@@ -1,4 +1,19 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>maxexcloo/dotfiles//renovate/default.json5"],
+  packageRules: [
+    {
+      description: "Split Kubernetes minor and patch updates so patch releases still automerge",
+      matchPackageNames: ["kubernetes/kubernetes"],
+      separateMinorPatch: true,
+    },
+    {
+      description: "Require review for Kubernetes minor updates, which depend on Talos support",
+      automerge: false,
+      groupName: "kubernetes minor",
+      matchPackageNames: ["kubernetes/kubernetes"],
+      matchUpdateTypes: ["minor"],
+      reviewers: ["maxexcloo"],
+    },
+  ],
 }
