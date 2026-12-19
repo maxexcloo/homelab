@@ -92,16 +92,13 @@ locals {
           for route in try(consumer.tunnel.ingress, []) : merge(
             { for key, value in route : key => value if !contains(["mtls", "origin_machine_fqdn"], key) },
             try(route.origin_machine_fqdn, false) ? {
-              origin_request = merge(try(route.origin_request, {}), { origin_server_name = local.machine_fqdns[name] })
+              origin_request = { origin_server_name = local.machine_fqdns[name] }
             } : {},
           )
         ],
         [
           {
-            service = try(
-              consumer.tunnel.fallback_service,
-              can(local.clusters[name]) ? "http://traefik-tunnel.networking.svc.cluster.local:80" : "http_status:503",
-            )
+            service = try(consumer.tunnel.fallback_service, "http://traefik-tunnel.networking.svc.cluster.local:80")
           },
         ],
       )
@@ -117,20 +114,6 @@ locals {
   cloudflare_permission_group_ids = {
     for name, groups in data.cloudflare_account_api_token_permission_groups_list.configured :
     name => one(groups.result).id
-  }
-
-  cloudflare_tunnel_files = {
-    for name, tunnel in data.cloudflare_zero_trust_tunnel_cloudflared_token.cluster : name => {
-      "/etc/cloudflared/token" = {
-        content = tunnel.token
-        mode    = "0600"
-      }
-      "/etc/systemd/system/cloudflared.service" = {
-        content = file("${path.module}/templates/hosts/cloudflared.service")
-        mode    = "0644"
-      }
-    }
-    if contains(["bazzite", "ucore"], try(local.machines[name].platform, ""))
   }
 
   cloudflare_tunnel_mtls_hostnames = {

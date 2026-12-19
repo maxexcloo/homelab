@@ -59,16 +59,9 @@ resource "unifi_firewall_policy" "configured" {
     zone_id         = data.unifi_firewall_zone.configured[each.value.source.zone].id
   }
 
-  destination = merge(
-    {
-      matching_target = each.value.destination.matching_target
-      zone_id         = data.unifi_firewall_zone.configured[each.value.destination.zone].id
-    },
-    can(each.value.destination.machines) ? { ips = [for machine in each.value.destination.machines : local.machine_private_ipv4_addresses[machine]] } : {},
-  )
-
-  lifecycle {
-    prevent_destroy = true
+  destination = {
+    matching_target = each.value.destination.matching_target
+    zone_id         = data.unifi_firewall_zone.configured[each.value.destination.zone].id
   }
 }
 

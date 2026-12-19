@@ -12,8 +12,7 @@ generated_hosts="$(jq -c 'keys' <<<"${hosts_json}")"
 targets="$(jq -c --argjson generated "${generated_hosts}" '
   .machines | with_entries(select(
     (.key as $host | $generated | index($host) != null) or
-    (.value.butane.trees | length > 0) or (.value.butane.units | length > 0) or
-    (.value.retired_files | length > 0)
+    (.value.butane.trees | length > 0) or (.value.butane.units | length > 0)
   ))
 ' <<<"${inventory}")"
 
@@ -60,15 +59,11 @@ for host; do
     done < <(git ls-files --stage -z -- "${tree}")
   done < <(jq -r '.butane.trees[]? | [.local, .path] | @tsv' <<<"${machine}")
 
-  retired="$(jq -c '.retired_files // []' <<<"${machine}")"
-  present="$(jq -sc --argjson retired "${retired}" '
-    reduce .[] as $file ({}; .[$file.path] = $file) | delpaths($retired | map([.])) | [.[]]
-  ' "${project}/entries")"
+  present="$(jq -sc 'reduce .[] as $file ({}; .[$file.path] = $file) | [.[]]' "${project}/entries")"
   rm "${project}/entries"
   jq -r '.[].path' <<<"${present}" >"${project}/paths"
   {
     jq -r '.[] | "[bootstrap.files.\(.path | @json)]", "mode = \(.mode | @json)", "owner = \(.owner | @json)", "source = \(("./files" + .path) | @json)", ""' <<<"${present}"
-    jq -r '.[] | "[bootstrap.files.\(. | @json)]", "state = \"absent\"", ""' <<<"${retired}"
     jq -r '.butane.units[]? | "[bootstrap.services.\(.name | @json)]", "enabled = \(.enabled)", "state = \((if .enabled then "running" else "stopped" end) | @json)", "on_change = \"none\"", ""' <<<"${machine}"
     cat <<'TOML'
 [tasks.bootstrap]

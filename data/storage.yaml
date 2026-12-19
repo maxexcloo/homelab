@@ -77,6 +77,8 @@ truenas:
         lifetime_value: 1
         naming_schema: autosnap_%Y-%m-%d_%H:%M:%S_daily
         recursive: true
+        exclude:
+          - truenas-nvme/talos
       truenas-nvme-monthly:
         dataset: truenas-nvme
         lifetime_unit: YEAR
@@ -84,3 +86,5 @@ truenas:
         naming_schema: autosnap_%Y-%m-%d_%H:%M:%S_monthly
         recursive: true
         schedule_dom: "1"
+        exclude:
+          - truenas-nvme/talos
