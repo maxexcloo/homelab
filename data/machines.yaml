@@ -476,8 +476,8 @@ machines:
           value: "1"
       ups:
         driver: usbhid-ups$VP1200ELCD (ValueII_1200E)
+        mode: MASTER
         port: auto
-        remotehost: study-homelab-ups.internal
         shutdown: LOWBATT
     macbook-pro:
       name: MacBook Pro
