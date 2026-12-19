@@ -309,14 +309,6 @@ machines:
           name: Agent Browser (Mercury)
           port: 443
           scheme: https
-        dsh:
-          description: Coding Agent
-          dns_record: true
-          hostname: code.excloo.com
-          icon: sh-deepseek
-          name: DeepSeek Harness
-          port: 443
-          scheme: https
         syncthing:
           description: File Synchronisation
           dns_record: true
