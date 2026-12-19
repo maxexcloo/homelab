@@ -243,7 +243,7 @@ resource "tailscale_tailnet_key" "server" {
   description         = "Machine ${each.key} recovery bootstrap"
   expiry              = local.access.tailscale.key_expiry_seconds
   preauthorized       = true
-  recreate_if_invalid = "always"
+  recreate_if_invalid = "never"
   reusable            = false
   tags                = ["tag:${each.value.type}"]
 

@@ -46,9 +46,6 @@ data "talos_machine_configuration" "container" {
   config_patches = concat(
     [yamlencode(local.talos_user_volume_local_path)],
     each.value.machine_type == "controlplane" ? [
-      yamlencode(local.talos_cluster_authentication_configuration),
-      # Collect pods left Failed by graceful node shutdowns instead of waiting for 12,500.
-      yamlencode({ apiVersion = "v1alpha1", kind = "KubeControllerManagerConfig", extraArgs = { "terminated-pod-gc-threshold" = "20" } }),
       # Kubelab's etcd-backup CronJob takes snapshots through the Talos API.
       yamlencode({
         machine = {
@@ -225,17 +222,28 @@ locals {
   talos_machine_configuration_documents = {
     for name, node in local.talos_nodes_installed : name => concat([
       {
-        machine = merge(
-          length(node.sysctls) > 0 ? { sysctls = node.sysctls } : {},
-          length(node.time_servers) > 0 ? { time = { servers = node.time_servers } } : {},
-        )
-      },
-      {
         apiVersion = "v1alpha1"
         kind       = "KubeletConfig"
         config     = { evictionHard = local.talos_kubelet_eviction_hard }
       },
-      ], local.talos_machine_configuration_documents_common[name], [
+      {
+        apiVersion = "v1alpha1"
+        kind       = "ResolverConfig"
+        hostDNS = {
+          enabled              = true
+          forwardKubeDNSToHost = true
+          resolveMemberNames   = true
+        }
+      },
+      ], length(node.sysctls) > 0 ? [{
+        apiVersion = "v1alpha1"
+        kind       = "SysctlConfig"
+        params     = node.sysctls
+        }] : [], length(node.time_servers) > 0 ? [{
+        apiVersion = "v1alpha1"
+        kind       = "TimeSyncConfig"
+        ntp        = { servers = node.time_servers }
+      }] : [], local.talos_machine_configuration_documents_common[name], [
       {
         apiVersion = "v1alpha1"
         kind       = "ExtensionServiceConfig"
@@ -256,7 +264,7 @@ locals {
         }]
       },
       local.talos_user_volume_local_path,
-      ], node.machine_type == "controlplane" ? [local.talos_cluster_authentication_configuration] : [], node.install_disk_selector != null ? [{
+      ], node.install_disk_selector != null ? [{
         apiVersion = "v1alpha1"
         kind       = "UnattendedInstallConfig"
         installer = {
@@ -307,14 +315,6 @@ locals {
         }
         taints = node.dedicated != null ? { "node.${local.domains.services}/dedicated" = "${node.dedicated}:NoSchedule" } : { "$patch" = "delete" }
       },
-      {
-        apiVersion = "v1alpha1"
-        kind       = "ResolverConfig"
-        hostDNS = merge({
-          enabled              = true
-          forwardKubeDNSToHost = true
-        }, node.configuration_delivery == "container" ? {} : { resolveMemberNames = true })
-      },
       # Tailscale advertises Cilium's addresses as endpoints, and a peer that picks one
       # routes Tailscale through Cilium's tunnel, which runs over Tailscale. Refusing
       # Tailscale's port from the pod subnet keeps those paths from ever working.
@@ -356,11 +356,20 @@ locals {
         name       = "${prefix}${local.clusters[node.cluster].tailscale_ingress_target}"
         hostnames  = [trimprefix(local.access.oidc_issuer_url, "https://")]
       }],
-      node.machine_type == "controlplane" ? [{
-        apiVersion = "v1alpha1"
-        kind       = "KubeProxyConfig"
-        enabled    = false
-      }] : [],
+      [for document in [
+        local.talos_cluster_authentication_configuration,
+        # Collect pods left Failed by graceful node shutdowns instead of waiting for 12,500.
+        {
+          apiVersion = "v1alpha1"
+          kind       = "KubeControllerManagerConfig"
+          extraArgs  = { "terminated-pod-gc-threshold" = "20" }
+        },
+        {
+          apiVersion = "v1alpha1"
+          kind       = "KubeProxyConfig"
+          enabled    = false
+        },
+      ] : document if node.machine_type == "controlplane"],
     )
   }
 
@@ -499,7 +508,7 @@ resource "talos_machine_configuration_apply" "node" {
   client_configuration_wo        = talos_machine_secrets.cluster[each.value.cluster].client_configuration
   endpoint                       = each.value.configuration_delivery == "direct" ? each.value.address : local.talos_client_endpoints[each.key][0]
   machine_configuration_input_wo = data.talos_machine_configuration.node[each.key].machine_configuration
-  node                           = each.value.address
+  node                           = each.value.configuration_delivery == "direct" ? each.value.address : local.talos_client_endpoints[each.key][0]
 
   on_destroy = {
     graceful = false
