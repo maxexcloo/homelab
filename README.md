@@ -1,8 +1,8 @@
 # Homelab
 
 OpenTofu configuration for my homelab: infrastructure, host configuration and the
-substrate the Kubernetes clusters run on. Kubernetes resources live in the
-separate `kubelab` repository, where Flux reconciles them.
+substrate the Kubernetes clusters run on. Kubernetes resources live in
+`kubelab`, where Flux reconciles them.
 
 ## Setup
 
@@ -15,34 +15,26 @@ mise run setup
 mise run check
 ```
 
-Setup creates the `Homelab/OpenTofu` credential item if it's missing; fill in its
-fields and run setup again. `truenas_connections` is a JSON map keyed by machine
-name, with the `api_key` and `url` of each TrueNAS API.
+Setup creates the `Homelab/OpenTofu` credential item if missing; fill in its
+fields and rerun setup. `truenas_connections` is a JSON map keyed by machine
+name with each TrueNAS API's `api_key` and `url`.
 
 ## Usage
 
+Run `mise tasks` for the full task list. Common workflows:
+
 | Task                                        | Purpose                                       |
 | ------------------------------------------- | --------------------------------------------- |
-| `mise run apply`                            | Apply reviewed changes                        |
-| `mise run check`                            | Validate Homelab configuration                |
-| `mise run fmt`                              | Format repository files                       |
-| `mise run hosts:ignition [host...]`         | Render host installation files                |
-| `mise run init`                             | Initialise providers & the remote backend     |
-| `mise run init:offline`                     | Initialise providers without the backend      |
-| `mise run oci:image <cluster-or-image-url>` | Download a cluster installation image         |
-| `mise run plan`                             | Preview infrastructure changes                |
-| `mise run setup`                            | Set up the workstation                        |
-| `mise run sync:clusters`                    | Sync Kubernetes & Talos client configurations |
-| `mise run sync:hosts [host...]`             | Sync host files & services                    |
+| `mise run plan` / `mise run apply`          | Preview or apply local infrastructure changes |
+| `mise run check` / `mise run check:kubelab` | Validate config or Kubelab Homepage rendering |
+| `mise run init:offline`                     | Initialise providers without credentials      |
+| `mise run hosts:ignition [host...]`         | Render host installation Ignition files       |
+| `mise run oci:image <cluster-or-image-url>` | Download a Talos OCI installation image       |
+| `mise run sync:clusters`                    | Sync Kubernetes & Talos client configs        |
+| `mise run sync:hosts [host...]`             | Sync host files & services via Mise Bootstrap |
 | `mise run sync:ssh`                         | Install configured SSH aliases                |
 
-Plans and applies run locally; review each plan before applying it.
-
-Run `mise run init:offline` before `mise run check` on a fresh checkout to validate
-without credentials. Run `mise run check:kubelab` to check the inventory against
-Kubelab's Homepage renderer.
-
-After a provider update, run `mise run init` and refresh the lock file's checksums:
+After a provider update, run `mise run init` and refresh lockfile checksums:
 
 ```shell
 mise exec -- tofu providers lock -platform=darwin_arm64 -platform=linux_amd64
@@ -50,19 +42,18 @@ mise exec -- tofu providers lock -platform=darwin_arm64 -platform=linux_amd64
 
 ## Hosts
 
-Run `mise run sync:hosts --dry-run [host...]` to preview Mise Bootstrap over
-SSH, then omit `--dry-run` to sync the hosts. Omit host names to select every
-configured sync target. Mise prompts for sudo when needed.
+Preview host sync with `mise run sync:hosts --dry-run [host...]`, then omit
+`--dry-run` to apply (omit host names to sync all targets).
 
-Run `mise run hosts:ignition mercury` to render Mercury's installation file into
-`${XDG_CACHE_HOME:-$HOME/.cache}/homelab/ignition/`. Rendering needs an unlocked
-1Password CLI, OpenSSL (`brew install openssl@3` on macOS) and the
+Render Mercury's Ignition into `${XDG_CACHE_HOME:-$HOME/.cache}/homelab/ignition/`
+with `mise run hosts:ignition mercury`. Requires an unlocked 1Password CLI,
+OpenSSL (`brew install openssl@3` on macOS) and the
 `Workstation: mercury.mbk.excloo.net` login from a reviewed apply. Password
 changes in 1Password do not update an installed host.
 
 To retire a systemd unit, sync it with `enabled: false` before removing its
-entry and file. To remove a formerly managed file from a host, drop its source
-and list the absolute path in that machine's `retired_files` until sync succeeds.
+entry and file. To delete a formerly managed file, drop its source and list its
+absolute path in the machine's `retired_files` until sync succeeds.
 
 On Cloudflare Tunnel hosts, restart the service after syncing a changed token or
 unit:
@@ -73,92 +64,77 @@ sudo systemctl restart cloudflared.service
 
 ### Mars Reinstall
 
-Before erasing Mars's disk, verify an off-host copy of the Webstation backup
-and confirm the RetroDECK library is recoverable from Syncthing or backup.
+Before erasing Mars's disk, verify an off-host Webstation backup and confirm the
+RetroDECK library is recoverable from Syncthing or backup.
 
-1. Install Bluemax Bazzite with hostname `mars` and the inventory user. Rejoin
-   Tailscale. Compare `tailscale ip -4` with the address in the
+1. Install Bluemax Bazzite with hostname `mars` and the inventory user, then
+   rejoin Tailscale. Update the
    [Kubelab Webstation EndpointSlice](https://github.com/maxexcloo/kubelab/blob/main/apps/base/romm/webstation.yaml)
-   and update the EndpointSlice if the address changed.
-2. Restore `~/.local/share/webstation` from the Mars runtime backup, including
-   `.config` and Webstation's saves. Restore `~/retrodeck/bios` and
-   `~/retrodeck/roms` from Syncthing or backup.
-3. As the Mars user, pipe the `streaming-broker-secret` field from the `RoMM`
-   item in the `Kubelab SYD` vault into `podman secret create romm-streaming-broker -`.
-4. Run `mise run sync:hosts mars` from Homelab to install the linger file and
-   ACME credential. From a checkout of [Dotfiles](https://github.com/maxexcloo/dotfiles)
-   on Mars, run `mise trust`, `mise run setup` and `mise run setup:finish`.
-5. On Mars, run `sudo tailscale serve --bg --tcp=443 tcp://127.0.0.1:8443` to
-   restore tailnet access to the Punktfunk and Syncthing consoles. As the Mars user, run
-   `systemctl --user daemon-reload`, then
-   `systemctl --user start traefik.service romm-streaming.service`. Enable
-   `syncthingy.service` after installing the SyncThingy Flatpak. Set the
-   Syncthing GUI login to the Mars workstation login from 1Password.
-6. Restore the Punktfunk console password from the **Punktfunk** item in the
-   Homelab vault using [Punktfunk's password reset procedure](https://docs.punktfunk.unom.io/docs/troubleshooting-startup).
-   Open the HTTPS console and pair a client. Start a game from RoMM to verify
-   emulator streaming and restored saves.
+   if `tailscale ip -4` changed.
+2. Restore `~/.local/share/webstation` (including `.config` and saves) from
+   backup, and `~/retrodeck/{bios,roms}` from Syncthing or backup.
+3. As the Mars user, pipe `streaming-broker-secret` from `Kubelab SYD/RoMM` into
+   `podman secret create romm-streaming-broker -`.
+4. Run `mise run sync:hosts mars` from Homelab, then run `mise trust`,
+   `mise run setup` and `mise run setup:finish` from
+   [Dotfiles](https://github.com/maxexcloo/dotfiles) on Mars.
+5. On Mars, run `sudo tailscale serve --bg --tcp=443 tcp://127.0.0.1:8443`, then
+   as the Mars user run `systemctl --user daemon-reload` and
+   `systemctl --user start traefik.service romm-streaming.service`. Install the
+   SyncThingy Flatpak, enable `syncthingy.service`, and set the Syncthing GUI
+   login to the Mars workstation login from 1Password.
+6. Reset the Punktfunk console password from `Homelab/Punktfunk` using
+   [Punktfunk's password reset procedure](https://docs.punktfunk.unom.io/docs/troubleshooting-startup),
+   pair a client, and launch a game from RoMM to verify streaming and saves.
 
 ## Cluster Upgrades
 
-Upgrade one cluster at a time, after reading the upstream
+Upgrade one cluster at a time after reading the
 [Talos](https://docs.siderolabs.com/talos/) and
-[Kubernetes](https://docs.siderolabs.com/kubernetes-guides/) upgrade notes:
+[Kubernetes](https://docs.siderolabs.com/kubernetes-guides/) upgrade notes
+(single-node clusters have downtime; config applies use `no_reboot` and changing
+the installer does not upgrade running nodes):
 
 1. Take an etcd snapshot and confirm recovery access.
-2. Upgrade installed nodes with the matching Image Factory installer. TrueNAS
-   container nodes change image when you apply; their volumes and bind mounts
-   carry over.
-3. Upgrade Kubernetes, checking node health after each step.
-4. For OCI clusters, run `mise run oci:image <image-factory-qcow2-url>` with the
-   cluster's schematic and target Talos release. Export the printed
-   `TF_VAR_oci_talos_image_path` so rebuilds boot the new version.
+2. Upgrade installed nodes with the matching Image Factory installer (TrueNAS
+   container nodes update image on apply, preserving volumes and bind mounts).
+3. Upgrade Kubernetes, verifying node health after each step.
+4. For OCI clusters, run `mise run oci:image <image-factory-qcow2-url>` and
+   export the printed `TF_VAR_oci_talos_image_path` so rebuilds boot the new
+   version.
 5. Review and apply the reconciliation plan.
-
-Single-node clusters have an outage while they upgrade. Configuration applies use
-`no_reboot`, and changing the installer doesn't upgrade running nodes.
 
 ## NanoKVM
 
-NanoKVM renews its Let's Encrypt certificate with Lego from
-`/etc/cron.d/nanokvm-acme`, using the DNS token from `Cloudflare ACME DNS:
-<hostname>` copied to `/etc/lego/cloudflare-token`. Keep Lego's `1.1.1.1:53`
-resolver override, as the appliance's resolver doesn't return delegated TXT
-answers. The hook at `/usr/local/libexec/nanokvm-certificate` installs the full
-chain and an RSA key, then signals `NanoKVM-Server` to exit so its supervisor
-restarts it.
+NanoKVM renews its Let's Encrypt certificate via Lego from
+`/etc/cron.d/nanokvm-acme`, using the `Cloudflare ACME DNS: <hostname>` token in
+`/etc/lego/cloudflare-token`. Keep Lego's `1.1.1.1:53` resolver override (the
+appliance resolver drops delegated TXT answers). The hook at
+`/usr/local/libexec/nanokvm-certificate` installs the full chain and RSA key,
+then stops `NanoKVM-Server` for its supervisor to restart.
 
 ## TrueNAS
 
-These TrueNAS settings stay under native management:
+Managed natively outside OpenTofu:
 
 - Saturn's `truenas-nvme` pool topology and `autotrim=on`.
 - Saturn's replication tasks to Pluto.
 - S3 HTTPS, buckets and the original Kubelab backup access key.
-- Saturn's Beszel app device access: a read-only `/dev:/dev` bind, the
-  `/dev/zfs` mapping and device cgroup rules `b 8:* rw`, `b 259:* rw` and
-  `c 242:* rw`. Avoid per-disk mappings, which stop the app starting when a
-  drive is removed. The NVMe character major is kernel-assigned; recheck it
-  with `ls -l /dev/nvme0` after kernel changes.
+- Saturn's Beszel app device access: read-only `/dev:/dev`, `/dev/zfs`, and
+  cgroup rules `b 8:* rw`, `b 259:* rw` and `c 242:* rw` (avoid per-disk
+  mappings, which break startup when a drive is removed; recheck the NVMe
+  character major with `ls -l /dev/nvme0` after kernel changes).
 
 ## Workstation Access
 
-After `mise run sync:clusters`, use `kubectl --kubeconfig ~/.kube/homelab/syd.yaml`
-for the Sydney cluster, or set `KUBECONFIG` to that file.
-
-After `mise run sync:ssh`, add this near the start of `~/.ssh/config`:
-
-```sshconfig
-Include config.d/homelab
-```
-
-Before opening a tunnel route with `mtls: true`, activate and verify its
-Cloudflare WAF rule in Kubelab.
+- Kubernetes: `kubectl --kubeconfig ~/.kube/homelab/syd.yaml` (or set `KUBECONFIG`) after `mise run sync:clusters`.
+- SSH: add `Include config.d/homelab` near the start of `~/.ssh/config` after `mise run sync:ssh`.
+- mTLS tunnels: activate and verify the Cloudflare WAF rule in Kubelab before enabling `mtls: true`.
 
 ## State Recovery
 
-Restore a previous generation of the state object in the backend from
-[backend.tf](backend.tf), then review a refresh-only plan. Don't migrate the
+Restore a previous object generation in the GCS bucket from
+[backend.tf](backend.tf), then review a refresh-only plan. Never migrate the
 backend to recover.
 
 ## Licence
