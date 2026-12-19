@@ -276,15 +276,11 @@ machines:
       username: core
       butane:
         trees:
-          - local: data/hosts/mercury/etc
-            path: /etc
           - local: data/hosts/mercury/var
             path: /var
         units:
           - enabled: true
             name: cloudflared.service
-          - enabled: true
-            name: podman-restart.service
           - enabled: true
             name: syncthing@core.service
       cloudflare:
