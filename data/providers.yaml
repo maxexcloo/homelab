@@ -118,20 +118,6 @@ providers:
         source:
           matching_target: ANY
           zone: internal
-      iot_luna:
-        action: ALLOW
-        create_allow_respond: true
-        destination:
-          machines:
-            - luna
-          matching_target: IP
-          zone: internal
-        enabled: true
-        ip_version: IPV4
-        name: Allow IoT Traffic to Luna
-        source:
-          matching_target: ANY
-          zone: iot
       vpn_iot:
         action: ALLOW
         create_allow_respond: true
