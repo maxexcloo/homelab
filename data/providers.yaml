@@ -117,22 +117,33 @@ providers:
         source:
           matching_target: ANY
           zone: internal
-      vpn_iot:
-        action: ALLOW
-        create_allow_respond: true
+      iot_gateway:
+        action: BLOCK
+        connection_state_type: CUSTOM
+        connection_states:
+          - NEW
+        create_allow_respond: false
+        # IoT keeps DHCP, DNS, NTP, ICMP and mDNS (including replies to the reflector).
         destination:
+          match_opposite_ports: true
           matching_target: ANY
-          zone: iot
+          port: 53,67,123,5353
+          port_matching_type: SPECIFIC
+          zone: gateway
         enabled: true
         ip_version: BOTH
-        name: Allow VPN Traffic to IoT
+        name: Block IoT Traffic to Gateway
+        protocol: tcp_udp
         source:
+          match_opposite_ports: true
           matching_target: ANY
-          zone: vpn
+          port: "5353"
+          port_matching_type: SPECIFIC
+          zone: iot
     firewall_zones:
+      gateway: Gateway
       internal: Internal
       iot: IoT
-      vpn: Vpn
     icon: sh-ubiquiti-unifi-light
     name: UniFi
     url: https://unifi.ui.com

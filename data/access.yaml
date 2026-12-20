@@ -36,7 +36,7 @@ tailscale:
     tags:
       - tag:ci
   grants:
-    - dst: &trusted_tags
+    - dst:
         - tag:appliance
         - tag:backup
         - tag:cluster-syd
@@ -46,7 +46,48 @@ tailscale:
         - tag:workstation
       ip:
         - "*"
-      src: *trusted_tags
+      src:
+        - tag:appliance
+        - tag:backup
+        - tag:router
+        - tag:server
+        - tag:workstation
+    # Cluster syd node traffic runs over Tailscale addresses.
+    - dst:
+        - tag:cluster-syd
+        - tag:server
+        - tag:vm
+      ip:
+        - icmp:*
+        - tcp:4240
+        - tcp:4244
+        - tcp:6443
+        - tcp:10250
+        - tcp:50000
+        - tcp:50001
+        - udp:8472
+      src: &cluster_tags
+        - tag:cluster-syd
+        - tag:vm
+    - dst:
+        - tag:appliance
+        - tag:router
+        - tag:server
+        - tag:workstation
+      ip:
+        - tcp:443
+      src: *cluster_tags
+    - dst:
+        - tag:server
+      ip:
+        - tcp:9000
+        - tcp:31010
+      src: *cluster_tags
+    - dst:
+        - tag:workstation
+      ip:
+        - tcp:3000
+      src: *cluster_tags
     - cluster: syd
       ip:
         - tcp:443
