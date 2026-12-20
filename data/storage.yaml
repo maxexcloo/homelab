@@ -58,13 +58,7 @@ truenas:
           - truenas/.system
           - truenas/ai
           - truenas/games
-          - truenas/home-assistant
           - truenas/time-machine
-      truenas-home-assistant-daily:
-        dataset: truenas/home-assistant
-        lifetime_unit: WEEK
-        lifetime_value: 1
-        naming_schema: autosnap_%Y-%m-%d_%H:%M:%S_daily
       truenas-monthly:
         dataset: truenas
         lifetime_unit: YEAR
@@ -76,7 +70,6 @@ truenas:
           - truenas/.system
           - truenas/ai
           - truenas/games
-          - truenas/home-assistant
           - truenas/time-machine
       truenas-nvme-daily:
         dataset: truenas-nvme
