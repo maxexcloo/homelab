@@ -63,6 +63,14 @@ clusters:
         install_disk_selector: 'disk.transport == "nvme" && disk.model.matches(".*OM8PGP42048N-A0.*")'
         machine_type: worker
         configuration:
+          # Models fill the disk images share, so usage-based image GC can only fail; 100 disables it.
+          # Unused images still age out, and evictionHard still reclaims them under disk pressure.
+          - apiVersion: v1alpha1
+            kind: KubeletConfig
+            config:
+              imageGCHighThresholdPercent: 100
+              imageGCLowThresholdPercent: 98
+              imageMaximumGCAge: 168h
           - apiVersion: v1alpha1
             kind: UserVolumeConfig
             name: datasets
