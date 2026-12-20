@@ -110,7 +110,7 @@ then stops `NanoKVM-Server` for its supervisor to restart.
 
 Managed natively outside OpenTofu:
 
-- Saturn's `truenas-nvme` pool topology and `autotrim=on`.
+- Saturn's `truenas-nvme` pool topology.
 - Saturn's replication tasks to Pluto.
 - S3 HTTPS, buckets and the original Kubelab backup access key.
 - Saturn's Beszel app device access: read-only `/dev:/dev`, `/dev/zfs`, and
