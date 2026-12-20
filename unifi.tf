@@ -48,20 +48,29 @@ resource "unifi_client" "talos_container" {
 resource "unifi_firewall_policy" "configured" {
   for_each = local.provider_settings.providers.unifi.firewall_policies
 
-  action               = each.value.action
-  create_allow_respond = each.value.create_allow_respond
-  enabled              = each.value.enabled
-  ip_version           = each.value.ip_version
-  name                 = each.value.name
+  action                = each.value.action
+  connection_state_type = try(each.value.connection_state_type, null)
+  connection_states     = try(each.value.connection_states, null)
+  create_allow_respond  = each.value.create_allow_respond
+  enabled               = each.value.enabled
+  ip_version            = each.value.ip_version
+  name                  = each.value.name
+  protocol              = try(each.value.protocol, null)
 
   source = {
-    matching_target = each.value.source.matching_target
-    zone_id         = data.unifi_firewall_zone.configured[each.value.source.zone].id
+    match_opposite_ports = try(each.value.source.match_opposite_ports, null)
+    matching_target      = each.value.source.matching_target
+    port                 = try(each.value.source.port, null)
+    port_matching_type   = try(each.value.source.port_matching_type, null)
+    zone_id              = data.unifi_firewall_zone.configured[each.value.source.zone].id
   }
 
   destination = {
-    matching_target = each.value.destination.matching_target
-    zone_id         = data.unifi_firewall_zone.configured[each.value.destination.zone].id
+    match_opposite_ports = try(each.value.destination.match_opposite_ports, null)
+    matching_target      = each.value.destination.matching_target
+    port                 = try(each.value.destination.port, null)
+    port_matching_type   = try(each.value.destination.port_matching_type, null)
+    zone_id              = data.unifi_firewall_zone.configured[each.value.destination.zone].id
   }
 }
 
