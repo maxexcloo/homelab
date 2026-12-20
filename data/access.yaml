@@ -52,16 +52,20 @@ tailscale:
         - tag:router
         - tag:server
         - tag:workstation
-    # Cluster syd node traffic runs over Tailscale addresses.
+    # Cluster syd node traffic runs over Tailscale addresses, including gateway
+    # pods reaching host-network apps (Syncthing, ATVLoadly) on other nodes.
     - dst:
         - tag:cluster-syd
         - tag:server
         - tag:vm
       ip:
         - icmp:*
+        - tcp:4180
+        - tcp:4181
         - tcp:4240
         - tcp:4244
         - tcp:6443
+        - tcp:8384
         - tcp:10250
         - tcp:50000
         - tcp:50001
