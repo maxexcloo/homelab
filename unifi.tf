@@ -4,6 +4,12 @@ data "unifi_firewall_zone" "configured" {
   name = each.value
 }
 
+data "unifi_network" "configured" {
+  for_each = toset(["Default", "IoT"])
+
+  name = each.key
+}
+
 locals {
   unifi_clients = {
     for interface in local.machine_interface_assignments : interface.mac => {
@@ -89,5 +95,25 @@ resource "unifi_setting" "site" {
     ssh = {
       auth_password_enabled = false
     }
+  }
+}
+
+# Luna is dual-homed, so Internal clients reaching IoT addresses must appear
+# local to IoT for replies to return through the gateway.
+resource "unifi_nat" "internal_iot" {
+  description   = "Translate IoT to Internal"
+  ip_version    = "IPV4"
+  out_interface = data.unifi_network.configured["IoT"].id
+  protocol      = "all"
+  type          = "MASQUERADE"
+
+  destination_filter = {
+    filter_type     = "NETWORK_CONF"
+    network_conf_id = data.unifi_network.configured["IoT"].id
+  }
+
+  source_filter = {
+    filter_type     = "NETWORK_CONF"
+    network_conf_id = data.unifi_network.configured["Default"].id
   }
 }
