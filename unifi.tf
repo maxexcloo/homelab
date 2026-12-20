@@ -71,13 +71,16 @@ resource "unifi_firewall_policy" "configured" {
     zone_id              = data.unifi_firewall_zone.configured[each.value.source.zone].id
   }
 
-  destination = {
-    match_opposite_ports = try(each.value.destination.match_opposite_ports, null)
-    matching_target      = each.value.destination.matching_target
-    port                 = try(each.value.destination.port, null)
-    port_matching_type   = try(each.value.destination.port_matching_type, null)
-    zone_id              = data.unifi_firewall_zone.configured[each.value.destination.zone].id
-  }
+  destination = merge(
+    {
+      match_opposite_ports = try(each.value.destination.match_opposite_ports, null)
+      matching_target      = each.value.destination.matching_target
+      port                 = try(each.value.destination.port, null)
+      port_matching_type   = try(each.value.destination.port_matching_type, null)
+      zone_id              = data.unifi_firewall_zone.configured[each.value.destination.zone].id
+    },
+    can(each.value.destination.machines) ? { ips = [for machine in each.value.destination.machines : local.machine_private_ipv4_addresses[machine]] } : {},
+  )
 }
 
 resource "unifi_setting" "site" {
