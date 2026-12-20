@@ -29,7 +29,7 @@ validation and dispatches `flylab` monitoring refreshes).
 
 ## OpenTofu & State Safety
 
-- Run `tofu plan` only when requested or immediately before an approved apply.
+- `mise run plan` (`tofu plan`) is read-only and can be run anytime.
 - Keep temporary `moved`, `removed` and `import` blocks in `migrations.tf`,
   separate from ordinary resources, and remove the file once verified in state.
 - Commit `.terraform.lock.hcl` with `darwin_arm64` and `linux_amd64` checksums.
