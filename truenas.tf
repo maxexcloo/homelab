@@ -102,15 +102,23 @@ locals {
       machine = {
         kubelet = {
           image = "ghcr.io/siderolabs/kubelet:${local.clusters[container.cluster].kubernetes_version}"
-          extraMounts = [{
-            destination = local.talos_dataset_root
-            options     = ["rbind", "rslave", "rw"]
-            source      = local.talos_dataset_root
-            type        = "bind"
-          }]
+          extraMounts = [
+            {
+              destination = local.talos_dataset_root
+              options     = ["rbind", "rslave", "rw"]
+              source      = local.talos_dataset_root
+              type        = "bind"
+            },
+            # /etc is noexec, so the mount has to allow running the zfs script.
+            {
+              destination = "/usr/local/sbin"
+              options     = ["bind", "exec", "ro"]
+              source      = "/etc/kubelet-bin"
+              type        = "bind"
+            },
+          ]
           extraConfig = {
-            # Image GC can only fail without dataset capacity (see below); 100 disables it.
-            # Age-based GC runs before that capacity check, so unused images still age out.
+            # Unused images age out; the dataset is shared, so its usage never triggers GC.
             imageGCHighThresholdPercent = 100
             imageGCLowThresholdPercent  = 98
             imageMaximumGCAge           = "168h"
@@ -118,7 +126,7 @@ locals {
             # A larger node filesystem reserve takes too much of the shared model disk.
             evictionHard = merge(local.talos_kubelet_eviction_hard, { "nodefs.available" = "1%" })
 
-            # The stock kubelet image cannot report capacity for the host ZFS dataset.
+            # Keep off until kubelet reads dataset capacity without the zfs script.
             localStorageCapacityIsolation = false
             kubeReserved = {
               memory = "1Gi"
@@ -134,6 +142,21 @@ locals {
 
   truenas_talos_container_storage_paths = {
     for name, container in local.truenas_talos_containers : name => truenas_dataset.top_level["${name}/${container.dataset}"].mountpoint
+  }
+
+  # The kubelet image has no zfs command, so on /dev/zfs hosts kubelet before v1.38 cannot
+  # read dataset capacity, which fails image GC and stops pod eviction. Answer its
+  # `zfs list -Hp -o used,available,usedbydataset <dataset>` from df; it sums all three
+  # columns for capacity, so the last is 0. Remove with the mount after upgrading to v1.38.
+  truenas_talos_container_zfs_document = {
+    apiVersion = "v1alpha1"
+    kind       = "EtcFileConfig"
+    name       = "kubelet-bin/zfs"
+    mode       = parseint("755", 8)
+    contents   = <<-EOT
+      #!/bin/sh
+      df -B1 -t zfs --output=source,used,avail | awk -v dataset="$5" '$1 == dataset { print $2, $3, 0; exit }'
+    EOT
   }
 
   truenas_talos_containers = {
