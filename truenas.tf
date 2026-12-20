@@ -126,8 +126,6 @@ locals {
             # A larger node filesystem reserve takes too much of the shared model disk.
             evictionHard = merge(local.talos_kubelet_eviction_hard, { "nodefs.available" = "1%" })
 
-            # Keep off until kubelet reads dataset capacity without the zfs script.
-            localStorageCapacityIsolation = false
             kubeReserved = {
               memory = "1Gi"
             }
@@ -145,9 +143,9 @@ locals {
   }
 
   # The kubelet image has no zfs command, so on /dev/zfs hosts kubelet before v1.38 cannot
-  # read dataset capacity, which fails image GC and stops pod eviction. Answer its
-  # `zfs list -Hp -o used,available,usedbydataset <dataset>` from df; it sums all three
-  # columns for capacity, so the last is 0. Remove with the mount after upgrading to v1.38.
+  # read dataset capacity and exits at startup. Answer its
+  # `zfs list -Hp -o used,available,usedbydataset <dataset>` from df; kubelet sums all
+  # three columns for capacity, so the last is 0. Remove with the mount on v1.38.
   truenas_talos_container_zfs_document = {
     apiVersion = "v1alpha1"
     kind       = "EtcFileConfig"
