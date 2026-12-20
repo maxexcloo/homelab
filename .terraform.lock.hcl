@@ -159,6 +159,7 @@ provider "registry.opentofu.org/oracle/oci" {
     "zh:3abb8df9b0922f8acae46e0ace381be67ef3dac85cf5a69bb0cc5e496162b3ad",
     "zh:4377fd605ccf3ffa91683f5799ccccfbf4a56024ac3d176f9f89ec4b28ebcf7e",
     "zh:99909a4d11d78c9678fc308d418651462ccc028800bc1b3d008349a5a7519f4a",
+    "zh:9b12af85486a96aedd8d7984b0ff811a4b42e3d88dad1a3fb4c0b580d04fa425",
     "zh:a44ce9657a4f1ea6020f761435cb8b863d01e3b7a4f5c1653d452245351613cb",
     "zh:a4a33b29dc15c18a334582bf4ebb9b41bb315cdd12d28b9f3a01add1a9eff8bf",
     "zh:b5ee26e8e895233d5b28afe30e5da0f0fe325c88e1ff7e6c3497ab20c0b870db",
@@ -265,6 +266,7 @@ provider "registry.opentofu.org/truenas/truenas" {
     "zh:bf2471f35c450c57ae6d0e8862d6b84b5fa8d2f175408238d812e5708e186af9",
     "zh:c5e9648a03f4a9412e887753051efc55c7e679ea6938e9a0ebaf9e9642d31697",
     "zh:f37e6efc5ae9c17971e2dc83822deac8d7d180bc3af538f8dbb0b43a057a6581",
+    "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
   ]
 }
 
