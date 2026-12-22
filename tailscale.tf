@@ -106,6 +106,10 @@ locals {
     if machine.type != null && can(local.machine_tailscale_names[name])
   }
 
+  # Gatus probes as tag:monitoring; Kubelab routes Homepage's tailnet probes through
+  # each cluster's egress gateway, whose node carries the cluster tag.
+  tailscale_monitoring_sources = concat(["tag:monitoring"], [for name in sort(keys(local.clusters)) : "tag:cluster-${name}"])
+
   tailscale_monitoring_types = toset([
     for name in keys(local.tailscale_monitoring_machine_ports) : local.machines[name].type
     if local.machines[name].type != "workstation"
@@ -141,21 +145,21 @@ locals {
               if local.machines[name].type == type
             ]))) : "tcp:${tonumber(port)}"
           ])
-          src = ["tag:monitoring"]
+          src = local.tailscale_monitoring_sources
         }
       ],
       [
         for name in sort(tolist(local.tailscale_ipset_machines)) : {
           dst = ["ipset:${name}"]
           ip  = concat(["icmp:*"], [for port in local.tailscale_monitoring_machine_ports[name] : "tcp:${port}"])
-          src = ["tag:monitoring"]
+          src = local.tailscale_monitoring_sources
         }
       ],
       [
         for name, service in local.tailscale_machine_services : {
           dst = [tailscale_service.machine[name].name]
           ip  = [for port in service.ports : "tcp:${port}"]
-          src = ["tag:monitoring"]
+          src = local.tailscale_monitoring_sources
         }
         if try(local.machines[name].monitoring, true)
       ],
