@@ -260,7 +260,6 @@ machines:
           scheme: https
     mercury:
       beszel: true
-      monitoring: false
       platform: ucore
       smtp: resend
       type: workstation
