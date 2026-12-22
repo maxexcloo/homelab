@@ -266,6 +266,8 @@ machines:
       username: core
       butane:
         trees:
+          - local: data/hosts/mercury/etc
+            path: /etc
           - local: data/hosts/mercury/var
             path: /var
         units:
