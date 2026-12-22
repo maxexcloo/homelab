@@ -89,7 +89,7 @@
       "beszel": true,
       "fqdn": "mercury.mbk.excloo.net",
       "location": "mbk-mercury",
-      "monitoring": false,
+      "monitoring": true,
       "name": "Mercury",
       "network": "mbk",
       "platform": "ucore",
