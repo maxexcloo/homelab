@@ -4,8 +4,6 @@ cloudflare_access:
   name: Excloo ID
   oidc_client_id: cloudflare-access-excloo_id
   policy_key: excloo_id
-kubernetes:
-  oidc_client_id: headlamp
 onepassword:
   cluster_vault_prefix: "Kubelab "
   ownership_tag: Homelab
