@@ -5,6 +5,8 @@ truenas:
       truenas-nvme/bichon: {}
       truenas-nvme/bookorbit: {}
       truenas-nvme/immich: {}
+      truenas-nvme/local-path:
+        recordsize: 16K
       truenas-nvme/papra: {}
       truenas-nvme/romm: {}
       truenas-nvme/studio: {}
