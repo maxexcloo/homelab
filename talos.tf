@@ -175,14 +175,15 @@ locals {
 
   talos_container_tailscale_environment = {
     for name, container in local.truenas_talos_containers : name => {
-      TS_AUTH_ONCE             = "true"
-      TS_AUTHKEY               = tailscale_tailnet_key.talos_container[name].key
-      TS_DEBUG_PRETENDPOINT    = "${container.address}:${local.talos_tailscale_port}"
-      TS_HOSTNAME              = container.device_name
-      TS_SERVE_CONFIG          = local.talos_tailscale_serve_config_path
-      TS_STATE_DIR             = local.talos_container_tailscale_state_directory
-      TS_TAILSCALED_EXTRA_ARGS = "--port=${local.talos_tailscale_port}"
-      TS_USERSPACE             = "false"
+      TS_AUTH_ONCE              = "true"
+      TS_AUTHKEY                = tailscale_tailnet_key.talos_container[name].key
+      TS_DEBUG_OMIT_LOCAL_ADDRS = "true"
+      TS_DEBUG_PRETENDPOINT     = "${container.address}:${local.talos_tailscale_port}"
+      TS_HOSTNAME               = container.device_name
+      TS_SERVE_CONFIG           = local.talos_tailscale_serve_config_path
+      TS_STATE_DIR              = local.talos_container_tailscale_state_directory
+      TS_TAILSCALED_EXTRA_ARGS  = "--port=${local.talos_tailscale_port}"
+      TS_USERSPACE              = "false"
     }
   }
 
@@ -233,6 +234,9 @@ locals {
         name       = "tailscale"
         environment = [
           "TS_AUTHKEY=${tailscale_tailnet_key.server[name].key}",
+          # Keep Cilium's address out of the advertised endpoints: the firewall rule below is
+          # stateful, so two nodes probing each other at once still open a path through the tunnel.
+          "TS_DEBUG_OMIT_LOCAL_ADDRS=true",
           # The router does not hairpin to the NATed endpoint and saturn's container has no IPv6, so
           # same-site peers need the LAN addresses advertised explicitly or they relay through DERP.
           "TS_DEBUG_PRETENDPOINT=${join(",", local.talos_node_tailscale_endpoints[name])}",
