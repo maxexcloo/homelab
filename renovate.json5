@@ -3,6 +3,11 @@
   extends: ["github>maxexcloo/dotfiles//renovate/default.json5"],
   packageRules: [
     {
+      description: "Offer only stable Talos releases, including after installing a prerelease",
+      allowedVersions: "!/-/",
+      matchPackageNames: ["siderolabs/talos"],
+    },
+    {
       description: "Split Kubernetes minor and patch updates so patch releases still automerge",
       matchPackageNames: ["kubernetes/kubernetes"],
       separateMinorPatch: true,
