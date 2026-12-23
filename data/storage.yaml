@@ -26,8 +26,6 @@ truenas:
         smb: {}
       truenas/pictures:
         smb: {}
-      truenas/projects:
-        smb: {}
       truenas/public:
         smb: {}
       truenas/scratch: {}
