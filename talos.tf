@@ -101,7 +101,6 @@ locals {
     name => try(local.talos_nodes[cluster.api_node].tailscale_address, local.talos_nodes[cluster.api_node].address)
   }
 
-  # The client ID and identity prefix match Headlamp's Pocket ID client and RBAC in kubelab.
   talos_cluster_authentication_configuration = {
     apiVersion = "v1alpha1"
     kind       = "KubeAuthenticationConfig"
@@ -114,22 +113,6 @@ locals {
           { path = "/healthz" },
         ]
       }
-      jwt = [{
-        claimMappings = {
-          groups = {
-            claim  = "groups"
-            prefix = "pocket-id:"
-          }
-          username = {
-            claim  = "sub"
-            prefix = "pocket-id:"
-          }
-        }
-        issuer = {
-          audiences = [local.access.kubernetes.oidc_client_id]
-          url       = local.access.oidc_issuer_url
-        }
-      }]
     }
   }
 
