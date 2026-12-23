@@ -5,14 +5,8 @@ providers:
   - resend
 records:
   - type: CNAME
-    name: _acme-challenge.mini
-    content: _acme-challenge.mini.excloo.com.043847.xyz
-  - type: CNAME
     name: _acme-challenge.www.reddit
     content: _acme-challenge.www.reddit.excloo.com.043847.xyz
-  - type: CNAME
-    name: "*.mini"
-    content: private-external.syd.excloo.dev
   - type: CNAME
     name: mesmtp._domainkey
     content: mesmtp.excloo.com.dkim.fmhosted.com
