@@ -45,6 +45,9 @@ clusters:
             - name: truenas-nvme/bichon
             - name: truenas-nvme/bookorbit
             - name: truenas-nvme/immich
+            # Existing volumes record this path, so the dataset mounts over it.
+            - name: truenas-nvme/local-path
+              target: /var/mnt/local-path-provisioner
             - name: truenas-nvme/papra
             - name: truenas-nvme/romm
             - name: truenas-nvme/scans
