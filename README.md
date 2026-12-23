@@ -97,15 +97,6 @@ the installer does not upgrade running nodes):
    version.
 5. Review and apply the reconciliation plan.
 
-## NanoKVM
-
-NanoKVM renews its Let's Encrypt certificate via Lego from
-`/etc/cron.d/nanokvm-acme`, using the `Cloudflare ACME DNS: <hostname>` token in
-`/etc/lego/cloudflare-token`. Keep Lego's `1.1.1.1:53` resolver override (the
-appliance resolver drops delegated TXT answers). The hook at
-`/usr/local/libexec/nanokvm-certificate` installs the full chain and RSA key,
-then stops `NanoKVM-Server` for its supervisor to restart.
-
 ## TrueNAS
 
 Managed natively outside OpenTofu:
