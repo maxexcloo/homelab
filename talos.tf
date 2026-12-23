@@ -67,7 +67,6 @@ data "talos_machine_configuration" "container" {
     [for document in concat(
       local.talos_machine_configuration_documents_common[each.key],
       local.talos_container_tailscale_documents[each.key],
-      [local.truenas_talos_container_zfs_document],
       each.value.configuration,
     ) : yamlencode(document)],
   )
