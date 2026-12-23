@@ -213,6 +213,17 @@ resource "tailscale_oauth_client" "fly" {
   depends_on = [tailscale_acl.default]
 }
 
+resource "tailscale_oauth_client" "monitoring" {
+  for_each = local.clusters
+
+  # Replace this client when changing tags; successful updates may not persist them.
+  description = "Kubelab ${each.key} Monitoring"
+  scopes      = ["auth_keys"]
+  tags        = ["tag:monitoring"]
+
+  depends_on = [tailscale_acl.default]
+}
+
 resource "tailscale_service" "cluster_ingress" {
   for_each = local.clusters
 
