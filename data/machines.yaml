@@ -272,7 +272,15 @@ machines:
             path: /var
         units:
           - enabled: true
+            name: beszel-agent.service
+          - enabled: true
             name: syncthing@core.service
+        users:
+          - home_dir: /nonexistent
+            name: beszel
+            no_create_home: true
+            shell: /bin/false
+            system: true
       cloudflare:
         acme: delegated
       interfaces:
