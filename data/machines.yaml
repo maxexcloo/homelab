@@ -300,6 +300,8 @@ machines:
           name: Syncthing (Mercury)
           port: 443
           scheme: https
+      tailscale:
+        tag: agent
     nanokvm:
       monitoring: false
       name: NanoKVM

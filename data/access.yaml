@@ -18,6 +18,7 @@ ssh:
 tailscale:
   auto_approvers:
     exit_node:
+      - tag:agent
       - tag:appliance
       - tag:backup
       - tag:router
@@ -37,6 +38,7 @@ tailscale:
       - tag:ci
   grants:
     - dst:
+        - tag:agent
         - tag:appliance
         - tag:backup
         - tag:cluster-syd
@@ -74,6 +76,7 @@ tailscale:
         - tag:cluster-syd
         - tag:vm
     - dst:
+        - tag:agent
         - tag:appliance
         - tag:router
         - tag:server
@@ -92,6 +95,52 @@ tailscale:
       ip:
         - tcp:3000
       src: *cluster_tags
+    # Unattended agents get only the ports they use: SSH, HTTPS, appliance and
+    # S3 checks, the Kubernetes API and the Talos API.
+    - dst:
+        - tag:appliance
+        - tag:backup
+        - tag:router
+        - tag:server
+        - tag:workstation
+      ip:
+        - icmp:*
+        - tcp:22
+      src: &agent_tags
+        - tag:agent
+    - dst:
+        - tag:appliance
+        - tag:cluster-syd
+        - tag:router
+        - tag:server
+        - tag:workstation
+      ip:
+        - tcp:443
+      src: *agent_tags
+    - dst:
+        - tag:appliance
+      ip:
+        - tcp:555
+        - tcp:2324
+      src: *agent_tags
+    - dst:
+        - tag:cluster-syd
+      ip:
+        - tcp:80
+        - tcp:6443
+      src: *agent_tags
+    - dst:
+        - tag:cluster-syd
+        - tag:vm
+      ip:
+        - icmp:*
+        - tcp:50000
+      src: *agent_tags
+    - dst:
+        - tag:server
+      ip:
+        - tcp:9000
+      src: *agent_tags
     - cluster: syd
       ip:
         - tcp:443
@@ -116,6 +165,7 @@ tailscale:
       - max@excloo.com
       - maxexcloo@passkey
   tags:
+    - tag:agent
     - tag:appliance
     - tag:backup
     - tag:ci

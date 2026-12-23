@@ -244,7 +244,7 @@ resource "tailscale_tailnet_key" "server" {
   preauthorized       = true
   recreate_if_invalid = "never"
   reusable            = false
-  tags                = ["tag:${each.value.type}"]
+  tags                = ["tag:${try(each.value.tailscale.tag, each.value.type)}"]
 
   depends_on = [tailscale_acl.default]
 }
