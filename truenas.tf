@@ -301,6 +301,7 @@ resource "truenas_cronjob" "configured" {
 resource "truenas_dataset" "nested" {
   for_each = local.truenas_datasets_child
 
+  aclmode    = try(each.value.aclmode, null)
   acltype    = try(each.value.acltype, null)
   name       = "${truenas_dataset.top_level[each.value.parent_dataset_key].name}/${each.value.name}"
   provider   = truenas.hosts[each.value.target]
@@ -315,6 +316,7 @@ resource "truenas_dataset" "nested" {
 resource "truenas_dataset" "top_level" {
   for_each = local.truenas_datasets_root
 
+  aclmode    = try(each.value.aclmode, null)
   acltype    = try(each.value.acltype, null)
   name       = each.value.path
   provider   = truenas.hosts[each.value.target]
