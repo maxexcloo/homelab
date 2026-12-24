@@ -475,6 +475,14 @@ machines:
         mode: MASTER
         port: auto
         shutdown: LOWBATT
+      users:
+        ginny.koh:
+          full_name: Ginny Koh
+        max.schaefer:
+          full_name: Max Schaefer
+        scanner:
+          full_name: Scanner
+          generate_password: true
     macbook-pro:
       name: MacBook Pro
       platform: macos
@@ -533,6 +541,8 @@ machines:
           mac_address: 48:45:e6:51:3c:f6
       services:
         management:
+          # The admin page asks only for a password.
+          credentials: {}
           description: Printer & Scanner
           group: Smart Home
           icon: mdi-printer

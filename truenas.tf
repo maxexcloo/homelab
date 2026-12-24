@@ -5,6 +5,13 @@ data "truenas_group" "monitoring" {
   provider = truenas.hosts[each.key]
 }
 
+data "truenas_user" "apps" {
+  for_each = local.truenas_hosts
+
+  provider = truenas.hosts[each.key]
+  username = "apps"
+}
+
 locals {
   # A bridge without a host address gives the Talos container its own port.
   truenas_container_bridges = {
@@ -86,6 +93,15 @@ locals {
     })
     if can(dataset.smb)
   }
+
+  truenas_smb_users = merge([
+    for target, host in local.truenas_hosts : {
+      for username, user in try(host.users, {}) : "${target}/${username}" => merge(user, {
+        target   = target
+        username = username
+      })
+    }
+  ]...)
 
   truenas_snapshots = merge([
     for target, storage in local.storage : {
@@ -285,6 +301,7 @@ resource "truenas_cronjob" "configured" {
 resource "truenas_dataset" "nested" {
   for_each = local.truenas_datasets_child
 
+  acltype    = try(each.value.acltype, null)
   name       = "${truenas_dataset.top_level[each.value.parent_dataset_key].name}/${each.value.name}"
   provider   = truenas.hosts[each.value.target]
   quota      = try(each.value.quota, null)
@@ -298,6 +315,7 @@ resource "truenas_dataset" "nested" {
 resource "truenas_dataset" "top_level" {
   for_each = local.truenas_datasets_root
 
+  acltype    = try(each.value.acltype, null)
   name       = each.value.path
   provider   = truenas.hosts[each.value.target]
   quota      = try(each.value.quota, null)
@@ -306,6 +324,37 @@ resource "truenas_dataset" "top_level" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+resource "truenas_filesystem_acl" "dataset" {
+  for_each = {
+    for key, dataset in local.truenas_datasets : key => dataset
+    if can(dataset.modify_users)
+  }
+
+  gid      = data.truenas_user.apps[each.value.target].uid
+  path     = local.truenas_dataset_mountpoints[each.key]
+  provider = truenas.hosts[each.value.target]
+  uid      = data.truenas_user.apps[each.value.target].uid
+
+  entries = jsonencode(concat(
+    [{
+      flags = { BASIC = "INHERIT" }
+      id    = truenas_user.smb["${each.value.target}/max.schaefer"].uid
+      perms = { BASIC = "FULL_CONTROL" }
+      tag   = "USER"
+      type  = "ALLOW"
+    }],
+    [
+      for username in each.value.modify_users : {
+        flags = { BASIC = "INHERIT" }
+        id    = username == "apps" ? data.truenas_user.apps[each.value.target].uid : truenas_user.smb["${each.value.target}/${username}"].uid
+        perms = { BASIC = "MODIFY" }
+        tag   = "USER"
+        type  = "ALLOW"
+      }
+    ],
+  ))
 }
 
 resource "truenas_init_shutdown_script" "host" {
@@ -535,4 +584,21 @@ resource "truenas_user" "monitoring" {
   shell             = "/usr/sbin/nologin"
   smb               = false
   username          = "homepage"
+}
+
+# People keep the passwords they set in TrueNAS; only service accounts get one here.
+resource "truenas_user" "smb" {
+  for_each = local.truenas_smb_users
+
+  full_name           = each.value.full_name
+  password            = can(each.value.generate_password) ? ephemeral.random_password.truenas_smb[each.key].result : null
+  password_wo_version = can(each.value.generate_password) ? 1 : null
+  provider            = truenas.hosts[each.value.target]
+  shell               = "/usr/sbin/nologin"
+  smb                 = true
+  username            = each.value.username
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
