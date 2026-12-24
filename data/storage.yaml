@@ -10,6 +10,7 @@ truenas:
       truenas-nvme/papra: {}
       truenas-nvme/romm: {}
       truenas-nvme/scans:
+        aclmode: RESTRICTED
         acltype: nfsv4
         modify_users:
           - apps
