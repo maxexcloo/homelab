@@ -302,9 +302,9 @@ locals {
         }
         taints = node.dedicated != null ? { "node.${local.domains.services}/dedicated" = "${node.dedicated}:NoSchedule" } : { "$patch" = "delete" }
       },
-      # Tailscale advertises Cilium's addresses as endpoints, and a peer that picks one
-      # routes Tailscale through Cilium's tunnel, which runs over Tailscale. Refusing
-      # Tailscale's port from the pod subnet keeps those paths from ever working.
+      # A peer that reaches Tailscale at a Cilium address routes it through Cilium's
+      # tunnel, which runs over Tailscale. The nodes omit those addresses from their
+      # endpoints; refusing Tailscale's port from the pod subnet is the second layer.
       {
         apiVersion = "v1alpha1"
         kind       = "NetworkRuleConfig"
