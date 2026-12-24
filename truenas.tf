@@ -230,7 +230,7 @@ resource "truenas_app" "controlplane" {
           [
             for dataset in each.value.datasets : {
               source    = truenas_dataset.top_level["${each.key}/${dataset.name}"].mountpoint
-              target    = "${local.talos_dataset_root}/${truenas_dataset.top_level["${each.key}/${dataset.name}"].id}"
+              target    = try(dataset.target, "${local.talos_dataset_root}/${truenas_dataset.top_level["${each.key}/${dataset.name}"].id}")
               type      = "bind"
               read_only = try(dataset.read_only, false)
               bind = {
