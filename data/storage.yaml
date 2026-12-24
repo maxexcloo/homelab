@@ -9,6 +9,12 @@ truenas:
         recordsize: 16K
       truenas-nvme/papra: {}
       truenas-nvme/romm: {}
+      truenas-nvme/scans:
+        acltype: nfsv4
+        modify_users:
+          - apps
+          - scanner
+        smb: {}
       truenas-nvme/studio: {}
       truenas-nvme/talos:
         recordsize: 16K

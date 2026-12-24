@@ -685,6 +685,7 @@
       }
     },
     "spare-room-printer/management": {
+      "credentials": {},
       "description": "Printer & Scanner",
       "group": "Smart Home",
       "hostnames": ["spare-room-printer.mbk.excloo.net"],

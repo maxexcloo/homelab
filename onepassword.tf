@@ -87,6 +87,11 @@ locals {
     if can(service.credentials)
   }
 
+  onepassword_truenas_smb_users = {
+    for key, user in local.truenas_smb_users : key => user
+    if can(user.generate_password)
+  }
+
   onepassword_vaults = merge(
     local.access.onepassword.vaults,
     {
@@ -106,6 +111,13 @@ ephemeral "random_password" "machine_access" {
 
 ephemeral "random_password" "service_access" {
   for_each = local.onepassword_service_access
+
+  length  = local.onepassword_password_policy.length
+  special = local.onepassword_password_policy.special
+}
+
+ephemeral "random_password" "truenas_smb" {
+  for_each = local.onepassword_truenas_smb_users
 
   length  = local.onepassword_password_policy.length
   special = local.onepassword_password_policy.special
@@ -429,4 +441,16 @@ resource "onepassword_item" "truenas_monitoring" {
   url      = each.value.url
   username = truenas_user.monitoring[each.value.machine].username
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
+}
+
+resource "onepassword_item" "truenas_smb" {
+  for_each = local.onepassword_truenas_smb_users
+
+  category            = "login"
+  password_wo         = ephemeral.random_password.truenas_smb[each.key].result
+  password_wo_version = 1
+  title               = "${each.value.full_name}: ${local.machine_fqdns[each.value.target]}"
+  url                 = "smb://${local.machine_fqdns[each.value.target]}"
+  username            = each.value.username
+  vault               = data.onepassword_vault.configured["homelab"].uuid
 }
