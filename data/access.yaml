@@ -83,7 +83,6 @@ tailscale:
         - tag:server
       ip:
         - tcp:9000
-        - tcp:31010
       src: *cluster_tags
     - dst:
         - tag:workstation
