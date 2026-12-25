@@ -26,6 +26,8 @@ validation and dispatches `flylab` monitoring refreshes).
   when read by a service user.
 - Keep consumer settings beside their owner in `data/` without app-name
   wrappers such as `homepage` or `gatus`.
+- When checking Mars for pending updates, also check AppImages against their
+  dotfiles pins, Steam, the game launchers and the distrobox.
 
 ## OpenTofu & State Safety
 
