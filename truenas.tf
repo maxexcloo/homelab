@@ -1,3 +1,10 @@
+data "truenas_group" "apps" {
+  for_each = local.truenas_hosts
+
+  name     = "apps"
+  provider = truenas.hosts[each.key]
+}
+
 data "truenas_group" "monitoring" {
   for_each = local.truenas_monitoring_hosts
 
@@ -331,24 +338,26 @@ resource "truenas_dataset" "top_level" {
 resource "truenas_filesystem_acl" "dataset" {
   for_each = {
     for key, dataset in local.truenas_datasets : key => dataset
-    if can(dataset.modify_users)
+    if can(dataset.full_control_users) || can(dataset.modify_users)
   }
 
-  gid      = data.truenas_user.apps[each.value.target].uid
+  gid      = data.truenas_group.apps[each.value.target].gid
   path     = local.truenas_dataset_mountpoints[each.key]
   provider = truenas.hosts[each.value.target]
   uid      = data.truenas_user.apps[each.value.target].uid
 
   entries = jsonencode(concat(
-    [{
-      flags = { BASIC = "INHERIT" }
-      id    = truenas_user.smb["${each.value.target}/max.schaefer"].uid
-      perms = { BASIC = "FULL_CONTROL" }
-      tag   = "USER"
-      type  = "ALLOW"
-    }],
     [
-      for username in each.value.modify_users : {
+      for username in try(each.value.full_control_users, []) : {
+        flags = { BASIC = "INHERIT" }
+        id    = username == "apps" ? data.truenas_user.apps[each.value.target].uid : truenas_user.smb["${each.value.target}/${username}"].uid
+        perms = { BASIC = "FULL_CONTROL" }
+        tag   = "USER"
+        type  = "ALLOW"
+      }
+    ],
+    [
+      for username in try(each.value.modify_users, []) : {
         flags = { BASIC = "INHERIT" }
         id    = username == "apps" ? data.truenas_user.apps[each.value.target].uid : truenas_user.smb["${each.value.target}/${username}"].uid
         perms = { BASIC = "MODIFY" }
@@ -593,8 +602,8 @@ resource "truenas_user" "smb" {
   for_each = local.truenas_smb_users
 
   full_name           = each.value.full_name
-  password            = can(each.value.generate_password) ? ephemeral.random_password.truenas_smb[each.key].result : null
-  password_wo_version = can(each.value.generate_password) ? 1 : null
+  password            = try(each.value.generate_password, false) ? ephemeral.random_password.truenas_smb[each.key].result : null
+  password_wo_version = try(each.value.generate_password, false) ? 1 : null
   provider            = truenas.hosts[each.value.target]
   shell               = "/usr/sbin/nologin"
   smb                 = true

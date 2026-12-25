@@ -89,7 +89,7 @@ locals {
 
   onepassword_truenas_smb_users = {
     for key, user in local.truenas_smb_users : key => user
-    if can(user.generate_password)
+    if try(user.generate_password, false)
   }
 
   onepassword_vaults = merge(
@@ -453,4 +453,8 @@ resource "onepassword_item" "truenas_smb" {
   url                 = "smb://${local.machine_fqdns[each.value.target]}"
   username            = each.value.username
   vault               = data.onepassword_vault.configured["homelab"].uuid
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
