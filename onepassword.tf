@@ -346,7 +346,7 @@ resource "onepassword_item" "s3_backups" {
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 
   section_map = {
-    backup = {
+    Backup = {
       field_map = {
         for label, field in data.onepassword_item.s3_backups[each.key].section_map.backup.field_map : label => {
           type  = field.type
