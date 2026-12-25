@@ -74,8 +74,6 @@ tailscale:
     - dst:
         - tag:appliance
         - tag:router
-        - tag:server
-        - tag:workstation
       ip:
         - tcp:443
       src: *cluster_tags
@@ -94,6 +92,7 @@ tailscale:
         - tcp:443
       src:
         - tag:ci
+        - tag:cluster-monitoring
         - tag:monitoring
     - cluster: syd
       external: true
@@ -107,7 +106,7 @@ tailscale:
       ip:
         - tcp:6443
       src:
-        - tag:monitoring
+        - tag:cluster-monitoring
     - dst:
         - "*"
         - autogroup:internet
@@ -123,6 +122,7 @@ tailscale:
     - tag:appliance
     - tag:backup
     - tag:ci
+    - tag:cluster-monitoring
     - tag:monitoring
     - tag:router
     - tag:server
