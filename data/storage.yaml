@@ -12,6 +12,8 @@ truenas:
       truenas-nvme/scans:
         aclmode: RESTRICTED
         acltype: nfsv4
+        full_control_users:
+          - max.schaefer
         modify_users:
           - apps
           - scanner

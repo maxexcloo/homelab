@@ -16,10 +16,17 @@ machines:
             path: /etc
         units:
           - enabled: true
+            name: beszel-agent.service
+          - enabled: true
             name: sanoid.timer
           - enabled: true
             name: zfs-scrub-monthly@pluto.timer
         users:
+          - home_dir: /nonexistent
+            name: beszel
+            no_create_home: true
+            shell: /bin/false
+            system: true
           - home_dir: /var/home/saturn
             name: saturn
             primary_group: saturn

@@ -106,6 +106,8 @@ locals {
     if machine.type != null && can(local.machine_tailscale_names[name])
   }
 
+  tailscale_monitoring_sources = ["tag:cluster-monitoring", "tag:monitoring"]
+
   tailscale_monitoring_types = toset([
     for name in keys(local.tailscale_monitoring_machine_ports) : local.machines[name].type
     if local.machines[name].type != "workstation"
@@ -141,21 +143,21 @@ locals {
               if local.machines[name].type == type
             ]))) : "tcp:${tonumber(port)}"
           ])
-          src = ["tag:monitoring"]
+          src = local.tailscale_monitoring_sources
         }
       ],
       [
         for name in sort(tolist(local.tailscale_ipset_machines)) : {
           dst = ["ipset:${name}"]
           ip  = concat(["icmp:*"], [for port in local.tailscale_monitoring_machine_ports[name] : "tcp:${port}"])
-          src = ["tag:monitoring"]
+          src = local.tailscale_monitoring_sources
         }
       ],
       [
         for name, service in local.tailscale_machine_services : {
           dst = [tailscale_service.machine[name].name]
           ip  = [for port in service.ports : "tcp:${port}"]
-          src = ["tag:monitoring"]
+          src = local.tailscale_monitoring_sources
         }
         if try(local.machines[name].monitoring, true)
       ],
@@ -219,7 +221,7 @@ resource "tailscale_oauth_client" "monitoring" {
   # Replace this client when changing tags; successful updates may not persist them.
   description = "Kubelab ${each.key} Monitoring"
   scopes      = ["auth_keys"]
-  tags        = ["tag:monitoring"]
+  tags        = ["tag:cluster-monitoring"]
 
   depends_on = [tailscale_acl.default]
 }

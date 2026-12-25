@@ -79,6 +79,9 @@ RetroDECK library is recoverable from Syncthing or backup.
 6. Reset the Punktfunk console password from `Homelab/Punktfunk` using
    [Punktfunk's password reset procedure](https://docs.punktfunk.unom.io/docs/troubleshooting-startup),
    pair a client, and launch a game from RoMM to verify streaming and saves.
+7. Set up `beszel-agent.service` against `/usr/bin/beszel-agent` with the
+   `beszel` system user and root-only `/etc/homelab/beszel-agent.env` token
+   file from the Beszel hub.
 
 ## Cluster Upgrades
 

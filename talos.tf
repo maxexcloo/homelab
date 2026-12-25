@@ -60,7 +60,7 @@ data "talos_machine_configuration" "container" {
       }),
     ] : [],
     [
-      # v1.14's standalone KubeletConfig does not expose extraMounts.
+      # Standalone KubeletConfig does not expose extraMounts.
       yamlencode({ apiVersion = "v1alpha1", kind = "KubeletConfig", "$patch" = "delete" }),
       yamlencode(local.truenas_talos_container_kubelet_configurations[each.key]),
     ],
@@ -232,19 +232,19 @@ locals {
         apiVersion = "v1alpha1"
         kind       = "ExtensionServiceConfig"
         name       = "tailscale"
-        environment = [
+        environment = compact([
           "TS_AUTHKEY=${tailscale_tailnet_key.server[name].key}",
           # Keep Cilium's address out of the advertised endpoints: the firewall rule below is
           # stateful, so two nodes probing each other at once still open a path through the tunnel.
           "TS_DEBUG_OMIT_LOCAL_ADDRS=true",
           # The router does not hairpin to the NATed endpoint and saturn's container has no IPv6, so
           # same-site peers need the LAN addresses advertised explicitly or they relay through DERP.
-          "TS_DEBUG_PRETENDPOINT=${join(",", local.talos_node_tailscale_endpoints[name])}",
+          length(local.talos_node_tailscale_endpoints[name]) > 0 ? "TS_DEBUG_PRETENDPOINT=${join(",", local.talos_node_tailscale_endpoints[name])}" : null,
           "TS_HOSTNAME=${local.machine_tailscale_names[name]}",
           "TS_EXTRA_ARGS=--accept-routes=true --advertise-exit-node --reset",
           "TS_SERVE_CONFIG=${local.talos_tailscale_serve_config_path}",
           "TS_TAILSCALED_EXTRA_ARGS=--port=${local.talos_tailscale_port}",
-        ]
+        ])
         configFiles = [{
           content   = name == local.clusters[node.cluster].public_node ? local.tailscale_external_ingress_configs[node.cluster] : local.tailscale_cluster_serve_configs[node.cluster]
           mountPath = local.talos_tailscale_serve_config_path
