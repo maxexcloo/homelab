@@ -401,7 +401,7 @@ machines:
         unifi-backup:
           # Sol's authorized_keys2 fixes the remote command, which streams its backups.
           command: >-
-            umask 077; cd /mnt/truenas/unifi && ssh -T -i /root/.ssh/unifi_backup -o BatchMode=yes -o ConnectTimeout=30 root@10.0.0.1 | tar -x --no-same-owner --no-same-permissions && { find unifi-core/local-backups -name '*.unifi' -mtime -8 | grep -q . || { echo 'UniFi: no console backup in 8 days' >&2; exit 1; }; }
+            umask 077; cd /mnt/truenas/unifi && ssh -T -i /root/.ssh/unifi_backup root@10.0.0.1 | tar -x --no-same-owner --no-same-permissions && find . -name '*.unifi' -mtime -8 | grep -q . || { echo 'UniFi backup failed or is over 8 days old' >&2; exit 1; }
           description: UniFi Backup
           schedule_dow: "*"
           schedule_hour: "4"
