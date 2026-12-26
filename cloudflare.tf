@@ -27,6 +27,11 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "cluster" {
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.cluster[each.key].id
 }
 
+# Kubelab owns the login policy; the inventory only publishes its ID.
+data "cloudflare_zero_trust_access_policies" "configured" {
+  account_id = data.cloudflare_account.default.id
+}
+
 data "cloudflare_zone" "configured" {
   for_each = local.cloudflare_zones
 
@@ -37,13 +42,6 @@ data "cloudflare_zone" "configured" {
 
 locals {
   cloudflare = local.provider_settings.providers.cloudflare
-
-  cloudflare_access_client_secret = one(flatten([
-    for section in onepassword_item.cloudflare_access.section : [
-      for field in section.field : field.value
-      if field.label == "oidc-client-secret"
-    ]
-  ]))
 
   cloudflare_acme_files = {
     for name, machine in local.machines : name => {
@@ -310,49 +308,6 @@ resource "cloudflare_dns_record" "managed" {
   zone_id  = data.cloudflare_zone.configured[each.value.zone].zone_id
 }
 
-resource "cloudflare_zero_trust_access_application" "app_launcher" {
-  account_id                = data.cloudflare_account.default.id
-  allowed_idps              = [cloudflare_zero_trust_access_identity_provider.pocket_id.id]
-  auto_redirect_to_identity = true
-  type                      = "app_launcher"
-
-  # Cloudflare stores an empty design that the provider otherwise keeps removing.
-  landing_page_design = {
-    title = "Welcome!"
-  }
-
-  policies = [
-    {
-      id         = cloudflare_zero_trust_access_policy.pocket_id.id
-      precedence = 1
-    },
-  ]
-}
-
-resource "cloudflare_zero_trust_access_identity_provider" "pocket_id" {
-  account_id = data.cloudflare_account.default.id
-  name       = local.access.cloudflare_access.name
-  type       = "oidc"
-
-  config = {
-    auth_url         = "${local.access.oidc_issuer_url}/authorize"
-    certs_url        = "${local.access.oidc_issuer_url}/.well-known/jwks.json"
-    client_id        = local.access.cloudflare_access.oidc_client_id
-    client_secret    = local.cloudflare_access_client_secret
-    email_claim_name = "email"
-    pkce_enabled     = true
-    scopes           = ["openid", "profile", "email"]
-    token_url        = "${local.access.oidc_issuer_url}/api/oidc/token"
-  }
-
-  lifecycle {
-    precondition {
-      condition     = nonsensitive(try(length(local.cloudflare_access_client_secret), 0) > 0)
-      error_message = "Kubelab has not yet published the Pocket ID client secret to the Cloudflare Access item."
-    }
-  }
-}
-
 resource "cloudflare_zero_trust_access_policy" "bypass" {
   account_id = data.cloudflare_account.default.id
   decision   = "bypass"
@@ -374,21 +329,6 @@ resource "cloudflare_zero_trust_access_policy" "fly" {
     {
       service_token = {
         token_id = cloudflare_zero_trust_access_service_token.fly.id
-      }
-    },
-  ]
-}
-
-resource "cloudflare_zero_trust_access_policy" "pocket_id" {
-  account_id = data.cloudflare_account.default.id
-  decision   = "allow"
-  name       = local.access.cloudflare_access.name
-
-  # Each Pocket ID client's user group decides who can sign in.
-  include = [
-    {
-      login_method = {
-        id = cloudflare_zero_trust_access_identity_provider.pocket_id.id
       }
     },
   ]
