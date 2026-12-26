@@ -215,6 +215,13 @@ resource "tailscale_oauth_client" "fly" {
   depends_on = [tailscale_acl.default]
 }
 
+resource "tailscale_oauth_client" "homepage" {
+  for_each = local.clusters
+
+  description = "Kubelab ${each.key} Homepage"
+  scopes      = ["devices:core:read"]
+}
+
 resource "tailscale_oauth_client" "monitoring" {
   for_each = local.clusters
 

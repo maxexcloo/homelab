@@ -388,6 +388,18 @@ resource "onepassword_item" "tailscale_fly" {
   vault    = data.onepassword_vault.configured["flylab"].uuid
 }
 
+resource "onepassword_item" "tailscale_homepage" {
+  for_each = local.clusters
+
+  category = "login"
+  password = tailscale_oauth_client.homepage[each.key].key
+  tags     = [local.access.onepassword.ownership_tag]
+  title    = "Tailscale Homepage"
+  url      = "https://login.tailscale.com/admin/settings/oauth"
+  username = tailscale_oauth_client.homepage[each.key].id
+  vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
+}
+
 resource "onepassword_item" "tailscale_monitoring" {
   for_each = local.clusters
 
