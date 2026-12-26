@@ -16,9 +16,8 @@ locals {
 
   # Published as inventory.json, so consumers read derived values instead of data/.
   inventory = {
-    control_d_profile   = local.provider_settings.providers.control_d.tailscale_profile
-    home_assistant_host = one([for name, machine in local.machines : local.machine_fqdns[name] if machine.platform == "haos"])
-    unifi_host          = one([for name, machine in local.machines : local.machine_fqdns[name] if machine.platform == "unifi"])
+    control_d_profile = local.provider_settings.providers.control_d.tailscale_profile
+    unifi_host        = one([for name, machine in local.machines : local.machine_fqdns[name] if machine.platform == "unifi"])
     clusters = {
       for name, cluster in local.clusters : name => {
         backup_bucket            = one([for node in keys(cluster.nodes) : local.machines[node].services.s3.bucket if can(local.machines[node].services.s3.bucket)])

@@ -20,7 +20,7 @@ while IFS= read -r cluster; do
           "kind": "Kustomization",
           "metadata": {"name": "_"},
           "spec": {"postBuild": {"substitute": (
-            pick(["control_d_profile", "home_assistant_host", "unifi_host"]) +
+            pick(["control_d_profile", "unifi_host"]) +
             (.clusters[strenv(CLUSTER_NAME)] | pick([
               "backup_bucket", "backup_endpoint", "dataset_root", "pod_subnet",
               "public_node_private_ipv4", "storage_node", "tailscale_ingress_target"
