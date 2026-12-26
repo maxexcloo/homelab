@@ -36,6 +36,10 @@ clusters:
         bootstrap: true
         configuration_delivery: container
         machine_type: controlplane
+        sysctls:
+          # An oversized packet to a tailnet pod on neptune caches a 1280 path MTU for neptune
+          # itself, stalling Tailscale's 1360-byte packets to it for ten minutes.
+          net.ipv4.route.min_pmtu: "1400"
         tailscale_address: 100.120.55.119
         container:
           dataset: truenas-nvme/talos
@@ -105,6 +109,7 @@ clusters:
             - siderolabs/tailscale
         # Compaction migrating GPU-registered host pages evicts every GPU queue of their process.
         sysctls:
+          net.ipv4.route.min_pmtu: "1400"
           net.ipv6.conf.all.forwarding: "1"
           vm.compact_unevictable_allowed: "0"
           vm.compaction_proactiveness: "0"
