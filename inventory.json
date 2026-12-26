@@ -308,7 +308,7 @@
       "name": "Tailscale",
       "url": "https://login.tailscale.com/admin",
       "widget": {
-        "key": "{{HOMEPAGE_VAR_TAILSCALE_API_TOKEN}}",
+        "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
         "type": "tailscale"
       }
     },
