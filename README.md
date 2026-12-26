@@ -43,7 +43,8 @@ mise exec -- tofu providers lock -platform=darwin_arm64 -platform=linux_amd64
 ## Hosts
 
 Preview host sync with `mise run sync:hosts --dry-run [host...]`, then omit
-`--dry-run` to apply (omit host names to sync all targets).
+`--dry-run` to apply (omit host names to sync all targets). Sudo passwords come
+from each host's 1Password login, which must match the installed password.
 
 Render Mercury's Ignition into `${XDG_CACHE_HOME:-$HOME/.cache}/homelab/ignition/`
 with `mise run hosts:ignition mercury`. Requires an unlocked 1Password CLI,

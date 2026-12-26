@@ -59,9 +59,8 @@ dir = "{{ config_root }}/ansible"
 usage = """
 arg "[host]" var=#true
 flag "--dry-run"
-flag "--sudo-askpass <command>"
 """
-run = "ansible-playbook sync_hosts.yaml {% if usage.dry_run %}--check{% endif %} {% if usage.host %}--limit {{ usage.host | join(sep=',') | quote }}{% endif %}"
+run = "fnox exec --only OP_CONNECT_TOKEN -- ansible-playbook sync_hosts.yaml {% if usage.dry_run %}--check{% endif %} {% if usage.host %}--limit {{ usage.host | join(sep=',') | quote }}{% endif %}"
 
 [tasks."sync:ssh"]
 description = "Install Configured SSH Aliases"
