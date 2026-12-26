@@ -1,8 +1,6 @@
 oidc_issuer_url: https://id.excloo.com
 cloudflare_access:
-  cluster: syd
   name: Excloo ID
-  oidc_client_id: cloudflare-access-excloo_id
   policy_key: excloo_id
 onepassword:
   cluster_vault_prefix: "Kubelab "
