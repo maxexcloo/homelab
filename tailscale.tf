@@ -196,16 +196,6 @@ resource "tailscale_acl" "default" {
   reset_acl_on_destroy       = false
 }
 
-resource "tailscale_federated_identity" "github" {
-  description = local.access.tailscale.github_identity.description
-  issuer      = local.access.tailscale.github_identity.issuer
-  scopes      = local.access.tailscale.github_identity.scopes
-  subject     = local.access.tailscale.github_identity.subject
-  tags        = local.access.tailscale.github_identity.tags
-
-  depends_on = [tailscale_acl.default]
-}
-
 resource "tailscale_oauth_client" "device_monitoring" {
   for_each = local.clusters
 
