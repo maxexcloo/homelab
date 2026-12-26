@@ -3,48 +3,41 @@
   become: "{{ ansible_user != 'root' }}"
   gather_facts: false
   vars:
-    ansible_become_password: "{{ sudo_command.stdout | default(sudo_prompts | selectattr('item', 'equalto', inventory_hostname) | map(attribute='user_input') | first | default(''), true) }}"
+    ansible_become_password: "{{ (sudo_password.stdout | from_json).value if sudo_password.stdout | default('') else '' }}"
     # Records what this playbook manages, so entries dropped from data/ are removed.
     manifest: /etc/homelab/managed.json
     managed:
       files: "{{ managed_files | sort }}"
       units: "{{ managed_units | map(attribute='name') | sort }}"
     previous: "{{ (manifest_content.content | b64decode | from_json) if manifest_stat.stat.exists else {'files': [], 'units': []} }}"
-    sudo_askpass: "{{ lookup('env', 'usage_sudo_askpass') }}"
-    # Ansible stores the answers for every host on whichever host asked.
-    sudo_prompts: "{{ ansible_play_hosts_all | map('extract', hostvars) | selectattr('sudo_prompt.results', 'defined') | map(attribute='sudo_prompt.results') | flatten | selectattr('user_input', 'defined') }}"
   tasks:
-    - name: Check Whether Sudo Needs A Password
-      ansible.builtin.command: sudo -n true
-      become: false
-      changed_when: false
-      check_mode: false
-      failed_when: false
-      register: sudo_check
-      when: ansible_user != 'root'
-
-    - name: Read Sudo Password From Command
-      ansible.builtin.shell: "{{ sudo_askpass }}"
+    - name: Read Sudo Password From 1Password
+      ansible.builtin.command:
+        argv:
+          - op
+          - item
+          - get
+          - "{{ login_title }}"
+          - --vault={{ login_vault }}
+          - --fields=password
+          - --format=json
+          - --reveal
       become: false
       changed_when: false
       check_mode: false
       delegate_to: localhost
-      environment:
-        SUDO_HOST: "{{ inventory_hostname }}"
+      failed_when: false
       no_log: true
-      register: sudo_command
+      register: sudo_password
       vars:
         ansible_connection: local
-      when: sudo_askpass != '' and sudo_check.rc | default(0) != 0
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      when: ansible_user != 'root'
 
-    - name: Ask For Sudo Passwords
-      ansible.builtin.pause:
-        echo: false
-        prompt: "sudo password for {{ item }}"
-      loop: "{{ ansible_play_hosts | select('in', hostvars | dict2items | selectattr('value.sudo_check.rc', 'defined') | rejectattr('value.sudo_check.rc', 'equalto', 0) | map(attribute='key')) }}"
-      no_log: true
-      register: sudo_prompt
-      when: sudo_askpass == ''
+    - name: Check Sudo Password Was Read
+      ansible.builtin.fail:
+        msg: "{{ sudo_password.stderr | default(sudo_password.msg, true) }}"
+      when: sudo_password.rc | default(0) != 0
 
     - name: Find Manifest
       ansible.builtin.stat:

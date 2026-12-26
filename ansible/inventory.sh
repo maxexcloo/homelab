@@ -19,6 +19,8 @@ jq -n --arg repository "${PWD}" --slurpfile hosts <(printf '%s' "${hosts}") \
       {
         ansible_host: .fqdn,
         ansible_user: .username,
+        login_title,
+        login_vault: $inventory[0].access.onepassword.vaults.homelab,
         managed_files: (
           ($hosts[0][$name].files // {} | map_values({content: (.content | @base64), mode, owner: (.user.name // "root")})) +
           ([$trees[] as $tree | $tracked[0][] | select(.source | startswith("\($tree.local)/")) | {
