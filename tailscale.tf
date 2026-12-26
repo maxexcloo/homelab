@@ -206,6 +206,13 @@ resource "tailscale_federated_identity" "github" {
   depends_on = [tailscale_acl.default]
 }
 
+resource "tailscale_oauth_client" "device_monitoring" {
+  for_each = local.clusters
+
+  description = "Kubelab ${each.key} Device Monitoring"
+  scopes      = ["devices:core:read"]
+}
+
 resource "tailscale_oauth_client" "fly" {
   # Replace this client when changing tags; successful updates may not persist them.
   description = "Fly"
