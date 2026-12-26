@@ -56,6 +56,7 @@ truenas:
           purpose: TIMEMACHINE_SHARE
           options:
             timemachine_quota: 5497558138880
+      truenas/unifi: {}
       truenas/unsorted:
         smb: {}
     snapshots:

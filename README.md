@@ -115,6 +115,9 @@ Managed natively outside OpenTofu:
 
 - Saturn's `truenas-nvme` pool topology.
 - Saturn's replication tasks to Pluto.
+- Saturn's `/root/.ssh/unifi_backup` key for the UniFi backup job, and Sol's
+  entry in its `known_hosts`. Sol accepts the key through
+  `mise run sync:hosts sol`; rerun it if a firmware update removes the key.
 - S3 HTTPS, buckets and the original Kubelab backup access key.
 - Saturn's Beszel app device access: read-only `/dev:/dev`, `/dev/zfs`, and
   cgroup rules `b 8:* rw`, `b 259:* rw` and `c 242:* rw` (avoid per-disk

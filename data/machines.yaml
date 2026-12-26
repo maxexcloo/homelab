@@ -398,6 +398,14 @@ machines:
           schedule_dow: "7"
           schedule_hour: "4"
           user: root
+        unifi-backup:
+          # Sol's authorized_keys2 fixes the remote command, which streams its backups.
+          command: >-
+            umask 077; cd /mnt/truenas/unifi && ssh -i /root/.ssh/unifi_backup -o BatchMode=yes -o ConnectTimeout=30 root@10.0.0.1 | tar -x --no-same-owner --no-same-permissions && { find unifi-core/local-backups -name '*.unifi' -mtime -8 | grep -q . || { echo 'UniFi: no console backup in 8 days' >&2; exit 1; }; }
+          description: UniFi Backup
+          schedule_dow: "*"
+          schedule_hour: "4"
+          user: root
       init_scripts:
         crucial-x9-trim:
           command: >-
@@ -525,6 +533,10 @@ machines:
       private_ipv4: 10.0.0.1
       type: router
       username: root
+      butane:
+        trees:
+          - local: data/hosts/sol/root
+            path: /root
       cloudflare:
         acme: delegated
       services:

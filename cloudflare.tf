@@ -53,7 +53,7 @@ locals {
         user    = { name = machine.username }
       }
     }
-    if try(machine.butane, null) != null && can(local.cloudflare_consumers_acme[name])
+    if try(machine.butane, null) != null && machine.platform != "unifi" && can(local.cloudflare_consumers_acme[name])
   }
 
   cloudflare_consumers = {
