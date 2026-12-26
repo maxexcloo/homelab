@@ -1,3 +1,5 @@
+# Talos mounts host datasets and the `datasets` user volume here.
+dataset_root: /var/mnt/datasets
 clusters:
   syd:
     api_node: saturn

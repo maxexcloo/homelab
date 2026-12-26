@@ -14,45 +14,6 @@ locals {
     })
   }
 
-  # Published as inventory.json, so consumers read derived values instead of data/.
-  inventory = {
-    control_d_profile = local.provider_settings.providers.control_d.tailscale_profile
-    unifi_host        = one([for name, machine in local.machines : local.machine_fqdns[name] if machine.platform == "unifi"])
-    clusters = {
-      for name, cluster in local.clusters : name => {
-        backup_bucket            = one([for node in keys(cluster.nodes) : local.machines[node].services.s3.bucket if can(local.machines[node].services.s3.bucket)])
-        backup_endpoint          = one([for node in keys(cluster.nodes) : local.machine_services["${node}/s3"].url if can(local.machines[node].services.s3.bucket)])
-        dataset_root             = local.talos_dataset_root
-        pod_subnet               = cluster.pod_subnet
-        public_node_private_ipv4 = local.machine_private_ipv4_addresses[cluster.public_node]
-        storage_node             = one([for node_name, node in cluster.nodes : node_name if can(node.container.datasets)])
-        tailscale_ingress_target = cluster.tailscale_ingress_target
-      }
-    }
-    machines = {
-      for name, machine in local.machines : name => {
-        beszel      = try(machine.beszel, false)
-        fqdn        = local.machine_fqdns[name]
-        location    = local.machine_locations[name]
-        monitoring  = try(machine.monitoring, true)
-        name        = machine.name
-        network     = machine.network
-        platform    = machine.platform
-        public_fqdn = try(local.machine_public_fqdns[name], null)
-        tailscale   = can(local.machine_tailscale_names[name])
-        type        = machine.type
-      }
-    }
-    providers = {
-      for name, provider in local.provider_settings.providers : name => merge(
-        { for key, value in provider : key => value if contains(["description", "group", "icon", "name", "url", "widget"], key) },
-        { monitoring = try(provider.monitoring, true) },
-        can(provider.dns) ? { dns = merge({ name = "${provider.name} DNS", "query-name" = local.domains.infrastructure }, provider.dns) } : {},
-      )
-    }
-    services = local.machine_services
-  }
-
   machine_clusters = merge([
     for cluster_name, cluster in local.clusters : {
       for node_name in keys(cluster.nodes) : node_name => cluster_name
@@ -136,8 +97,22 @@ locals {
     }
   ]...)
 
-  managed_comment = "Homelab OpenTofu Managed"
+  managed_comment    = "Homelab OpenTofu Managed"
+  talos_dataset_root = yamldecode(file("${path.module}/data/clusters.yaml")).dataset_root
+}
 
-  # Talos mounts host datasets and the `datasets` user volume here.
-  talos_dataset_root = "/var/mnt/datasets"
+# scripts/read_inventory.sh derives these without OpenTofu.
+check "inventory" {
+  assert {
+    condition = jsonencode({
+      fqdns        = local.machine_fqdns
+      public_fqdns = local.machine_public_fqdns
+      services     = local.machine_services
+      }) == jsonencode({
+      fqdns        = { for name, machine in jsondecode(file("${path.module}/inventory.json")).machines : name => machine.fqdn }
+      public_fqdns = { for name, machine in jsondecode(file("${path.module}/inventory.json")).machines : name => machine.public_fqdn if machine.public_fqdn != null }
+      services     = jsondecode(file("${path.module}/inventory.json")).services
+    })
+    error_message = "inventory.json does not match locals.tf; run `mise run check`."
+  }
 }

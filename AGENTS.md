@@ -13,9 +13,9 @@ validation and dispatches `flylab` monitoring refreshes).
 
 ## Invariants
 
-- `locals.tf` must not reference resources, data sources or locals from other
-  `.tf` files; `scripts/read_inventory.sh` evaluates `locals.tf` and `data/`
-  offline without providers.
+- `scripts/read_inventory.sh` derives the inventory from `data/` without
+  OpenTofu; change its names and URLs together with their `locals.tf`
+  equivalents.
 - Installable Ignition must derive the `core` password hash from the machine's
   1Password login. Never install `--check` output: the image disables
   passwordless sudo and `--check` locks the password.
