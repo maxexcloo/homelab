@@ -3,6 +3,7 @@ FNOX_PROFILE = "connect"
 TF_DATA_DIR = "{{ get_env(name='XDG_CACHE_HOME', default=env.HOME ~ '/.cache') }}/opentofu/homelab"
 
 [tools]
+ansible-core = "latest"
 "aqua:coreos/butane" = "latest"
 kubectl = "{{ exec(command=\"awk '/^kubernetes:/ { print substr($2, 2); found = 1 } END { exit !found }' data/versions.yaml\") }}"
 talosctl = "{{ exec(command=\"awk '/^talos:/ { print substr($2, 2); found = 1 } END { exit !found }' data/versions.yaml\") }}"
@@ -53,13 +54,14 @@ description = "Sync Workstation Kubeconfig & Talosconfig From 1Password"
 run = "fnox exec --only OP_CONNECT_TOKEN -- scripts/sync_client_configs.sh"
 
 [tasks."sync:hosts"]
-description = "Sync Host Files & Services With Mise"
+description = "Sync Host Files & Services With Ansible"
+dir = "{{ config_root }}/ansible"
 usage = """
 arg "[host]" var=#true
 flag "--dry-run"
 flag "--sudo-askpass <command>"
 """
-run = "scripts/sync_hosts.sh"
+run = "ansible-playbook sync_hosts.yaml {% if usage.dry_run %}--check{% endif %} {% if usage.host %}--limit {{ usage.host | join(sep=',') | quote }}{% endif %}"
 
 [tasks."sync:ssh"]
 description = "Install Configured SSH Aliases"
