@@ -537,8 +537,9 @@ machines:
           port: 443
           scheme: https
           widget:
-            key: "{{HOMEPAGE_VAR_UNIFI_API_KEY}}"
+            password: "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}"
             type: unifi
+            username: "{{HOMEPAGE_VAR_UNIFI_USERNAME}}"
     spare-room-printer:
       name: Spare Room Printer
       platform: brother
