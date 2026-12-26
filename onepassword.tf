@@ -24,7 +24,7 @@ locals {
       account_id = data.cloudflare_account.default.id
       access_policies = {
         bypass                                      = cloudflare_zero_trust_access_policy.bypass.id
-        (local.access.cloudflare_access.policy_key) = one([for policy in data.cloudflare_zero_trust_access_policies.configured.result : policy.id if policy.name == local.access.cloudflare_access.name])
+        (local.access.cloudflare_access.policy_key) = { for policy in data.cloudflare_zero_trust_access_policies.configured.result : policy.name => policy.id }[local.access.cloudflare_access.name]
         gatus                                       = cloudflare_zero_trust_access_policy.fly.id
       }
       tunnels = { for name, tunnel in cloudflare_zero_trust_tunnel_cloudflared.cluster : name => tunnel.id }
