@@ -205,6 +205,7 @@ resource "truenas_app" "controlplane" {
         read_only    = true
         restart      = "unless-stopped"
         security_opt = ["seccomp=unconfined"]
+        sysctls      = each.value.sysctls
         tmpfs        = ["/run", "/system", "/tmp"]
         environment = {
           PLATFORM = "container"
