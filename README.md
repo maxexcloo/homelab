@@ -31,7 +31,7 @@ Run `mise tasks` for the full task list. Common workflows:
 | `mise run hosts:ignition [host...]`         | Render host installation Ignition files       |
 | `mise run oci:image <cluster-or-image-url>` | Download a Talos OCI installation image       |
 | `mise run sync:clusters`                    | Sync Kubernetes & Talos client configs        |
-| `mise run sync:hosts [host...]`             | Sync host files & services via Mise Bootstrap |
+| `mise run sync:hosts [host...]`             | Sync host files & services with Ansible       |
 | `mise run sync:ssh`                         | Install configured SSH aliases                |
 
 After a provider update, run `mise run init` and refresh lockfile checksums:
@@ -51,9 +51,10 @@ OpenSSL (`brew install openssl@3` on macOS) and the
 `Workstation: mercury.mbk.excloo.net` login from a reviewed apply. Password
 changes in 1Password do not update an installed host.
 
-To retire a systemd unit, sync it with `enabled: false` before removing its
-entry and file. Sync never deletes files; remove a formerly managed file from the
-host by hand after dropping its source.
+To retire a file or systemd unit, remove it from `data/` and sync. Sync records
+what it manages in each host's `/etc/homelab/managed.json`, then stops and
+disables units and deletes files that are no longer listed. Sync a host once
+before retiring anything from it, so its record exists.
 
 ### Mars Reinstall
 

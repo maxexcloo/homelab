@@ -1,0 +1,119 @@
+- name: Sync Hosts
+  hosts: all
+  become: "{{ ansible_user != 'root' }}"
+  gather_facts: false
+  vars:
+    ansible_become_password: "{{ sudo_command.stdout | default(sudo_prompts | selectattr('item', 'equalto', inventory_hostname) | map(attribute='user_input') | first | default(''), true) }}"
+    # Records what this playbook manages, so entries dropped from data/ are removed.
+    manifest: /etc/homelab/managed.json
+    managed:
+      files: "{{ managed_files | sort }}"
+      units: "{{ managed_units | map(attribute='name') | sort }}"
+    previous: "{{ (manifest_content.content | b64decode | from_json) if manifest_stat.stat.exists else {'files': [], 'units': []} }}"
+    sudo_askpass: "{{ lookup('env', 'usage_sudo_askpass') }}"
+    # Ansible stores the answers for every host on whichever host asked.
+    sudo_prompts: "{{ ansible_play_hosts_all | map('extract', hostvars) | selectattr('sudo_prompt.results', 'defined') | map(attribute='sudo_prompt.results') | flatten | selectattr('user_input', 'defined') }}"
+  tasks:
+    - name: Check Whether Sudo Needs A Password
+      ansible.builtin.command: sudo -n true
+      become: false
+      changed_when: false
+      check_mode: false
+      failed_when: false
+      register: sudo_check
+      when: ansible_user != 'root'
+
+    - name: Read Sudo Password From Command
+      ansible.builtin.shell: "{{ sudo_askpass }}"
+      become: false
+      changed_when: false
+      check_mode: false
+      delegate_to: localhost
+      environment:
+        SUDO_HOST: "{{ inventory_hostname }}"
+      no_log: true
+      register: sudo_command
+      vars:
+        ansible_connection: local
+      when: sudo_askpass != '' and sudo_check.rc | default(0) != 0
+
+    - name: Ask For Sudo Passwords
+      ansible.builtin.pause:
+        echo: false
+        prompt: "sudo password for {{ item }}"
+      loop: "{{ ansible_play_hosts | select('in', hostvars | dict2items | selectattr('value.sudo_check.rc', 'defined') | rejectattr('value.sudo_check.rc', 'equalto', 0) | map(attribute='key')) }}"
+      no_log: true
+      register: sudo_prompt
+      when: sudo_askpass == ''
+
+    - name: Find Manifest
+      ansible.builtin.stat:
+        path: "{{ manifest }}"
+      register: manifest_stat
+
+    - name: Read Manifest
+      ansible.builtin.slurp:
+        path: "{{ manifest }}"
+      register: manifest_content
+      when: manifest_stat.stat.exists
+
+    - name: Stop Retired Units
+      ansible.builtin.systemd_service:
+        enabled: false
+        name: "{{ item }}"
+        state: stopped
+      failed_when: retired_unit is failed and 'Could not find the requested service' not in retired_unit.msg
+      loop: "{{ previous.units | difference(managed.units) }}"
+      register: retired_unit
+
+    - name: Remove Retired Files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop: "{{ previous.files | difference(managed.files) }}"
+
+    - name: Create Parent Directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+      loop: "{{ (managed.files + [manifest]) | map('dirname') | unique }}"
+
+    # Written before the files, so an interrupted sync still tracks them.
+    - name: Write Manifest
+      ansible.builtin.copy:
+        content: "{{ managed | to_nice_json }}\n"
+        dest: "{{ manifest }}"
+        mode: "0644"
+
+    - name: Install Files
+      ansible.builtin.copy:
+        content: "{{ managed_files[item].content | b64decode if 'content' in managed_files[item] else omit }}"
+        dest: "{{ item }}"
+        mode: "{{ managed_files[item].mode }}"
+        owner: "{{ managed_files[item].owner }}"
+        src: "{{ managed_files[item].source | default(omit) }}"
+      diff: false
+      loop: "{{ managed.files }}"
+
+    # Hosts without SELinux tools skip this.
+    - name: Restore SELinux Contexts
+      ansible.builtin.shell: "! selinuxenabled || restorecon -iv{{ 'n' if ansible_check_mode else '' }} {{ (managed.files + [manifest]) | map('quote') | join(' ') }}"
+      changed_when: restorecon.stdout != ''
+      check_mode: false
+      register: restorecon
+
+    - name: Reload Systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: Reconcile Units
+      ansible.builtin.systemd_service:
+        enabled: "{{ item.enabled }}"
+        name: "{{ item.name }}"
+        state: "{{ 'started' if item.enabled else 'stopped' }}"
+      # A dry run has not installed new unit files yet.
+      failed_when: unit is failed and not (ansible_check_mode and 'Could not find the requested service' in unit.msg)
+      loop: "{{ managed_units }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: unit
