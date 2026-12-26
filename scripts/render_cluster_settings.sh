@@ -24,7 +24,9 @@ while IFS= read -r cluster; do
             (.clusters[strenv(CLUSTER_NAME)] | pick([
               "backup_bucket", "backup_endpoint", "dataset_root", "pod_subnet",
               "public_node_private_ipv4", "storage_node", "tailscale_ingress_target"
-            ])) | sort_keys(.)
+            ])) +
+            # Base64 fits ConfigMap binaryData without quoting.
+            {"homelab_inventory": (to_json(0) | sub("\n$", "") | @base64)} | sort_keys(.)
           )}}
         } | to_yaml | sub("\n$", "")),
         "target": {
