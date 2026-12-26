@@ -13,7 +13,7 @@ passwd:
     - name: ${machine.username}
       password_hash: "${password_hash}"
       ssh_authorized_keys:
-%{ for key in concat(ssh_authorized_keys, try(machine.butane.ssh_authorized_keys, [])) ~}
+%{ for key in ssh_authorized_keys ~}
         - ${key}
 %{ endfor ~}
 %{ if can(machine.butane.users) ~}

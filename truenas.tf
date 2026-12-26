@@ -290,7 +290,6 @@ resource "truenas_cronjob" "configured" {
 
   description = try(each.value.description, null)
   provider    = truenas.hosts[each.value.target]
-  stderr      = try(each.value.stderr, null)
   user        = each.value.user
 
   schedule = {
