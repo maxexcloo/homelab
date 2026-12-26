@@ -43,15 +43,6 @@ output "clusters" {
   }
 }
 
-output "github_identity" {
-  description = "GitHub Actions inputs for the Tailscale identity."
-  sensitive   = true
-  value = {
-    audience  = tailscale_federated_identity.github.audience
-    client_id = tailscale_federated_identity.github.id
-  }
-}
-
 output "hosts" {
   description = "Generated files for host installs and `mise run sync:hosts`, by host."
   sensitive   = true
