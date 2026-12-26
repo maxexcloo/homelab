@@ -146,7 +146,7 @@ resource "onepassword_item" "backblaze_host" {
   vault    = data.onepassword_vault.configured["homelab"].uuid
 
   section_map = {
-    storage = {
+    Storage = {
       field_map = {
         bucket = {
           value = b2_bucket.host[each.key].bucket_name
