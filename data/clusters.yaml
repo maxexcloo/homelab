@@ -73,6 +73,14 @@ clusters:
         install_disk_selector: 'disk.transport == "nvme" && disk.model.matches(".*OM8PGP42048N-A0.*")'
         machine_type: worker
         configuration:
+          # Keep all cores at full clock to cut per-step host dispatch gaps in Radiance.
+          - apiVersion: v1alpha1
+            kind: CPUScalingConfig
+            name: performance
+            selector:
+              match: "true"
+            governor: performance
+            energyPerformancePreference: performance
           # Models fill the disk images share, so usage-based image GC can only fail; 100 disables it.
           # Unused images still age out, and evictionHard still reclaims them under disk pressure.
           - apiVersion: v1alpha1
@@ -89,7 +97,12 @@ clusters:
             kind: UdevRulesConfig
             rules:
               # Match both R9700s by hardware identity, not hwmon index.
-              - 'ACTION=="add", SUBSYSTEM=="hwmon", ATTRS{vendor}=="0x1002", ATTRS{device}=="0x7551", ATTR{power1_cap}="210000000"'
+              - 'ACTION=="add", SUBSYSTEM=="hwmon", ATTRS{vendor}=="0x1002", ATTRS{device}=="0x7551", ATTR{power1_cap}!="210000000", ATTR{power1_cap}="210000000"'
+              # Apply Radiance's tested -70 mV offset on Talos's boot trigger (--action=add, after
+              # amdgpu binds and before kubelet starts), then pin power/control=on last so runtime
+              # resume cannot drop OverDrive and later live reloads skip writing to the SMU.
+              - 'ACTION=="add", SUBSYSTEM=="pci", DRIVER=="amdgpu", ATTR{vendor}=="0x1002", ATTR{device}=="0x7551", TEST=="pp_od_clk_voltage", ATTR{power/control}!="on", ATTR{power_dpm_force_performance_level}="manual", ATTR{pp_od_clk_voltage}="vo -70"'
+              - 'ACTION=="add", SUBSYSTEM=="pci", DRIVER=="amdgpu", ATTR{vendor}=="0x1002", ATTR{device}=="0x7551", TEST=="pp_od_clk_voltage", ATTR{power/control}!="on", ATTR{pp_od_clk_voltage}="c", ATTR{power_dpm_force_performance_level}="auto", ATTR{power/control}="on"'
           # Radiance locks its GPU-registered host memory; any rlimit listed replaces the default list.
           - machine:
               baseRuntimeSpecOverrides:
@@ -109,6 +122,9 @@ clusters:
             - siderolabs/amdgpu
             - siderolabs/realtek-firmware
             - siderolabs/tailscale
+          # Unlock the R9700 OverDrive sysfs interface (pp_od_clk_voltage) for the undervolt above.
+          extra_kernel_args:
+            - amdgpu.ppfeaturemask=0xfff7ffff
         # Compaction migrating GPU-registered host pages evicts every GPU queue of their process.
         sysctls:
           net.ipv4.route.min_pmtu: "1400"
