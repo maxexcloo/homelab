@@ -259,6 +259,18 @@ resource "tailscale_tailnet_key" "server" {
   depends_on = [tailscale_acl.default]
 }
 
+resource "tailscale_tailnet_key" "sidestore_vpn" {
+  for_each = local.clusters
+
+  description         = "Kubelab ${each.key} SideStore VPN bootstrap"
+  preauthorized       = true
+  recreate_if_invalid = "never"
+  reusable            = false
+  tags                = ["tag:sidestore-vpn"]
+
+  depends_on = [tailscale_acl.default]
+}
+
 resource "tailscale_tailnet_key" "talos_container" {
   for_each = local.truenas_talos_containers
 
