@@ -20,7 +20,9 @@ tailscale:
       - tag:server
       - tag:vm
       - tag:workstation
-    routes: {}
+    routes:
+      10.7.0.1/32:
+        - tag:sidestore-vpn
   default_tag_owners:
     - group:admin
   grants:
@@ -84,6 +86,14 @@ tailscale:
         - tcp:49152-65535
         - udp:5353
       src: *cluster_tags
+    # SideStore VPN reflects packets as new connections back to the requesting device.
+    - dst:
+        - group:admin
+      ip:
+        - tcp:49152-65535
+        - udp:49152-65535
+      src:
+        - 10.7.0.1/32
     - cluster: syd
       ip:
         - tcp:443
@@ -123,5 +133,6 @@ tailscale:
     - tag:monitoring
     - tag:router
     - tag:server
+    - tag:sidestore-vpn
     - tag:vm
     - tag:workstation
