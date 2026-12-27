@@ -6,12 +6,13 @@ data "cloudflare_account" "default" {
 
 data "cloudflare_account_api_token_permission_groups_list" "configured" {
   for_each = {
-    "Access: Apps Write"     = "com.cloudflare.api.account"
-    "Access: Policies Read"  = "com.cloudflare.api.account"
-    "Cloudflare Tunnel Read" = "com.cloudflare.api.account"
-    "DNS Write"              = "com.cloudflare.api.account.zone"
-    "Zone Read"              = "com.cloudflare.api.account.zone"
-    "Zone WAF Write"         = "com.cloudflare.api.account.zone"
+    "Access: Apps Write"               = "com.cloudflare.api.account"
+    "Access: Identity Providers Write" = "com.cloudflare.api.account"
+    "Access: Policies Write"           = "com.cloudflare.api.account"
+    "Cloudflare Tunnel Read"           = "com.cloudflare.api.account"
+    "DNS Write"                        = "com.cloudflare.api.account.zone"
+    "Zone Read"                        = "com.cloudflare.api.account.zone"
+    "Zone WAF Write"                   = "com.cloudflare.api.account.zone"
   }
 
   account_id = data.cloudflare_account.default.id
@@ -166,7 +167,7 @@ resource "cloudflare_account_token" "access_applications" {
   account_id = data.cloudflare_account.default.id
   name       = "Cloudflare Access Applications: ${each.key}"
 
-  # Consumers attach the reusable policies Homelab owns but cannot change them.
+  # Consumers manage Access applications, identity providers and reusable policies.
   policies = [
     {
       effect = "allow"
@@ -176,7 +177,10 @@ resource "cloudflare_account_token" "access_applications" {
           id = local.cloudflare_permission_group_ids["Access: Apps Write"]
         },
         {
-          id = local.cloudflare_permission_group_ids["Access: Policies Read"]
+          id = local.cloudflare_permission_group_ids["Access: Identity Providers Write"]
+        },
+        {
+          id = local.cloudflare_permission_group_ids["Access: Policies Write"]
         },
       ]
 
