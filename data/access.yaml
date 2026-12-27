@@ -79,6 +79,13 @@ tailscale:
       ip:
         - tcp:3000
       src: *cluster_tags
+    # ATVLoadly reaches paired Apple devices over Tailscale for discovery and Remote Pairing tunnels.
+    - dst:
+        - group:admin
+      ip:
+        - tcp:49152-65535
+        - udp:5353
+      src: *cluster_tags
     - cluster: syd
       ip:
         - tcp:443
