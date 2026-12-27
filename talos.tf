@@ -435,11 +435,16 @@ resource "talos_image_factory_schematic" "node" {
   for_each = local.talos_node_images
 
   schematic = yamlencode({
-    customization = {
-      systemExtensions = {
-        officialExtensions = each.value.image.extensions
-      }
-    }
+    customization = merge(
+      {
+        systemExtensions = {
+          officialExtensions = each.value.image.extensions
+        }
+      },
+      length(try(each.value.image.extra_kernel_args, [])) > 0 ? {
+        extraKernelArgs = each.value.image.extra_kernel_args
+      } : {},
+    )
   })
 }
 
