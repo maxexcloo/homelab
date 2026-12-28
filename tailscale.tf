@@ -196,6 +196,25 @@ resource "tailscale_acl" "default" {
   reset_acl_on_destroy       = false
 }
 
+resource "tailscale_dns_configuration" "default" {
+  magic_dns          = true
+  override_local_dns = true
+  search_paths       = ["internal"]
+
+  nameservers {
+    address            = controld_device.default["tailscale"].resolvers.v6[0]
+    use_with_exit_node = true
+  }
+
+  split_dns {
+    domain = "internal"
+
+    nameservers {
+      address = "10.0.0.1"
+    }
+  }
+}
+
 resource "tailscale_oauth_client" "device_monitoring" {
   for_each = local.clusters
 
@@ -281,4 +300,14 @@ resource "tailscale_tailnet_key" "talos_container" {
   tags                = [each.value.tailscale_tag]
 
   depends_on = [tailscale_acl.default]
+}
+
+resource "tailscale_tailnet_settings" "default" {
+  acls_externally_managed_on                  = true
+  devices_approval_on                         = false
+  devices_auto_updates_on                     = true
+  devices_key_duration_days                   = 180
+  https_enabled                               = true
+  users_approval_on                           = true
+  users_role_allowed_to_join_external_tailnet = "admin"
 }
