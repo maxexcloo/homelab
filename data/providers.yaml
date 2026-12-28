@@ -62,9 +62,63 @@ providers:
     name: Control D
     tailscale_profile: 653224sydwhf
     url: https://controld.com
+    devices:
+      router-au:
+        icon: router-ubiquiti
+        learn_ip: true
+        profile: Default
+      tailscale:
+        icon: desktop-linux
+        profile: Tailscale
+      vpn-au:
+        icon: router-linux
+        profile: VPN - AU
+      vpn-us:
+        icon: router-linux
+        profile: VPN - US
     dns:
       query-type: A
       url: 76.76.2.0
+    # Actions: 0 blocks, 1 bypasses and 3 redirects through the proxy location in `via`.
+    profiles:
+      Default:
+        default_rule:
+          do: 1
+        filters: [ads, iot, malware, typo]
+        options: [cflat]
+        rules:
+          xero.getdx.net:
+            do: 0
+        services:
+          cbc: YVR
+          pandora: LAX
+      Tailscale:
+        default_rule:
+          do: 1
+        filters: [ads, iot, malware, typo]
+        options: [cflat]
+        rules:
+          civitai.com:
+            do: 3
+            via: LAX
+          civitai.red:
+            do: 3
+            via: LAX
+          objectstorage.ap-sydney-1.oraclecloud.com:
+            do: 1
+          xero.getdx.net:
+            do: 0
+        services:
+          cbc: YVR
+          pandora: LAX
+      VPN - AU:
+        default_rule:
+          do: 3
+          via: SYD
+      VPN - US:
+        default_rule:
+          do: 3
+          via: LAX
   fly:
     description: App Platform
     icon: si-flydotio-#ffffff
