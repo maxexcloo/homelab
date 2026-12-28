@@ -128,6 +128,31 @@ resource "onepassword_item" "backblaze_cluster" {
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
+resource "onepassword_item" "backblaze_cluster_bucket" {
+  for_each = local.b2_cluster_buckets
+
+  category = "login"
+  password = b2_application_key.cluster_bucket[each.key].application_key
+  tags     = [local.access.onepassword.ownership_tag]
+  title    = each.value.title
+  url      = local.b2_endpoint
+  username = b2_application_key.cluster_bucket[each.key].application_key_id
+  vault    = data.onepassword_vault.configured["cluster/${each.value.cluster}"].uuid
+
+  section_map = {
+    Storage = {
+      field_map = {
+        bucket = {
+          value = b2_bucket.cluster[each.key].bucket_name
+        }
+        endpoint = {
+          value = local.b2_endpoint
+        }
+      }
+    }
+  }
+}
+
 resource "onepassword_item" "backblaze_host" {
   for_each = local.b2_hosts
 

@@ -3,7 +3,15 @@ dataset_root: /var/mnt/datasets
 clusters:
   syd:
     api_node: saturn
-    backblaze: true
+    backblaze:
+      beszel:
+        # Named before the cluster was; B2 can't rename buckets.
+        bucket: excloo-mbk-beszel
+        name: Beszel
+      etcd-backup:
+        bucket: excloo-syd-etcd-backup
+        name: etcd Backup
+        retention_days: 14
     pod_subnet: 10.100.0.0/22
     public_node: neptune
     service_subnet: 10.100.4.0/22
