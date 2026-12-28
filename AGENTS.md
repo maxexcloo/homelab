@@ -45,12 +45,14 @@ validation and dispatches `flylab` monitoring refreshes).
 
 ## Pending Updates
 
-An update check covers everything below without installing anything:
+A full update check covers everything below without installing anything:
 
 - **Home Assistant**: every update entity.
-- **Hosts**: every host in `data/machines.yaml`, including staged `bluemax`
-  images. Wake Mars through Home Assistant and also check its AppImages against
-  their dotfiles pins, Steam, the game launchers and the distrobox.
+- **Hosts**: every machine in `data/machines.yaml` not covered by another entry
+  here, including staged `bluemax` images, containers, Flatpaks, side-loaded
+  binaries and device firmware. Wake Mars through Home Assistant and also check
+  its AppImages against their dotfiles pins, Steam, the game launchers, game
+  mods and the distrobox.
 - **Platforms**: Talos, Kubernetes, TrueNAS and its apps, and UniFi.
 - **Renovate**: open update PRs and dependency dashboards.
 - **TRMNL Panels**: firmware, using `mise run upload --check` in
