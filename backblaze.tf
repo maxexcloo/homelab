@@ -11,24 +11,8 @@ locals {
     }
   ]...)
 
-  b2_clusters = toset([for name, cluster in local.clusters : name if can(cluster.backblaze)])
   b2_endpoint = local.provider_settings.providers.backblaze.endpoint
   b2_hosts    = toset([for name, machine in local.machines : name if try(machine.backblaze, false)])
-}
-
-resource "b2_application_key" "cluster" {
-  for_each = local.b2_clusters
-
-  key_name = "cluster-${each.key}"
-
-  capabilities = [
-    "listBuckets",
-    "listKeys",
-    "readBucketEncryption",
-    "writeBucketEncryption",
-    "writeBuckets",
-    "writeKeys",
-  ]
 }
 
 resource "b2_application_key" "cluster_bucket" {
