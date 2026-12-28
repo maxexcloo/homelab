@@ -312,6 +312,27 @@ resource "cloudflare_dns_record" "managed" {
   zone_id  = data.cloudflare_zone.configured[each.value.zone].zone_id
 }
 
+# The tunnel can't check client certificates, so each mTLS hostname blocks requests
+# without one here. Webhook senders have no certificate.
+resource "cloudflare_ruleset" "mtls" {
+  for_each = local.cloudflare_tunnel_mtls_hostnames
+
+  kind    = "zone"
+  name    = "default"
+  phase   = "http_request_firewall_custom"
+  zone_id = data.cloudflare_zone.configured[each.key].zone_id
+
+  rules = [
+    for hostname in distinct(each.value) : {
+      action      = "block"
+      description = "Require a valid client certificate for ${hostname}"
+      enabled     = true
+      expression  = "(http.host eq \"${hostname}\" and not (starts_with(http.request.uri.path, \"/api/webhook/\") and http.request.uri.path ne \"/api/webhook/\") and (not cf.tls_client_auth.cert_verified or cf.tls_client_auth.cert_revoked))"
+      ref         = "mtls-${hostname}"
+    }
+  ]
+}
+
 resource "cloudflare_zero_trust_access_policy" "bypass" {
   account_id = data.cloudflare_account.default.id
   decision   = "bypass"
