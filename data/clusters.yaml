@@ -23,7 +23,6 @@ clusters:
       access_applications: true
       acme: delegated
       tunnel: {}
-      waf: true
       external_dns:
         - excloo.com
         - excloo.dev

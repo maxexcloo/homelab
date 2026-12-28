@@ -116,18 +116,6 @@ ephemeral "random_password" "truenas_smb" {
   special = local.onepassword_password_policy.special
 }
 
-resource "onepassword_item" "backblaze_cluster" {
-  for_each = local.b2_clusters
-
-  category = "login"
-  password = b2_application_key.cluster[each.key].application_key
-  tags     = [local.access.onepassword.ownership_tag]
-  title    = "Backblaze B2"
-  url      = local.b2_endpoint
-  username = b2_application_key.cluster[each.key].application_key_id
-  vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
-}
-
 resource "onepassword_item" "backblaze_cluster_bucket" {
   for_each = local.b2_cluster_buckets
 
@@ -231,16 +219,6 @@ resource "onepassword_item" "cloudflare_tunnel_monitoring" {
   tags     = [local.access.onepassword.ownership_tag]
   title    = "Cloudflare Tunnel Monitoring"
   url      = local.cloudflare.url
-  vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
-}
-
-resource "onepassword_item" "cloudflare_waf" {
-  for_each = local.cloudflare_consumers_waf
-
-  category = "login"
-  password = cloudflare_account_token.waf[each.key].value
-  tags     = [local.access.onepassword.ownership_tag]
-  title    = "Cloudflare WAF"
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 

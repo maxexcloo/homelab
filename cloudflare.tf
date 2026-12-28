@@ -12,7 +12,6 @@ data "cloudflare_account_api_token_permission_groups_list" "configured" {
     "Cloudflare Tunnel Read"           = "com.cloudflare.api.account"
     "DNS Write"                        = "com.cloudflare.api.account.zone"
     "Zone Read"                        = "com.cloudflare.api.account.zone"
-    "Zone WAF Write"                   = "com.cloudflare.api.account.zone"
   }
 
   account_id = data.cloudflare_account.default.id
@@ -105,11 +104,6 @@ locals {
     if can(consumer.tunnel)
   }
 
-  cloudflare_consumers_waf = toset([
-    for name, cluster in local.clusters : name
-    if try(cluster.cloudflare.waf, false)
-  ])
-
   cloudflare_permission_group_ids = {
     for name, groups in data.cloudflare_account_api_token_permission_groups_list.configured :
     name => one(groups.result).id
@@ -137,11 +131,6 @@ locals {
   cloudflare_tunnel_routes = {
     for route in distinct(local.cloudflare_tunnel_route_entries) : "${route.consumer}/${route.hostname}" => route
   }
-
-  cloudflare_waf_zones = [
-    for dns_zone in local.dns_zones : dns_zone.name
-    if try(dns_zone.waf, false)
-  ]
 
   cloudflare_zone_settings = merge([
     for zone in local.cloudflare_zones : {
@@ -260,33 +249,6 @@ resource "cloudflare_account_token" "tunnel_monitoring" {
 
       resources = jsonencode({
         "com.cloudflare.api.account.${data.cloudflare_account.default.id}" = "*"
-      })
-    },
-  ]
-}
-
-resource "cloudflare_account_token" "waf" {
-  for_each = local.cloudflare_consumers_waf
-
-  account_id = data.cloudflare_account.default.id
-  name       = "Cloudflare WAF: ${each.key}"
-
-  policies = [
-    {
-      effect = "allow"
-
-      permission_groups = [
-        {
-          id = local.cloudflare_permission_group_ids["Zone Read"]
-        },
-        {
-          id = local.cloudflare_permission_group_ids["Zone WAF Write"]
-        },
-      ]
-
-      resources = jsonencode({
-        for zone in local.cloudflare_waf_zones :
-        "com.cloudflare.api.account.zone.${data.cloudflare_zone.configured[zone].zone_id}" => "*"
       })
     },
   ]
