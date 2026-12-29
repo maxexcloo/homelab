@@ -101,6 +101,7 @@ tailscale:
         - tag:ci
         - tag:cluster-monitoring
         - tag:monitoring
+        - tag:vm
     - cluster: syd
       external: true
       ip:
