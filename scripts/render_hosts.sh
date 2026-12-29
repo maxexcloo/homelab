@@ -13,7 +13,7 @@ trap 'rm -rf -- "${temporary_directory}"' EXIT
 
 inventory_file="${temporary_directory}/inventory.json"
 "${repo_dir}/scripts/read_inventory.sh" |
-  jq '.machines |= with_entries(select(.value.platform == "ucore" and .value.butane != null))' >"${inventory_file}"
+  jq '.machines |= with_entries(select(.value.butane != null))' >"${inventory_file}"
 
 if (($# == 0)); then
   machine_names="$(jq -r '.machines | keys[]' "${inventory_file}")"

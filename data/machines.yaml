@@ -11,16 +11,6 @@ machines:
         groups:
           - gid: 1001
             name: saturn
-        trees:
-          - local: data/hosts/pluto/etc
-            path: /etc
-        units:
-          - enabled: true
-            name: beszel-agent.service
-          - enabled: true
-            name: sanoid.timer
-          - enabled: true
-            name: zfs-scrub-monthly@pluto.timer
         users:
           - home_dir: /nonexistent
             name: beszel
@@ -37,6 +27,17 @@ machines:
       interfaces:
         - name: enp1s0
           mac_address: 44:65:8a:e1:40:ed
+      sync:
+        trees:
+          - local: data/hosts/pluto/etc
+            path: /etc
+        units:
+          - enabled: true
+            name: beszel-agent.service
+          - enabled: true
+            name: sanoid.timer
+          - enabled: true
+            name: zfs-scrub-monthly@pluto.timer
   mbk:
     dashboard-tablet:
       name: Dashboard Tablet
@@ -47,13 +48,10 @@ machines:
           mac_address: 14:05:89:7e:37:e7
       services:
         management:
-          description: Dashboard Kiosk
           group: Smart Home
-          icon: mdi-tablet-dashboard
           name: Kiosk Satellite
           port: 2324
           scheme: http
-          siteMonitor: ""
           # The admin page asks only for a password.
           credentials: {}
     glkvm:
@@ -68,9 +66,6 @@ machines:
           mac_address: 94:83:c4:ac:5f:fc
       services:
         management:
-          description: Remote Console & Power Control
-          group: Infrastructure
-          icon: sh-gl-inet
           name: GLKVM
           port: 443
           scheme: https
@@ -83,13 +78,10 @@ machines:
           mac_address: d0:cf:13:0a:6f:e8
       services:
         management:
-          description: Air Conditioner Controller
           group: Smart Home
-          icon: mdi-air-conditioner
           name: Faikin
           port: 80
           scheme: http
-          siteMonitor: ""
       tailscale:
         enabled: false
         service_cluster: syd
@@ -123,60 +115,37 @@ machines:
           mac_address: 84:47:09:67:c8:36
       services:
         esphome:
-          description: ESP Device Builder
-          group: Smart Home
-          icon: sh-esphome
           name: ESPHome
           path: /app/5c53de3b_esphome
           port: 443
           scheme: https
-          siteMonitor: ""
         espresense-companion:
-          description: Room Presence
-          group: Smart Home
-          icon: https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png
           name: ESPresense Companion
           path: /app/f32ea98b_espresense-companion
           port: 443
           scheme: https
-          siteMonitor: ""
         management:
-          description: Smart Home & Automations
           group: Smart Home
-          icon: sh-home-assistant
           monitoring: true
           name: Home Assistant
           port: 443
           scheme: https
-          widget:
-            key: "{{HOMEPAGE_VAR_HOME_ASSISTANT_ACCESS_TOKEN}}"
-            type: homeassistant
         matter-hub:
-          description: Matter Bridge
-          group: Smart Home
-          icon: sh-home-assistant-matter-hub
           name: Home Assistant Matter Hub
           path: /app/3fd9e6b0_hamh
           port: 443
           scheme: https
-          siteMonitor: ""
         matter-server:
-          description: Matter Device Management
-          group: Smart Home
-          icon: sh-matter-light
           name: Matter Server
           path: /app/core_matter_server
           port: 443
           scheme: https
-          siteMonitor: ""
         roborock:
-          description: Local Vacuum Server
           dns_lan: true
           dns_record: true
           dns_tailscale: true
           group: Smart Home
           hostname: api-rr.luna.mbk.excloo.net
-          icon: mdi-robot-vacuum
           name: Roborock Local Server
           path: /admin
           port: 555
@@ -184,50 +153,31 @@ machines:
           credentials:
             username: max@excloo.com
         scrypted:
-          description: Camera Integration
-          group: Smart Home
-          icon: sh-scrypted
           name: Scrypted
           path: /app/09e60fb6_scrypted
           port: 443
           scheme: https
-          siteMonitor: ""
         ssh:
-          description: SSH & Web Terminal
-          group: Smart Home
-          icon: https://raw.githubusercontent.com/hassio-addons/addon-ssh/main/ssh/icon.png
           name: Advanced SSH & Web Terminal
           path: /app/a0d7b954_ssh
           port: 443
           scheme: https
-          siteMonitor: ""
         syncthing:
-          description: File Synchronisation
-          icon: sh-syncthing
           monitoring_name: Syncthing (mbk-luna)
           name: Syncthing (Luna)
           path: /app/a0d7b954_syncthing
           port: 443
           scheme: https
-          siteMonitor: ""
         vscode:
-          description: Browser IDE
-          group: Smart Home
-          icon: sh-visual-studio-code
           name: Studio Code Server
           path: /app/a0d7b954_vscode
           port: 443
           scheme: https
-          siteMonitor: ""
         zigbee2mqtt:
-          description: Zigbee Coordinator
-          group: Smart Home
-          icon: sh-zigbee2mqtt
           name: Zigbee2MQTT
           path: /app/45df7312_zigbee2mqtt
           port: 443
           scheme: https
-          siteMonitor: ""
     mars:
       beszel: true
       monitoring: false
@@ -235,10 +185,6 @@ machines:
       smtp: resend
       type: workstation
       username: max.schaefer
-      butane:
-        trees:
-          - local: data/hosts/mars/var
-            path: /var
       cloudflare:
         acme: delegated
       interfaces:
@@ -251,20 +197,20 @@ machines:
       services:
         punktfunk:
           credentials: {}
-          description: Game Streaming Console
           dns_record: true
-          icon: mdi-gamepad-variant
           name: Punktfunk
           port: 443
           scheme: https
         syncthing:
-          description: File Synchronisation
           dns_record: true
-          icon: sh-syncthing
           monitoring_name: Syncthing (mbk-mars)
           name: Syncthing (Mars)
           port: 443
           scheme: https
+      sync:
+        trees:
+          - local: data/hosts/mars/var
+            path: /var
     mercury:
       beszel: true
       platform: ucore
@@ -272,16 +218,6 @@ machines:
       type: workstation
       username: core
       butane:
-        trees:
-          - local: data/hosts/mercury/etc
-            path: /etc
-          - local: data/hosts/mercury/var
-            path: /var
-        units:
-          - enabled: true
-            name: beszel-agent.service
-          - enabled: true
-            name: syncthing@core.service
         users:
           - home_dir: /nonexistent
             name: beszel
@@ -300,21 +236,28 @@ machines:
           mac_address: 84:47:09:5a:6b:bc
       services:
         agent-browser:
-          description: Browser Automation
           dns_record: true
-          icon: https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico
           monitoring_name: Agent Browser
           name: Agent Browser (Mercury)
           port: 443
           scheme: https
         syncthing:
-          description: File Synchronisation
           dns_record: true
-          icon: sh-syncthing
           monitoring_name: Syncthing (mbk-mercury)
           name: Syncthing (Mercury)
           port: 443
           scheme: https
+      sync:
+        trees:
+          - local: data/hosts/mercury/etc
+            path: /etc
+          - local: data/hosts/mercury/var
+            path: /var
+        units:
+          - enabled: true
+            name: beszel-agent.service
+          - enabled: true
+            name: syncthing@core.service
     nanokvm:
       monitoring: false
       name: NanoKVM
@@ -328,9 +271,6 @@ machines:
           mac_address: 48:da:35:6d:cb:80
       services:
         management:
-          description: Remote Console & Power Control
-          group: Infrastructure
-          icon: sh-sipeed
           name: NanoKVM
           port: 443
           scheme: https
@@ -343,13 +283,9 @@ machines:
           mac_address: 80:f1:b2:da:e4:1f
       services:
         management:
-          description: UPS Network Monitor
-          group: Infrastructure
-          icon: mdi-power-plug-battery
           name: Network UPS
           port: 80
           scheme: http
-          siteMonitor: ""
           credentials:
             username: root
       tailscale:
@@ -430,22 +366,11 @@ machines:
         ups: true
       services:
         management:
-          description: Storage Appliance
-          group: Infrastructure
-          icon: sh-truenas-scale
           monitoring: true
           name: TrueNAS
           port: 443
           scheme: https
-          widget:
-            enablePools: true
-            key: "{{HOMEPAGE_VAR_TRUENAS_API_KEY}}"
-            type: truenas
-            version: 2
         netboot:
-          description: Network Boot Server
-          group: Infrastructure
-          icon: mdi-server-network-#ffffff
           monitoring: true
           name: Netboot
           port: 31010
@@ -514,13 +439,10 @@ machines:
           mac_address: 94:54:c5:eb:3f:93
       services:
         management:
-          description: Zigbee Ethernet Adapter
           group: Smart Home
-          icon: sh-smlight
           name: SLZB-06M
           port: 80
           scheme: http
-          siteMonitor: ""
           credentials:
             username: admin
       tailscale:
@@ -533,25 +455,18 @@ machines:
       private_ipv4: 10.0.0.1
       type: router
       username: root
-      butane:
-        trees:
-          - local: data/hosts/sol/root
-            path: /root
       cloudflare:
         acme: delegated
       services:
         management:
-          description: Network Controller
-          group: Infrastructure
-          icon: sh-ubiquiti-unifi
           monitoring: true
           name: UniFi
           port: 443
           scheme: https
-          widget:
-            password: "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}"
-            type: unifi
-            username: "{{HOMEPAGE_VAR_UNIFI_USERNAME}}"
+      sync:
+        trees:
+          - local: data/hosts/sol/root
+            path: /root
     spare-room-printer:
       name: Spare Room Printer
       platform: brother
@@ -563,13 +478,10 @@ machines:
         management:
           # The admin page asks only for a password.
           credentials: {}
-          description: Printer & Scanner
           group: Smart Home
-          icon: mdi-printer
           name: Brother Printer
           port: 80
           scheme: http
-          siteMonitor: ""
       tailscale:
         enabled: false
         service_cluster: syd

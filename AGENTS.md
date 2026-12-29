@@ -13,9 +13,9 @@ validation and dispatches `flylab` monitoring refreshes).
 
 ## Invariants
 
-- `scripts/read_inventory.sh` derives the inventory from `data/` without
-  OpenTofu; change its names and URLs together with their `locals.tf`
-  equivalents.
+- `scripts/read_inventory.sh` derives `inventory.json`, which OpenTofu
+  reads; regenerate with `hk fix`.
+- Machine `butane` is install-only; Ansible manages `sync`.
 - Installable Ignition must derive the `core` password hash from the machine's
   1Password login. Never install `--check` output: the image disables
   passwordless sudo and `--check` locks the password.
@@ -25,7 +25,7 @@ validation and dispatches `flylab` monitoring refreshes).
 - Generated host credential files use mode `0600` and declare `user` metadata
   when read by a service user.
 - Keep consumer settings beside their owner in `data/` without app-name
-  wrappers such as `homepage` or `gatus`.
+  wrappers; Homepage UI belongs in `kubelab`.
 
 ## OpenTofu & State Safety
 

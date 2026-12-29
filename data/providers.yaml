@@ -26,28 +26,19 @@ dns:
     region: us-east-1
 providers:
   1password:
-    description: Passwords & Secrets
-    icon: si-1password-#ffffff
     name: 1Password
     url: https://my.1password.com
   backblaze:
-    description: Object Storage
     endpoint: https://s3.us-east-005.backblazeb2.com
-    icon: si-backblaze-#ffffff
     name: Backblaze
     url: https://backblaze.com
   cloudflare:
     account_name: excloo
-    description: DNS & Zero Trust
-    icon: si-cloudflare-#ffffff
     name: Cloudflare
     url: https://dash.cloudflare.com
     dns:
       query-type: A
       url: 1.1.1.1
-    widget:
-      key: "{{HOMEPAGE_VAR_CLOUDFLARE_API_TOKEN}}"
-      type: cloudflared
     zone_settings:
       always_use_https: "on"
       browser_check: "off"
@@ -57,8 +48,6 @@ providers:
       ssl: strict
       tls_1_3: zrt
   control_d:
-    description: DNS Filtering
-    icon: sh-control-d
     name: Control D
     tailscale_profile: 653224sydwhf
     url: https://controld.com
@@ -120,44 +109,26 @@ providers:
           do: 3
           via: LAX
   fly:
-    description: App Platform
-    icon: si-flydotio-#ffffff
     name: Fly.io
     url: https://fly.io/dashboard
   gatus:
-    description: Health Monitoring & Status Page • fly
     group: Operations
-    icon: sh-gatus
     monitoring: false
     name: Gatus
     url: https://status.excloo.com
-    widget:
-      type: gatus
   github:
-    description: Source Control
-    icon: si-github-#ffffff
     name: GitHub
     url: https://github.com/maxexcloo
   oracle_cloud:
-    description: Cloud VMs
-    icon: sh-oracle-light
     name: Oracle Cloud
     url: https://cloud.oracle.com
   resend:
-    description: Email API
-    icon: si-resend-#ffffff
     name: Resend
     url: https://resend.com/overview
   tailscale:
-    description: VPN
-    icon: tailscale-light
     name: Tailscale
     url: https://login.tailscale.com/admin
-    widget:
-      key: "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}"
-      type: tailscale
   unifi:
-    description: Network
     firewall_policies:
       internal_iot:
         action: ALLOW
@@ -212,6 +183,5 @@ providers:
       gateway: Gateway
       internal: Internal
       iot: IoT
-    icon: sh-ubiquiti-unifi-light
     name: UniFi
     url: https://unifi.ui.com

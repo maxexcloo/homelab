@@ -1,6 +1,9 @@
+# scripts/read_inventory.sh derives machine names, URLs and defaults into
+# inventory.json; read them from there instead of deriving them again here.
 locals {
   access              = yamldecode(file("${path.module}/data/access.yaml"))
   domains             = yamldecode(file("${path.module}/data/domains.yaml")).domains
+  inventory           = jsondecode(file("${path.module}/inventory.json"))
   machines_by_network = yamldecode(file("${path.module}/data/machines.yaml")).machines
   networks            = yamldecode(file("${path.module}/data/networks.yaml")).networks
   provider_settings   = yamldecode(file("${path.module}/data/providers.yaml"))
@@ -20,10 +23,7 @@ locals {
     }
   ]...)
 
-  machine_fqdns = {
-    for name, machine in local.machines :
-    name => "${name}.${machine.network}.${local.domains.infrastructure}"
-  }
+  machine_fqdns = { for name, machine in local.inventory.machines : name => machine.fqdn }
 
   machine_interface_assignments = flatten([
     for machine_name, machine in local.machines : [
@@ -39,15 +39,11 @@ locals {
     ]
   ])
 
-  machine_locations = {
-    for name, machine in local.machines :
-    name => machine.type == null ? name : "${machine.network}-${name}"
-  }
+  machine_locations = { for name, machine in local.inventory.machines : name => machine.location }
 
   machine_login_titles = {
-    for name, machine in local.machines :
-    name => "${title(machine.type)}: ${local.machine_fqdns[name]}"
-    if machine.type != null
+    for name, machine in local.inventory.machines : name => machine.login_title
+    if machine.login_title != null
   }
 
   machine_private_ipv4_addresses = {
@@ -56,63 +52,28 @@ locals {
   }
 
   machine_public_fqdns = {
-    for name, machine in local.machines :
-    name => "public.${local.machine_fqdns[name]}"
-    if try(machine.public_ipv4, null) != null || try(machine.public_ipv6, null) != null || try(machine.oci.assign_public_ip, false)
+    for name, machine in local.inventory.machines : name => machine.public_fqdn
+    if machine.public_fqdn != null
   }
 
-  machine_service_hostnames = merge([
-    for machine_name, machine in local.machines : {
-      for service_name, service in machine.services : "${machine_name}/${service_name}" => try(
-        service.hostname,
-        try(service.dns_record, false) ? "${service_name}.${local.machine_fqdns[machine_name]}" : local.machine_fqdns[machine_name],
-      )
-    }
-  ]...)
-
-  machine_services = merge([
-    for machine_name, machine in local.machines : {
-      for service_name, service in machine.services : "${machine_name}/${service_name}" => merge(
-        service,
-        {
-          hostnames  = [local.machine_service_hostnames["${machine_name}/${service_name}"]]
-          machine    = machine_name
-          monitoring = try(service.monitoring, false)
-          url        = "${service.scheme}://${local.machine_service_hostnames["${machine_name}/${service_name}"]}${contains(["http:80", "https:443"], "${service.scheme}:${service.port}") ? "" : ":${service.port}"}${try(service.path, "")}"
-        },
-        try(service.dns_record, false) ? { hostname = local.machine_service_hostnames["${machine_name}/${service_name}"] } : {},
-      )
-    }
-  ]...)
+  machine_services = local.inventory.services
 
   machine_tailscale_names = {
-    for name, machine in local.machines :
-    name => local.machine_locations[name]
-    if try(machine.tailscale.enabled, true)
+    for name, machine in local.inventory.machines : name => machine.location
+    if machine.tailscale
   }
 
   machines = merge([
     for network, machines in local.machines_by_network : {
-      for name, machine in machines : name => merge({ name = title(name), services = {}, type = null }, machine, { network = network }, can(local.machine_clusters[name]) ? { cluster = local.machine_clusters[name] } : {})
+      for name, machine in machines : name => merge(
+        { services = {} },
+        machine,
+        { for key in ["name", "network", "type"] : key => local.inventory.machines[name][key] },
+        can(local.machine_clusters[name]) ? { cluster = local.machine_clusters[name] } : {},
+      )
     }
   ]...)
 
   managed_comment    = "Homelab OpenTofu Managed"
   talos_dataset_root = yamldecode(file("${path.module}/data/clusters.yaml")).dataset_root
-}
-
-# scripts/read_inventory.sh derives these without OpenTofu.
-check "inventory" {
-  assert {
-    condition = jsonencode({
-      fqdns        = local.machine_fqdns
-      public_fqdns = local.machine_public_fqdns
-      services     = local.machine_services
-      }) == jsonencode({
-      fqdns        = { for name, machine in jsondecode(file("${path.module}/inventory.json")).machines : name => machine.fqdn }
-      public_fqdns = { for name, machine in jsondecode(file("${path.module}/inventory.json")).machines : name => machine.public_fqdn if machine.public_fqdn != null }
-      services     = jsondecode(file("${path.module}/inventory.json")).services
-    })
-    error_message = "inventory.json does not match locals.tf; run `mise run check`."
-  }
 }

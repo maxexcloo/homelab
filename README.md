@@ -26,7 +26,7 @@ Run `mise tasks` for the full task list. Common workflows:
 | Task                                        | Purpose                                       |
 | ------------------------------------------- | --------------------------------------------- |
 | `mise run plan` / `mise run apply`          | Preview or apply local infrastructure changes |
-| `mise run check` / `mise run check:kubelab` | Validate config or Kubelab Homepage rendering |
+| `mise run check`                            | Validate config and generated files           |
 | `mise run init:offline`                     | Initialise providers without credentials      |
 | `mise run hosts:ignition [host...]`         | Render host installation Ignition files       |
 | `mise run oci:image <cluster-or-image-url>` | Download a Talos OCI installation image       |
