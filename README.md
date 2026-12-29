@@ -57,8 +57,6 @@ Outputs change only on apply, so apply `cloud` before planning a stack that need
 its change. After a Talos node first joins or rejoins Tailscale, apply `cloud`,
 then `clusters`, to use its new address.
 
-[Stack Migration](docs/stack-migration.md) covers the move from the single root.
-
 ## Hosts
 
 Preview host sync with `mise run sync:hosts --dry-run [host...]`, then omit
