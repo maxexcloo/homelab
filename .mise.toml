@@ -66,10 +66,6 @@ run = 'fnox exec --only OP_CONNECT_TOKEN -- scripts/render_hosts.sh "${XDG_CACHE
 description = "Download A Cluster Installation Image"
 run = "scripts/prepare_oci_image.sh"
 
-[tasks."migrate:stacks"]
-description = "Check Or Push The Split Of The Single-Root State"
-run = "fnox exec -- scripts/migrate_stacks.sh"
-
 [tasks."sync:clusters"]
 description = "Sync Workstation Kubeconfig & Talosconfig From 1Password"
 run = "fnox exec --only OP_CONNECT_TOKEN -- scripts/sync_client_configs.sh"
