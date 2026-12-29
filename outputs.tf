@@ -9,7 +9,7 @@ locals {
         mode = "0644"
       }
     }
-    if can(machine.butane) && anytrue([for interface in try(machine.interfaces, []) : try(interface.disabled, false)])
+    if can(machine.sync) && anytrue([for interface in try(machine.interfaces, []) : try(interface.disabled, false)])
   }
 }
 

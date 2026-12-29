@@ -69,8 +69,7 @@ locals {
   ]...)
 
   truenas_monitoring_hosts = {
-    for service in values(local.machine_services) : service.machine => service
-    if can(local.truenas_hosts[service.machine]) && try(service.widget.type, null) == "truenas"
+    for name in keys(local.truenas_hosts) : name => local.machine_services["${name}/management"]
   }
 
   truenas_s3_backup_hosts = {

@@ -16,6 +16,7 @@
       "beszel": false,
       "fqdn": "dashboard-tablet.mbk.excloo.net",
       "location": "mbk-dashboard-tablet",
+      "login_title": "Appliance: dashboard-tablet.mbk.excloo.net",
       "monitoring": true,
       "name": "Dashboard Tablet",
       "network": "mbk",
@@ -28,6 +29,7 @@
       "beszel": false,
       "fqdn": "glkvm.mbk.excloo.net",
       "location": "mbk-glkvm",
+      "login_title": "Appliance: glkvm.mbk.excloo.net",
       "monitoring": true,
       "name": "GLKVM",
       "network": "mbk",
@@ -40,6 +42,7 @@
       "beszel": false,
       "fqdn": "living-room-air-conditioner.mbk.excloo.net",
       "location": "mbk-living-room-air-conditioner",
+      "login_title": "Appliance: living-room-air-conditioner.mbk.excloo.net",
       "monitoring": true,
       "name": "Living Room Air Conditioner",
       "network": "mbk",
@@ -52,6 +55,7 @@
       "beszel": true,
       "fqdn": "luna.mbk.excloo.net",
       "location": "mbk-luna",
+      "login_title": "Appliance: luna.mbk.excloo.net",
       "monitoring": true,
       "name": "Luna",
       "network": "mbk",
@@ -64,6 +68,7 @@
       "beszel": false,
       "fqdn": "macbook-pro.mbk.excloo.net",
       "location": "macbook-pro",
+      "login_title": null,
       "monitoring": true,
       "name": "MacBook Pro",
       "network": "mbk",
@@ -76,6 +81,7 @@
       "beszel": true,
       "fqdn": "mars.mbk.excloo.net",
       "location": "mbk-mars",
+      "login_title": "Workstation: mars.mbk.excloo.net",
       "monitoring": false,
       "name": "Mars",
       "network": "mbk",
@@ -88,6 +94,7 @@
       "beszel": true,
       "fqdn": "mercury.mbk.excloo.net",
       "location": "mbk-mercury",
+      "login_title": "Workstation: mercury.mbk.excloo.net",
       "monitoring": true,
       "name": "Mercury",
       "network": "mbk",
@@ -100,6 +107,7 @@
       "beszel": false,
       "fqdn": "nanokvm.mbk.excloo.net",
       "location": "mbk-nanokvm",
+      "login_title": "Appliance: nanokvm.mbk.excloo.net",
       "monitoring": false,
       "name": "NanoKVM",
       "network": "mbk",
@@ -112,6 +120,7 @@
       "beszel": true,
       "fqdn": "neptune.syd.excloo.net",
       "location": "syd-neptune",
+      "login_title": "Vm: neptune.syd.excloo.net",
       "monitoring": true,
       "name": "Neptune",
       "network": "syd",
@@ -124,6 +133,7 @@
       "beszel": false,
       "fqdn": "network-ups.mbk.excloo.net",
       "location": "mbk-network-ups",
+      "login_title": "Appliance: network-ups.mbk.excloo.net",
       "monitoring": true,
       "name": "Network UPS",
       "network": "mbk",
@@ -136,6 +146,7 @@
       "beszel": true,
       "fqdn": "pluto.fre.excloo.net",
       "location": "fre-pluto",
+      "login_title": "Backup: pluto.fre.excloo.net",
       "monitoring": true,
       "name": "Pluto",
       "network": "fre",
@@ -148,6 +159,7 @@
       "beszel": true,
       "fqdn": "saturn.mbk.excloo.net",
       "location": "mbk-saturn",
+      "login_title": "Server: saturn.mbk.excloo.net",
       "monitoring": true,
       "name": "Saturn",
       "network": "mbk",
@@ -160,6 +172,7 @@
       "beszel": false,
       "fqdn": "slzb-06m.mbk.excloo.net",
       "location": "mbk-slzb-06m",
+      "login_title": "Appliance: slzb-06m.mbk.excloo.net",
       "monitoring": true,
       "name": "SLZB-06M",
       "network": "mbk",
@@ -172,6 +185,7 @@
       "beszel": true,
       "fqdn": "sol.mbk.excloo.net",
       "location": "mbk-sol",
+      "login_title": "Router: sol.mbk.excloo.net",
       "monitoring": true,
       "name": "Sol",
       "network": "mbk",
@@ -184,6 +198,7 @@
       "beszel": false,
       "fqdn": "spare-room-printer.mbk.excloo.net",
       "location": "mbk-spare-room-printer",
+      "login_title": "Appliance: spare-room-printer.mbk.excloo.net",
       "monitoring": true,
       "name": "Spare Room Printer",
       "network": "mbk",
@@ -196,6 +211,7 @@
       "beszel": false,
       "fqdn": "steam-deck.mbk.excloo.net",
       "location": "steam-deck",
+      "login_title": null,
       "monitoring": true,
       "name": "Steam Deck",
       "network": "mbk",
@@ -208,6 +224,7 @@
       "beszel": true,
       "fqdn": "venus.mbk.excloo.net",
       "location": "mbk-venus",
+      "login_title": "Server: venus.mbk.excloo.net",
       "monitoring": false,
       "name": "Venus",
       "network": "mbk",
@@ -219,102 +236,69 @@
   },
   "providers": {
     "1password": {
-      "description": "Passwords & Secrets",
-      "icon": "si-1password-#ffffff",
       "monitoring": true,
       "name": "1Password",
       "url": "https://my.1password.com"
     },
     "backblaze": {
-      "description": "Object Storage",
-      "icon": "si-backblaze-#ffffff",
       "monitoring": true,
       "name": "Backblaze",
       "url": "https://backblaze.com"
     },
     "cloudflare": {
-      "description": "DNS & Zero Trust",
       "dns": {
         "name": "Cloudflare DNS",
         "query-name": "excloo.net",
         "query-type": "A",
         "url": "1.1.1.1"
       },
-      "icon": "si-cloudflare-#ffffff",
       "monitoring": true,
       "name": "Cloudflare",
-      "url": "https://dash.cloudflare.com",
-      "widget": {
-        "key": "{{HOMEPAGE_VAR_CLOUDFLARE_API_TOKEN}}",
-        "type": "cloudflared"
-      }
+      "url": "https://dash.cloudflare.com"
     },
     "control_d": {
-      "description": "DNS Filtering",
       "dns": {
         "name": "Control D DNS",
         "query-name": "excloo.net",
         "query-type": "A",
         "url": "76.76.2.0"
       },
-      "icon": "sh-control-d",
       "monitoring": true,
       "name": "Control D",
       "url": "https://controld.com"
     },
     "fly": {
-      "description": "App Platform",
-      "icon": "si-flydotio-#ffffff",
       "monitoring": true,
       "name": "Fly.io",
       "url": "https://fly.io/dashboard"
     },
     "gatus": {
-      "description": "Health Monitoring & Status Page • fly",
       "group": "Operations",
-      "icon": "sh-gatus",
       "monitoring": false,
       "name": "Gatus",
-      "url": "https://status.excloo.com",
-      "widget": {
-        "type": "gatus"
-      }
+      "url": "https://status.excloo.com"
     },
     "github": {
-      "description": "Source Control",
-      "icon": "si-github-#ffffff",
       "monitoring": true,
       "name": "GitHub",
       "url": "https://github.com/maxexcloo"
     },
     "oracle_cloud": {
-      "description": "Cloud VMs",
-      "icon": "sh-oracle-light",
       "monitoring": true,
       "name": "Oracle Cloud",
       "url": "https://cloud.oracle.com"
     },
     "resend": {
-      "description": "Email API",
-      "icon": "si-resend-#ffffff",
       "monitoring": true,
       "name": "Resend",
       "url": "https://resend.com/overview"
     },
     "tailscale": {
-      "description": "VPN",
-      "icon": "tailscale-light",
       "monitoring": true,
       "name": "Tailscale",
-      "url": "https://login.tailscale.com/admin",
-      "widget": {
-        "key": "{{HOMEPAGE_FILE_TAILSCALE_API_TOKEN}}",
-        "type": "tailscale"
-      }
+      "url": "https://login.tailscale.com/admin"
     },
     "unifi": {
-      "description": "Network",
-      "icon": "sh-ubiquiti-unifi-light",
       "monitoring": true,
       "name": "UniFi",
       "url": "https://unifi.ui.com"
@@ -323,23 +307,17 @@
   "services": {
     "dashboard-tablet/management": {
       "credentials": {},
-      "description": "Dashboard Kiosk",
       "group": "Smart Home",
       "hostnames": ["dashboard-tablet.mbk.excloo.net"],
-      "icon": "mdi-tablet-dashboard",
       "machine": "dashboard-tablet",
       "monitoring": false,
       "name": "Kiosk Satellite",
       "port": 2324,
       "scheme": "http",
-      "siteMonitor": "",
       "url": "http://dashboard-tablet.mbk.excloo.net:2324"
     },
     "glkvm/management": {
-      "description": "Remote Console & Power Control",
-      "group": "Infrastructure",
       "hostnames": ["glkvm.mbk.excloo.net"],
-      "icon": "sh-gl-inet",
       "machine": "glkvm",
       "monitoring": false,
       "name": "GLKVM",
@@ -348,102 +326,75 @@
       "url": "https://glkvm.mbk.excloo.net"
     },
     "living-room-air-conditioner/management": {
-      "description": "Air Conditioner Controller",
       "group": "Smart Home",
       "hostnames": ["living-room-air-conditioner.mbk.excloo.net"],
-      "icon": "mdi-air-conditioner",
       "machine": "living-room-air-conditioner",
       "monitoring": false,
       "name": "Faikin",
       "port": 80,
       "scheme": "http",
-      "siteMonitor": "",
       "url": "http://living-room-air-conditioner.mbk.excloo.net"
     },
     "luna/esphome": {
-      "description": "ESP Device Builder",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-esphome",
       "machine": "luna",
       "monitoring": false,
       "name": "ESPHome",
       "path": "/app/5c53de3b_esphome",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/5c53de3b_esphome"
     },
     "luna/espresense-companion": {
-      "description": "Room Presence",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "https://raw.githubusercontent.com/ESPresense/ESPresense-companion/main/src/ui/static/favicon.png",
       "machine": "luna",
       "monitoring": false,
       "name": "ESPresense Companion",
       "path": "/app/f32ea98b_espresense-companion",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion"
     },
     "luna/management": {
-      "description": "Smart Home & Automations",
       "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-home-assistant",
       "machine": "luna",
       "monitoring": true,
       "name": "Home Assistant",
       "port": 443,
       "scheme": "https",
-      "url": "https://luna.mbk.excloo.net",
-      "widget": {
-        "key": "{{HOMEPAGE_VAR_HOME_ASSISTANT_ACCESS_TOKEN}}",
-        "type": "homeassistant"
-      }
+      "url": "https://luna.mbk.excloo.net"
     },
     "luna/matter-hub": {
-      "description": "Matter Bridge",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-home-assistant-matter-hub",
       "machine": "luna",
       "monitoring": false,
       "name": "Home Assistant Matter Hub",
       "path": "/app/3fd9e6b0_hamh",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh"
     },
     "luna/matter-server": {
-      "description": "Matter Device Management",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-matter-light",
       "machine": "luna",
       "monitoring": false,
       "name": "Matter Server",
       "path": "/app/core_matter_server",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/core_matter_server"
     },
     "luna/roborock": {
       "credentials": {
         "username": "max@excloo.com"
       },
-      "description": "Local Vacuum Server",
       "dns_lan": true,
       "dns_record": true,
       "dns_tailscale": true,
       "group": "Smart Home",
       "hostname": "api-rr.luna.mbk.excloo.net",
       "hostnames": ["api-rr.luna.mbk.excloo.net"],
-      "icon": "mdi-robot-vacuum",
       "machine": "luna",
       "monitoring": false,
       "name": "Roborock Local Server",
@@ -453,37 +404,27 @@
       "url": "https://api-rr.luna.mbk.excloo.net:555/admin"
     },
     "luna/scrypted": {
-      "description": "Camera Integration",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-scrypted",
       "machine": "luna",
       "monitoring": false,
       "name": "Scrypted",
       "path": "/app/09e60fb6_scrypted",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/09e60fb6_scrypted"
     },
     "luna/ssh": {
-      "description": "SSH & Web Terminal",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "https://raw.githubusercontent.com/hassio-addons/addon-ssh/main/ssh/icon.png",
       "machine": "luna",
       "monitoring": false,
       "name": "Advanced SSH & Web Terminal",
       "path": "/app/a0d7b954_ssh",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/a0d7b954_ssh"
     },
     "luna/syncthing": {
-      "description": "File Synchronisation",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-syncthing",
       "machine": "luna",
       "monitoring": false,
       "monitoring_name": "Syncthing (mbk-luna)",
@@ -491,44 +432,33 @@
       "path": "/app/a0d7b954_syncthing",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/a0d7b954_syncthing"
     },
     "luna/vscode": {
-      "description": "Browser IDE",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-visual-studio-code",
       "machine": "luna",
       "monitoring": false,
       "name": "Studio Code Server",
       "path": "/app/a0d7b954_vscode",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/a0d7b954_vscode"
     },
     "luna/zigbee2mqtt": {
-      "description": "Zigbee Coordinator",
-      "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
-      "icon": "sh-zigbee2mqtt",
       "machine": "luna",
       "monitoring": false,
       "name": "Zigbee2MQTT",
       "path": "/app/45df7312_zigbee2mqtt",
       "port": 443,
       "scheme": "https",
-      "siteMonitor": "",
       "url": "https://luna.mbk.excloo.net/app/45df7312_zigbee2mqtt"
     },
     "mars/punktfunk": {
       "credentials": {},
-      "description": "Game Streaming Console",
       "dns_record": true,
       "hostname": "punktfunk.mars.mbk.excloo.net",
       "hostnames": ["punktfunk.mars.mbk.excloo.net"],
-      "icon": "mdi-gamepad-variant",
       "machine": "mars",
       "monitoring": false,
       "name": "Punktfunk",
@@ -537,11 +467,9 @@
       "url": "https://punktfunk.mars.mbk.excloo.net"
     },
     "mars/syncthing": {
-      "description": "File Synchronisation",
       "dns_record": true,
       "hostname": "syncthing.mars.mbk.excloo.net",
       "hostnames": ["syncthing.mars.mbk.excloo.net"],
-      "icon": "sh-syncthing",
       "machine": "mars",
       "monitoring": false,
       "monitoring_name": "Syncthing (mbk-mars)",
@@ -551,11 +479,9 @@
       "url": "https://syncthing.mars.mbk.excloo.net"
     },
     "mercury/agent-browser": {
-      "description": "Browser Automation",
       "dns_record": true,
       "hostname": "agent-browser.mercury.mbk.excloo.net",
       "hostnames": ["agent-browser.mercury.mbk.excloo.net"],
-      "icon": "https://raw.githubusercontent.com/vercel-labs/agent-browser/main/docs/src/app/favicon.ico",
       "machine": "mercury",
       "monitoring": false,
       "monitoring_name": "Agent Browser",
@@ -565,11 +491,9 @@
       "url": "https://agent-browser.mercury.mbk.excloo.net"
     },
     "mercury/syncthing": {
-      "description": "File Synchronisation",
       "dns_record": true,
       "hostname": "syncthing.mercury.mbk.excloo.net",
       "hostnames": ["syncthing.mercury.mbk.excloo.net"],
-      "icon": "sh-syncthing",
       "machine": "mercury",
       "monitoring": false,
       "monitoring_name": "Syncthing (mbk-mercury)",
@@ -579,10 +503,7 @@
       "url": "https://syncthing.mercury.mbk.excloo.net"
     },
     "nanokvm/management": {
-      "description": "Remote Console & Power Control",
-      "group": "Infrastructure",
       "hostnames": ["nanokvm.mbk.excloo.net"],
-      "icon": "sh-sipeed",
       "machine": "nanokvm",
       "monitoring": false,
       "name": "NanoKVM",
@@ -594,41 +515,25 @@
       "credentials": {
         "username": "root"
       },
-      "description": "UPS Network Monitor",
-      "group": "Infrastructure",
       "hostnames": ["network-ups.mbk.excloo.net"],
-      "icon": "mdi-power-plug-battery",
       "machine": "network-ups",
       "monitoring": false,
       "name": "Network UPS",
       "port": 80,
       "scheme": "http",
-      "siteMonitor": "",
       "url": "http://network-ups.mbk.excloo.net"
     },
     "saturn/management": {
-      "description": "Storage Appliance",
-      "group": "Infrastructure",
       "hostnames": ["saturn.mbk.excloo.net"],
-      "icon": "sh-truenas-scale",
       "machine": "saturn",
       "monitoring": true,
       "name": "TrueNAS",
       "port": 443,
       "scheme": "https",
-      "url": "https://saturn.mbk.excloo.net",
-      "widget": {
-        "enablePools": true,
-        "key": "{{HOMEPAGE_VAR_TRUENAS_API_KEY}}",
-        "type": "truenas",
-        "version": 2
-      }
+      "url": "https://saturn.mbk.excloo.net"
     },
     "saturn/netboot": {
-      "description": "Network Boot Server",
-      "group": "Infrastructure",
       "hostnames": ["saturn.mbk.excloo.net"],
-      "icon": "mdi-server-network-#ffffff",
       "machine": "saturn",
       "monitoring": true,
       "name": "Netboot",
@@ -655,47 +560,33 @@
       "credentials": {
         "username": "admin"
       },
-      "description": "Zigbee Ethernet Adapter",
       "group": "Smart Home",
       "hostnames": ["slzb-06m.mbk.excloo.net"],
-      "icon": "sh-smlight",
       "machine": "slzb-06m",
       "monitoring": false,
       "name": "SLZB-06M",
       "port": 80,
       "scheme": "http",
-      "siteMonitor": "",
       "url": "http://slzb-06m.mbk.excloo.net"
     },
     "sol/management": {
-      "description": "Network Controller",
-      "group": "Infrastructure",
       "hostnames": ["sol.mbk.excloo.net"],
-      "icon": "sh-ubiquiti-unifi",
       "machine": "sol",
       "monitoring": true,
       "name": "UniFi",
       "port": 443,
       "scheme": "https",
-      "url": "https://sol.mbk.excloo.net",
-      "widget": {
-        "password": "{{HOMEPAGE_VAR_UNIFI_PASSWORD}}",
-        "type": "unifi",
-        "username": "{{HOMEPAGE_VAR_UNIFI_USERNAME}}"
-      }
+      "url": "https://sol.mbk.excloo.net"
     },
     "spare-room-printer/management": {
       "credentials": {},
-      "description": "Printer & Scanner",
       "group": "Smart Home",
       "hostnames": ["spare-room-printer.mbk.excloo.net"],
-      "icon": "mdi-printer",
       "machine": "spare-room-printer",
       "monitoring": false,
       "name": "Brother Printer",
       "port": 80,
       "scheme": "http",
-      "siteMonitor": "",
       "url": "http://spare-room-printer.mbk.excloo.net"
     }
   },

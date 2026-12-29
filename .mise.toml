@@ -10,10 +10,12 @@ talosctl = "{{ exec(command=\"awk '/^talos:/ { print substr($2, 2); found = 1 } 
 
 # Deploy
 [tasks.apply]
+depends = ["check:inventory"]
 description = "Apply Reviewed Infrastructure Changes"
 run = "fnox exec -- tofu apply"
 
 [tasks.plan]
+depends = ["check:inventory"]
 description = "Preview Infrastructure Changes"
 run = "fnox exec -- tofu plan"
 
@@ -21,20 +23,10 @@ run = "fnox exec -- tofu plan"
 [tasks.check]
 depends = ["check:base", "check:shell", "hooks:check"]
 
-# Kubelab's Homepage downloads this repository's inventory at runtime.
-[tasks."check:kubelab"]
-description = "Render Kubelab Main Homepage Services From This Checkout"
-run = '''
-set -eu
-kubelab_directory=$(mktemp -d)
-trap 'rm -rf -- "$kubelab_directory"' EXIT
-curl -fsSL https://codeload.github.com/maxexcloo/kubelab/tar.gz/refs/heads/main | tar -xz -C "$kubelab_directory" --strip-components=1
-cd "$kubelab_directory"
-mkdir -p output
-HOMELAB_INFRASTRUCTURE_FILE=tests/fixtures/homepage/infrastructure.json \
-  HOMEPAGE_BESZEL_ROUTES=tests/fixtures/homepage/beszel-routes.json \
-  python3 apps/base/homepage/render_dashboard.py --services output/services.yaml "$MISE_PROJECT_ROOT/inventory.json"
-'''
+# OpenTofu reads inventory.json, so a stale one would plan old names and URLs.
+[tasks."check:inventory"]
+description = "Check inventory.json Matches data/"
+run = "hk check --all --step inventory"
 
 [tasks.fmt]
 depends = ["fmt:mise", "fmt:oxfmt"]

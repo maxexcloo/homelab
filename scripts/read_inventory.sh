@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Derives the shared inventory from data/ without OpenTofu. Names and URLs here
-# must match the equivalent locals in locals.tf.
+# Derives the shared inventory from data/ without OpenTofu. Its .inventory is
+# committed as inventory.json, which OpenTofu and sibling repositories read.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../data"
@@ -15,12 +15,10 @@ yq -o=json -I=0 'del(.clusters[].nodes[].configuration) | {(filename | sub("\.ya
     add |
     .access as $access | .versions as $versions | .providers.providers as $providers |
     .clusters.clusters as $clusters | .clusters.dataset_root as $dataset_root | .domains.domains.infrastructure as $domain |
-    ([$clusters | to_entries[] | .key as $cluster | .value.nodes | keys[] | {(.): $cluster}] | add) as $machine_clusters |
 
     (.machines.machines | [to_entries[] | .key as $network | .value | to_entries[] | .key as $name | {
       ($name): (
-        {name: ($name | title), services: {}, type: null} + .value + {network: $network} +
-        ($machine_clusters[$name] | if . then {cluster: .} else {} end) |
+        {name: ($name | title), services: {}, type: null} + .value + {network: $network} |
         .hostname = $name |
         .fqdn = "\($name).\($network).\($domain)" |
         .login_title = (if .type then "\(.type | title): \(.fqdn)" else null end)
@@ -56,6 +54,7 @@ yq -o=json -I=0 'del(.clusters[].nodes[].configuration) | {(filename | sub("\.ya
           beszel: (.beszel // false),
           fqdn,
           location: (if .type then "\(.network)-\(.hostname)" else .hostname end),
+          login_title,
           monitoring: (.monitoring != false),
           name,
           network,
@@ -65,7 +64,7 @@ yq -o=json -I=0 'del(.clusters[].nodes[].configuration) | {(filename | sub("\.ya
           type
         })),
         providers: ($providers | map_values(
-          with_entries(select(.key | IN("description", "group", "icon", "name", "url", "widget"))) +
+          with_entries(select(.key | IN("group", "name", "url"))) +
           {monitoring: (.monitoring != false)} +
           if .dns then {dns: ({name: "\(.name) DNS", "query-name": $domain} + .dns)} else {} end
         )),

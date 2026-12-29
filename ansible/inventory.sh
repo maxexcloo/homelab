@@ -15,7 +15,7 @@ jq -n --arg repository "${PWD}" --slurpfile hosts <(printf '%s' "${hosts}") \
   --slurpfile inventory <(printf '%s' "${inventory}") --slurpfile tracked <(printf '%s' "${tracked}") '
   $inventory[0].machines | with_entries(
     .key as $name | .value |= (
-      (.butane.trees // []) as $trees |
+      (.sync.trees // []) as $trees |
       {
         ansible_host: .fqdn,
         ansible_user: .username,
@@ -31,7 +31,7 @@ jq -n --arg repository "${PWD}" --slurpfile hosts <(printf '%s' "${hosts}") \
             }
           }] | add // {})
         ),
-        managed_units: (.butane.units // [])
+        managed_units: (.sync.units // [])
       }
     )
   ) | map_values(select(.managed_files != {} or .managed_units != [])) |

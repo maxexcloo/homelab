@@ -48,7 +48,7 @@ storage:
   trees:
     - local: templates/hosts/common/etc
       path: /etc
-%{ for tree in try(machine.butane.trees, []) ~}
+%{ for tree in try(machine.sync.trees, []) ~}
     - local: ${tree.local}
       path: ${tree.path}
 %{ endfor ~}
@@ -59,7 +59,7 @@ systemd:
       enabled: true
     - name: ucore-signed-autorebase.service
       enabled: true
-%{ for unit in try(machine.butane.units, []) ~}
+%{ for unit in try(machine.sync.units, []) ~}
     - name: ${unit.name}
       enabled: ${unit.enabled}
 %{ endfor ~}
