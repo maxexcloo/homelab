@@ -39,23 +39,6 @@ locals {
     }
   }
 
-  onepassword_kubeconfig_documents = {
-    for name, configuration in talos_cluster_kubeconfig.cluster :
-    name => yamldecode(configuration.kubeconfig_raw)
-  }
-
-  onepassword_kubeconfig_note_values = {
-    for name, document in local.onepassword_kubeconfig_documents : name => yamlencode(merge(document, {
-      clusters = [
-        for kubeconfig_cluster in document.clusters : merge(kubeconfig_cluster, {
-          cluster = merge(kubeconfig_cluster.cluster, {
-            server = local.talos_cluster_endpoints[name]
-          })
-        })
-      ]
-    }))
-  }
-
   # Untyped machines are personal devices; their logins stay outside OpenTofu.
   onepassword_machine_access = {
     for name, machine in local.machines : name => {
@@ -66,11 +49,6 @@ locals {
     if machine.platform != "talos" && machine.type != null && try(machine.username, null) != null
   }
 
-  onepassword_password_policy = {
-    length  = 32
-    special = false
-  }
-
   onepassword_service_access = {
     for service_key, service in local.machine_services : service_key => {
       name     = service.name
@@ -79,18 +57,6 @@ locals {
     }
     if can(service.credentials)
   }
-
-  onepassword_truenas_smb_users = {
-    for key, user in local.truenas_smb_users : key => user
-    if try(user.generate_password, false)
-  }
-
-  onepassword_vaults = merge(
-    local.access.onepassword.vaults,
-    {
-      for name in keys(local.clusters) : "cluster/${name}" => "${local.access.onepassword.cluster_vault_prefix}${upper(name)}"
-    },
-  )
 }
 
 # Generated passwords are written once: the provider keeps the stored value
@@ -104,13 +70,6 @@ ephemeral "random_password" "machine_access" {
 
 ephemeral "random_password" "service_access" {
   for_each = local.onepassword_service_access
-
-  length  = local.onepassword_password_policy.length
-  special = local.onepassword_password_policy.special
-}
-
-ephemeral "random_password" "truenas_smb" {
-  for_each = local.onepassword_truenas_smb_users
 
   length  = local.onepassword_password_policy.length
   special = local.onepassword_password_policy.special
@@ -252,16 +211,6 @@ resource "onepassword_item" "infrastructure_inventory" {
   vault      = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
-resource "onepassword_item" "kubeconfig" {
-  for_each = local.clusters
-
-  category   = "secure_note"
-  note_value = local.onepassword_kubeconfig_note_values[each.key]
-  tags       = [local.access.onepassword.ownership_tag]
-  title      = "Kubernetes Client Configuration"
-  vault      = data.onepassword_vault.configured["cluster/${each.key}"].uuid
-}
-
 resource "onepassword_item" "machine_access" {
   for_each = local.onepassword_machine_access
 
@@ -305,17 +254,6 @@ resource "onepassword_item" "resend_host" {
   url      = local.resend_api_keys_url
   username = resend_api_key.host[each.key].id
   vault    = data.onepassword_vault.configured["homelab"].uuid
-}
-
-resource "onepassword_item" "s3_backup_access_key" {
-  for_each = local.truenas_s3_backup_hosts
-
-  category = "login"
-  password = truenas_s3_access_key.backups[each.key].secret
-  tags     = [local.access.onepassword.ownership_tag]
-  title    = "S3 Backup Access Key"
-  username = truenas_s3_access_key.backups[each.key].access_key
-  vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
 resource "onepassword_item" "s3_backups" {
@@ -392,63 +330,4 @@ resource "onepassword_item" "tailscale_fly" {
   url      = "https://login.tailscale.com/admin/settings/oauth"
   username = tailscale_oauth_client.fly.id
   vault    = data.onepassword_vault.configured["flylab"].uuid
-}
-
-resource "onepassword_item" "talos_recovery" {
-  for_each = local.clusters
-
-  category = "secure_note"
-  title    = "Talos Recovery: ${each.key}"
-  vault    = data.onepassword_vault.configured["homelab"].uuid
-
-  note_value = jsonencode({
-    client_configuration = talos_machine_secrets.cluster[each.key].client_configuration
-    cluster_name         = each.key
-    machine_secrets      = talos_machine_secrets.cluster[each.key].machine_secrets
-    talos_version        = each.value.talos_version
-  })
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-resource "onepassword_item" "talosconfig" {
-  for_each = local.clusters
-
-  category   = "secure_note"
-  note_value = data.talos_client_configuration.cluster[each.key].talos_config
-  tags       = [local.access.onepassword.ownership_tag]
-  title      = "Talos Client Configuration"
-  vault      = data.onepassword_vault.configured["cluster/${each.key}"].uuid
-}
-
-resource "onepassword_item" "truenas_monitoring" {
-  for_each = {
-    for name in keys(local.clusters) : name => one(values(local.truenas_monitoring_hosts))
-  }
-
-  category = "login"
-  password = truenas_api_key.monitoring[each.value.machine].key
-  tags     = [local.access.onepassword.ownership_tag]
-  title    = "TrueNAS Monitoring"
-  url      = each.value.url
-  username = truenas_user.monitoring[each.value.machine].username
-  vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
-}
-
-resource "onepassword_item" "truenas_smb" {
-  for_each = local.onepassword_truenas_smb_users
-
-  category            = "login"
-  password_wo         = ephemeral.random_password.truenas_smb[each.key].result
-  password_wo_version = 1
-  title               = "${each.value.full_name}: ${local.machine_fqdns[each.value.target]}"
-  url                 = "smb://${local.machine_fqdns[each.value.target]}"
-  username            = each.value.username
-  vault               = data.onepassword_vault.configured["homelab"].uuid
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }

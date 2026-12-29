@@ -5,11 +5,6 @@ locals {
     for dns_zone in local.dns_zones : dns_zone.name => local.provider_settings.dns.resend
     if contains(try(dns_zone.providers, []), "resend")
   }
-
-  resend_hosts = toset([
-    for name, machine in local.machines : name
-    if try(machine.smtp, null) == "resend"
-  ])
 }
 
 resource "resend_api_key" "cluster" {

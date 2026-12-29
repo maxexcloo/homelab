@@ -1,39 +1,6 @@
 data "tailscale_devices" "all" {}
 
 locals {
-  tailscale_cluster_ingress_forwards = {
-    for name, cluster in local.clusters : name => {
-      for port in [80, 443] : tostring(port) => {
-        ProxyProtocol = 2
-        TCPForward    = "${cluster.tailscale_ingress_target}:${port}"
-      }
-    }
-  }
-
-  # Each internal node's Tailscale serves the cluster's ingress Service and any machine Services assigned to it.
-  tailscale_cluster_serve_configs = {
-    for name, cluster in local.clusters : name => jsonencode({
-      Services = merge(
-        {
-          "svc:${cluster.tailscale_ingress_service}" = {
-            TCP = local.tailscale_cluster_ingress_forwards[name]
-          }
-        },
-        {
-          for machine_name, service in local.tailscale_machine_services :
-          tailscale_service.machine[machine_name].name => {
-            TCP = {
-              for port in service.ports : tostring(port) => {
-                TCPForward = "${local.machine_private_ipv4_addresses[machine_name]}:${port}"
-              }
-            }
-          }
-          if service.cluster == name
-        },
-      )
-    })
-  }
-
   tailscale_device_addresses = {
     for hostname, device in local.tailscale_devices : hostname => {
       ipv4 = try(
@@ -61,34 +28,14 @@ locals {
     regex("^[^.]+", device.name) => device...
   }
 
-  tailscale_external_ingress_configs = {
-    for name in keys(local.clusters) : name => jsonencode({
-      Services = {
-        (tailscale_service.external_ingress[name].name) = {
-          TCP = local.tailscale_cluster_ingress_forwards[name]
-        }
-      }
-    })
-  }
-
   tailscale_ipset_machines = toset([
     for name in keys(local.tailscale_monitoring_machine_ports) : name
     if local.machines[name].type == "workstation"
   ])
 
-  tailscale_ipv4_cidr = "100.64.0.0/10"
-
   tailscale_key_machines = {
     for name, machine in local.machines : name => machine
     if can(local.machine_tailscale_names[name]) && machine.type != null
-  }
-
-  tailscale_machine_services = {
-    for name, machine in local.machines : name => {
-      cluster = machine.tailscale.service_cluster
-      ports   = [for port in sort(distinct([for service in values(machine.services) : format("%05d", service.port)])) : tonumber(port)]
-    }
-    if can(machine.tailscale.service_cluster)
   }
 
   # Gatus pings managed machines and probes their monitored or certificate-bearing services.

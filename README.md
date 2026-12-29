@@ -25,7 +25,7 @@ Run `mise tasks` for the full task list. Common workflows:
 
 | Task                                        | Purpose                                       |
 | ------------------------------------------- | --------------------------------------------- |
-| `mise run plan` / `mise run apply`          | Preview or apply local infrastructure changes |
+| `mise run plan` / `mise run apply [stack]`  | Preview or apply local infrastructure changes |
 | `mise run check`                            | Validate config and generated files           |
 | `mise run gatus:render`                     | Render the Gatus status page configuration    |
 | `mise run init:offline`                     | Initialise providers without credentials      |
@@ -35,11 +35,29 @@ Run `mise tasks` for the full task list. Common workflows:
 | `mise run sync:hosts [host...]`             | Sync host files & services with Ansible       |
 | `mise run sync:ssh`                         | Install configured SSH aliases                |
 
-After a provider update, run `mise run init` and refresh lockfile checksums:
+After a provider update, run `mise run init`, then refresh lockfile checksums with
+`mise run init:lock`.
 
-```shell
-mise exec -- tofu providers lock -platform=darwin_arm64 -platform=linux_amd64
-```
+## Stacks
+
+Each directory in `stacks/` is an OpenTofu root with its own state. They share
+`modules/inventory`, which reads `data/` and `inventory.json`.
+
+| Stack      | Owns                                                             | Reads Outputs From |
+| ---------- | ---------------------------------------------------------------- | ------------------ |
+| `cloud`    | Backblaze B2, Cloudflare, Control D, Resend, Tailscale and hosts | None               |
+| `lan`      | TrueNAS and UniFi                                                | `cloud`            |
+| `clusters` | OCI, Talos and the DNS records for OCI's public addresses        | `cloud`, `lan`     |
+
+Each stack also owns the 1Password items for its credentials. Name a stack to work
+on it alone, for example `mise run plan cloud`; without one, tasks run every stack
+in the order above. OpenTofu options go last: `mise run plan cloud -refresh-only`.
+
+Outputs change only on apply, so apply `cloud` before planning a stack that needs
+its change. After a Talos node first joins or rejoins Tailscale, apply `cloud`,
+then `clusters`, to use its new address.
+
+[Stack Migration](docs/stack-migration.md) covers the move from the single root.
 
 ## Hosts
 
@@ -161,7 +179,7 @@ Managed natively outside OpenTofu:
 ## State Recovery
 
 Restore a previous object generation in the GCS bucket from
-[backend.tf](backend.tf), then review a refresh-only plan. Never migrate the
+the stack's `backend.tf`, then review a refresh-only plan. Never migrate the
 backend to recover.
 
 ## Licence

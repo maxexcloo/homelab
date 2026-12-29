@@ -30,7 +30,7 @@ steps {
   }
   ["tofu"] = Builtins.tofu
   ["tofu-validate"] = new Step {
-    glob = List("*.tf", ".terraform.lock.hcl", "data/**")
-    check = "tofu validate"
+    glob = List("data/**", "inventory.json", "modules/**", "scripts/run_tofu.sh", "stacks/**")
+    check = "scripts/run_tofu.sh validate"
   }
 }

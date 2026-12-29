@@ -8,8 +8,8 @@ and boot settings), Kubernetes cluster substrate and Gatus
 Kubernetes API resources, `bluemax` owns OS packages and image defaults, and
 `dotfiles` owns user configuration, application runtimes and rootless ingress.
 
-Single OpenTofu state root; applies run locally. `.github/workflows/`
-validates and deploys Gatus.
+OpenTofu stacks in `stacks/` apply locally in order:
+`cloud`, `lan`, `clusters`. CI validates and deploys Gatus.
 
 ## Invariants
 
@@ -31,9 +31,10 @@ validates and deploys Gatus.
 
 ## OpenTofu & State Safety
 
-- `mise run plan` (`tofu plan`) is read-only; run it anytime.
-- Keep temporary `moved`, `removed` and `import` blocks in `migrations.tf`,
-  separate from ordinary resources, and remove the file once verified in state.
+- `mise run plan [stack]` is read-only.
+- Stacks read only earlier stacks' outputs and share `modules/inventory`.
+- Keep temporary `moved`, `removed` and `import` blocks in the stack's
+  `migrations.tf`; remove once verified.
 - Commit `.terraform.lock.hcl` with `darwin_arm64` and `linux_amd64` checksums.
 - Adopt existing TrueNAS resources without altering live ACLs, case
   sensitivity, quotas, share identities or backup schedules; leave system
@@ -47,10 +48,10 @@ validates and deploys Gatus.
 
 ## Pending Updates
 
-A full update check covers everything below, installing nothing:
+A full update check installs nothing and covers:
 
 - **Home Assistant**: every update entity.
-- **Hosts**: every machine in `data/machines.yaml` not covered by another entry,
+- **Hosts**: every machine in `data/machines.yaml` not covered elsewhere,
   including staged `bluemax` images, containers, Flatpaks, side-loaded
   binaries and device firmware. Wake Mars through Home Assistant and also check
   its AppImages against their dotfiles pins, Steam, the game launchers, game
