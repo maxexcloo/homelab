@@ -106,7 +106,7 @@ locals {
     if machine.type != null && can(local.machine_tailscale_names[name])
   }
 
-  tailscale_monitoring_sources = ["tag:cluster-monitoring", "tag:monitoring"]
+  tailscale_monitoring_sources = ["tag:cluster-monitoring", "tag:monitoring", "tag:vm"]
 
   tailscale_monitoring_types = toset([
     for name in keys(local.tailscale_monitoring_machine_ports) : local.machines[name].type
