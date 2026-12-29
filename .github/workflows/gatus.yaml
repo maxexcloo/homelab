@@ -1,0 +1,59 @@
+name: Gatus
+
+on:
+  pull_request:
+    paths: &paths
+      - .github/scripts/fly.py
+      - .github/workflows/gatus.yaml
+      - .mise.toml
+      - data/**
+      - gatus/**
+      - inventory.json
+      - scripts/read_inventory.sh
+      - tests/test_fly.py
+  push:
+    branches:
+      - main
+    paths: *paths
+  # Kubelab dispatches this when its routes may have changed.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy Even When The Rendered Configuration Is Unchanged
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Branch protection requires the Check workflow's job, so this one needs another name.
+    name: ${{ github.ref == 'refs/heads/main' && 'Check & Deploy Gatus' || 'Check Gatus' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      group: gatus-${{ github.ref == 'refs/heads/main' && 'deploy' || github.ref }}
+    env:
+      FLYLAB_RENDER_DIRECTORY: /tmp/gatus-render
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set Up Shared Tools & Tasks
+        uses: maxexcloo/dotfiles/.github/actions/mise@main
+        with:
+          tools: 1password-cli flux2 flyctl fnox hk jq kubectl oxfmt python ruff shellcheck uv yq
+      - name: Run Checks
+        run: >-
+          mise run check:inventory ::: check:python ::: check:shell ::: test:python
+      - name: Render
+        run: mise run gatus:render
+      - if: github.ref == 'refs/heads/main'
+        name: Deploy
+        env:
+          FLYLAB_SKIP_UNCHANGED: ${{ !inputs.force }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          : "${OP_SERVICE_ACCOUNT_TOKEN:?Set the OP_SERVICE_ACCOUNT_TOKEN Actions secret}"
+          fnox --config gatus/deploy.fnox.toml --profile default exec -- python .github/scripts/fly.py

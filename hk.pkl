@@ -2,7 +2,7 @@ amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.
 
 import "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Builtins.pkl"
 
-// Shared Mise check tasks cover Actions, formatting, shell and whitespace.
+// Shared Mise check tasks cover Actions, formatting, Python, shell and whitespace.
 steps {
   ["butane"] = new Step {
     glob = List("data/**", "templates/hosts/**", "scripts/read_inventory.sh", "scripts/render_hosts.sh")

@@ -5,6 +5,9 @@ TF_DATA_DIR = "{{ get_env(name='XDG_CACHE_HOME', default=env.HOME ~ '/.cache') }
 [tools]
 ansible-core = "latest"
 "aqua:coreos/butane" = "latest"
+# Kubelab's service inventory renderer runs flux and kubectl for Gatus.
+flux2 = "latest"
+flyctl = "latest"
 kubectl = "{{ exec(command=\"awk '/^kubernetes:/ { print substr($2, 2); found = 1 } END { exit !found }' data/versions.yaml\") }}"
 talosctl = "{{ exec(command=\"awk '/^talos:/ { print substr($2, 2); found = 1 } END { exit !found }' data/versions.yaml\") }}"
 
@@ -21,7 +24,13 @@ run = "fnox exec -- tofu plan"
 
 # Development
 [tasks.check]
-depends = ["check:base", "check:shell", "hooks:check"]
+depends = [
+  "check:base",
+  "check:python",
+  "check:shell",
+  "hooks:check",
+  "test:python",
+]
 
 # OpenTofu reads inventory.json, so a stale one would plan old names and URLs.
 [tasks."check:inventory"]
@@ -29,8 +38,24 @@ description = "Check inventory.json Matches data/"
 run = "hk check --all --step inventory"
 
 [tasks.fmt]
-depends = ["fmt:mise", "fmt:oxfmt"]
+depends = ["fmt:mise", "fmt:oxfmt", "fmt:python"]
 run = "tofu fmt -recursive"
+
+[tasks."gatus:render"]
+description = "Render Gatus Without Resolving Secrets Or Deploying"
+run = '''
+set -eu
+if [ -n "${FLYLAB_RENDER_DIRECTORY:-}" ]; then
+  output=$FLYLAB_RENDER_DIRECTORY
+  mkdir -p -- "$(dirname -- "$output")"
+  mkdir -- "$output"
+else
+  output=$(mktemp -d)
+fi
+cp -R gatus/app gatus/Dockerfile gatus/fly.toml gatus/fnox.toml gatus/start.sh "$output"
+uv run --script gatus/render.py "$output"
+echo "$output"
+'''
 
 # Scripts
 [tasks."hosts:ignition"]
