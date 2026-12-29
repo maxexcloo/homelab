@@ -2,14 +2,14 @@
 
 ## Scope & Boundaries
 
-This repository owns homelab infrastructure, host provisioning (OS, hardware,
-access, network and boot settings) and Kubernetes cluster substrate. Sibling
-ownership: `kubelab` owns Flux-reconciled Kubernetes API resources, `bluemax`
-owns OS packages and image defaults, and `dotfiles` owns user configuration,
-application runtimes and rootless ingress.
+Owns homelab infrastructure, host provisioning (OS, hardware, access, network
+and boot settings), Kubernetes cluster substrate and Gatus
+(`status.excloo.com`). Sibling ownership: `kubelab` owns Flux-reconciled
+Kubernetes API resources, `bluemax` owns OS packages and image defaults, and
+`dotfiles` owns user configuration, application runtimes and rootless ingress.
 
-Single OpenTofu state root; all applies run locally (`.github/workflows/` runs
-validation and dispatches `flylab` monitoring refreshes).
+Single OpenTofu state root; applies run locally. `.github/workflows/`
+validates and deploys Gatus.
 
 ## Invariants
 
@@ -23,6 +23,7 @@ validation and dispatches `flylab` monitoring refreshes).
 - `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Homelab/OpenTofu`
   credential item; OpenTofu never manages it. Resolve credentials only inside
   Mise tasks with `fnox exec`.
+- Resolve Gatus credentials only in GitHub Actions.
 - Generated host credential files use mode `0600` and declare `user` metadata
   when read by a service user.
 - Keep consumer settings beside their owner in `data/` without app-name
@@ -30,7 +31,7 @@ validation and dispatches `flylab` monitoring refreshes).
 
 ## OpenTofu & State Safety
 
-- `mise run plan` (`tofu plan`) is read-only and can be run anytime.
+- `mise run plan` (`tofu plan`) is read-only; run it anytime.
 - Keep temporary `moved`, `removed` and `import` blocks in `migrations.tf`,
   separate from ordinary resources, and remove the file once verified in state.
 - Commit `.terraform.lock.hcl` with `darwin_arm64` and `linux_amd64` checksums.
@@ -46,11 +47,11 @@ validation and dispatches `flylab` monitoring refreshes).
 
 ## Pending Updates
 
-A full update check covers everything below without installing anything:
+A full update check covers everything below, installing nothing:
 
 - **Home Assistant**: every update entity.
-- **Hosts**: every machine in `data/machines.yaml` not covered by another entry
-  here, including staged `bluemax` images, containers, Flatpaks, side-loaded
+- **Hosts**: every machine in `data/machines.yaml` not covered by another entry,
+  including staged `bluemax` images, containers, Flatpaks, side-loaded
   binaries and device firmware. Wake Mars through Home Assistant and also check
   its AppImages against their dotfiles pins, Steam, the game launchers, game
   mods and the distrobox.

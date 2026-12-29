@@ -27,6 +27,7 @@ Run `mise tasks` for the full task list. Common workflows:
 | ------------------------------------------- | --------------------------------------------- |
 | `mise run plan` / `mise run apply`          | Preview or apply local infrastructure changes |
 | `mise run check`                            | Validate config and generated files           |
+| `mise run gatus:render`                     | Render the Gatus status page configuration    |
 | `mise run init:offline`                     | Initialise providers without credentials      |
 | `mise run hosts:ignition [host...]`         | Render host installation Ignition files       |
 | `mise run oci:image <cluster-or-image-url>` | Download a Talos OCI installation image       |
@@ -101,6 +102,31 @@ the installer does not upgrade running nodes):
    export the printed `TF_VAR_oci_talos_image_path` so rebuilds boot the new
    version.
 5. Review and apply the reconciliation plan.
+
+## Gatus
+
+[status.excloo.com](https://status.excloo.com) runs Gatus on Fly.io, configured
+from this repository's `inventory.json` and Kubelab's routes.
+[gatus.yaml](.github/workflows/gatus.yaml) deploys it after relevant pushes to
+`main` and when Kubelab dispatches it, but only if the rendered configuration
+changed or Gatus is unhealthy. It removes Fly secrets not declared in the
+rendered `fnox.toml`.
+
+Run the workflow manually with `force` after rotating a secret or changing
+`Flylab/Pushover`, as the rendered configuration is unchanged. Gatus alerts
+through Pushover, or by Resend email when either Pushover field is empty.
+
+GitHub Actions needs `OP_SERVICE_ACCOUNT_TOKEN` with read-only access to the
+Flylab vault and the application vaults Gatus reads. Keep the service account's
+recovery copy in `Homelab/Service Account: flylab`.
+
+`mise run gatus:render` resolves no secrets, clones Kubelab's `main` and prints
+its output directory. To use a local checkout or choose an unused output path:
+
+```shell
+KUBELAB_DIRECTORY=../kubelab mise run gatus:render
+FLYLAB_RENDER_DIRECTORY=/tmp/gatus-render mise run gatus:render
+```
 
 ## NanoKVM
 
