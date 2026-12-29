@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-hosts="$(fnox exec -- tofu output -json hosts)"
+hosts="$(fnox exec -- scripts/run_tofu.sh output cloud -json hosts)"
 inventory="$(scripts/read_inventory.sh)"
 tracked="$(git ls-files --stage -z -- data/hosts | jq -Rsc '
   split("\u0000") | map(select(. != "") | capture("^(?<mode>\\d+) \\S+ \\d\t(?<source>.+)$"))

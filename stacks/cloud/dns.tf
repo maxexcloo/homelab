@@ -59,15 +59,6 @@ locals {
       }
     },
     {
-      for cluster_name, cluster in local.clusters : "cluster/${cluster_name}/public" => {
-        content = oci_core_instance.node[cluster.public_node].public_ip
-        name    = "public.${cluster_name}.${local.domains.services}"
-        type    = "A"
-        zone    = local.domains.services
-      }
-      if try(local.machines[cluster.public_node].oci.assign_public_ip, false)
-    },
-    {
       for cluster_name in keys(local.clusters) : "cluster/${cluster_name}/tailscale" => {
         content = local.tailscale_service_addresses[tailscale_service.cluster_ingress[cluster_name].name].ipv4
         name    = "*.${cluster_name}.${local.domains.services}"
@@ -170,12 +161,12 @@ locals {
     },
     {
       for name, machine in local.machines : "machine/${name}/public-a" => {
-        content = try(machine.public_ipv4, oci_core_instance.node[name].public_ip)
+        content = machine.public_ipv4
         name    = local.machine_public_fqdns[name]
         type    = "A"
         zone    = local.domains.infrastructure
       }
-      if try(machine.public_ipv4, null) != null || try(machine.oci.assign_public_ip, false)
+      if try(machine.public_ipv4, null) != null
     },
     {
       for name, machine in local.machines : "machine/${name}/public-aaaa" => {
@@ -240,8 +231,4 @@ locals {
       if name != "cname" || settings.cname
     }
   ]...)
-
-  dns_zones = [
-    for file_path in fileset(path.module, "data/dns/*.yaml") : yamldecode(file("${path.module}/${file_path}"))
-  ]
 }

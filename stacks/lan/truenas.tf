@@ -119,55 +119,8 @@ locals {
   # UniFi LAN overrides.
   truenas_talos_container_dns_servers = ["1.1.1.1", "1.0.0.1"]
 
-  truenas_talos_container_kubelet_configurations = {
-    for name, container in local.truenas_talos_containers : name => {
-      machine = {
-        kubelet = {
-          image = "ghcr.io/siderolabs/kubelet:${local.clusters[container.cluster].kubernetes_version}"
-          extraMounts = [
-            {
-              destination = local.talos_dataset_root
-              options     = ["rbind", "rslave", "rw"]
-              source      = local.talos_dataset_root
-              type        = "bind"
-            },
-          ]
-          extraConfig = {
-            # Unused images age out; the dataset is shared, so its usage never triggers GC.
-            imageGCHighThresholdPercent = 100
-            imageGCLowThresholdPercent  = 98
-            imageMaximumGCAge           = "168h"
-
-            # A larger node filesystem reserve takes too much of the shared model disk.
-            evictionHard = merge(local.talos_kubelet_eviction_hard, { "nodefs.available" = "1%" })
-
-            kubeReserved = {
-              memory = "1Gi"
-            }
-            systemReserved = {
-              memory = "${floor(local.truenas_hosts[name].memory_bytes / 1024) - container.memory_gib * 1024 * 1024}Ki"
-            }
-          }
-        }
-      }
-    }
-  }
-
   truenas_talos_container_storage_paths = {
     for name, container in local.truenas_talos_containers : name => truenas_dataset.top_level["${name}/${container.dataset}"].mountpoint
-  }
-
-  truenas_talos_containers = {
-    for name, node in local.talos_nodes : name => merge(node, node.container, {
-      device_name = "${local.machine_locations[name]}-talos"
-      image       = "ghcr.io/siderolabs/talos:${local.clusters[node.cluster].talos_version}"
-      name        = name
-      subnet_cidr = one([
-        for subnet in try(local.networks[local.machines[name].network].subnets, {}) : subnet.cidr
-        if cidrcontains(subnet.cidr, node.address)
-      ])
-    })
-    if node.configuration_delivery == "container"
   }
 
   truenas_tunables = merge([
@@ -391,8 +344,8 @@ resource "truenas_mail" "host" {
   fromemail       = "${local.machine_locations[each.key]}@${local.domains.infrastructure}"
   fromname        = local.machine_locations[each.key]
   outgoingserver  = "smtp.resend.com"
-  pass            = resend_api_key.host[each.key].token
-  pass_wo_version = parseint(substr(sha256(resend_api_key.host[each.key].id), 0, 12), 16)
+  pass            = data.terraform_remote_state.cloud.outputs.resend_host_tokens[each.key]
+  pass_wo_version = parseint(substr(sha256(data.terraform_remote_state.cloud.outputs.resend_host_key_ids[each.key]), 0, 12), 16)
   port            = 587
   provider        = truenas.hosts[each.key]
   security        = "TLS"

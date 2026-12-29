@@ -1,6 +1,5 @@
 [env]
 FNOX_PROFILE = "connect"
-TF_DATA_DIR = "{{ get_env(name='XDG_CACHE_HOME', default=env.HOME ~ '/.cache') }}/opentofu/homelab"
 
 [tools]
 ansible-core = "latest"
@@ -12,15 +11,16 @@ kubectl = "{{ exec(command=\"awk '/^kubernetes:/ { print substr($2, 2); found = 
 talosctl = "{{ exec(command=\"awk '/^talos:/ { print substr($2, 2); found = 1 } END { exit !found }' data/versions.yaml\") }}"
 
 # Deploy
+# Tasks take stack names, then OpenTofu options: `mise run plan cloud -refresh-only`.
 [tasks.apply]
 depends = ["check:inventory"]
 description = "Apply Reviewed Infrastructure Changes"
-run = "fnox exec -- tofu apply"
+run = "fnox exec -- scripts/run_tofu.sh apply"
 
 [tasks.plan]
 depends = ["check:inventory"]
 description = "Preview Infrastructure Changes"
-run = "fnox exec -- tofu plan"
+run = "fnox exec -- scripts/run_tofu.sh plan"
 
 # Development
 [tasks.check]
@@ -66,6 +66,10 @@ run = 'fnox exec --only OP_CONNECT_TOKEN -- scripts/render_hosts.sh "${XDG_CACHE
 description = "Download A Cluster Installation Image"
 run = "scripts/prepare_oci_image.sh"
 
+[tasks."migrate:stacks"]
+description = "Check Or Push The Split Of The Single-Root State"
+run = "fnox exec -- scripts/migrate_stacks.sh"
+
 [tasks."sync:clusters"]
 description = "Sync Workstation Kubeconfig & Talosconfig From 1Password"
 run = "fnox exec --only OP_CONNECT_TOKEN -- scripts/sync_client_configs.sh"
@@ -86,11 +90,17 @@ run = 'scripts/render_ssh_config.sh "${HOME}/.ssh/config.d/homelab"'
 # Setup
 [tasks.init]
 description = "Initialise Providers & The Remote Backend"
-run = "fnox exec -- tofu init -input=false"
+env = { TF_CLI_ARGS_init = "-input=false" }
+run = "fnox exec -- scripts/run_tofu.sh init"
 
 [tasks."init:offline"]
 description = "Initialise Providers Without Remote Backend"
-run = "tofu init -backend=false -input=false -lockfile=readonly"
+env = { TF_CLI_ARGS_init = "-backend=false -input=false -lockfile=readonly" }
+run = "scripts/run_tofu.sh init"
+
+[tasks."init:lock"]
+description = "Refresh Provider Checksums For Every Platform"
+run = 'for stack in cloud lan clusters; do tofu -chdir="stacks/${stack}" providers lock -platform=darwin_arm64 -platform=linux_amd64 || exit; done'
 
 [tasks.setup]
 description = "Set Up The Workstation"

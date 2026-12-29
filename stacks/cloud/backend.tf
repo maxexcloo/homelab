@@ -1,6 +1,6 @@
 terraform {
   backend "gcs" {
     bucket = "homelab-opentofu"
-    prefix = "homelab"
+    prefix = "homelab/cloud"
   }
 }

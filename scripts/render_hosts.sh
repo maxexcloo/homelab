@@ -29,7 +29,7 @@ hosts_file="${temporary_directory}/hosts.json"
 if [[ "${output_directory}" == --check ]]; then
   printf '{}\n' >"${hosts_file}"
 else
-  (cd "${repo_dir}" && fnox exec -- tofu output -json hosts) >"${hosts_file}"
+  (cd "${repo_dir}" && fnox exec -- scripts/run_tofu.sh output cloud -json hosts) >"${hosts_file}"
   vault="$(jq -er '.access.onepassword.vaults.homelab' "${inventory_file}")"
   openssl_command=openssl
   # macOS ships LibreSSL, whose passwd command cannot generate SHA-512 hashes.

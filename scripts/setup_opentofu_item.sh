@@ -17,7 +17,7 @@ if ! printf '%s' "${items}" | jq -e --arg title "${title}" 'any(.[]; .title == $
     --category "API Credential" \
     --title "${title}" \
     --vault "${vault}" \
-    "notesPlain=Provider environment for the homelab OpenTofu root." \
+    "notesPlain=Provider environment for the homelab OpenTofu stacks." \
     "$@" \
     >/dev/null
   echo "Created ${vault}/${title}. Populate every field before planning or applying."

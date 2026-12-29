@@ -90,14 +90,9 @@ data "talos_machine_configuration" "node" {
 locals {
   talos_client_endpoints = {
     for name, node in local.talos_nodes : name => compact([
-      try(node.tailscale_address, local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4, null),
+      try(node.tailscale_address, data.terraform_remote_state.cloud.outputs.tailscale_node_ipv4_addresses[name], null),
       node.address,
     ])
-  }
-
-  talos_cluster_api_addresses = {
-    for name, cluster in local.clusters :
-    name => try(local.talos_nodes[cluster.api_node].tailscale_address, local.talos_nodes[cluster.api_node].address)
   }
 
   talos_cluster_authentication_configuration = {
@@ -176,7 +171,7 @@ locals {
   talos_container_tailscale_environment = {
     for name, container in local.truenas_talos_containers : name => {
       TS_AUTH_ONCE              = "true"
-      TS_AUTHKEY                = tailscale_tailnet_key.talos_container[name].key
+      TS_AUTHKEY                = data.terraform_remote_state.cloud.outputs.tailscale_node_auth_keys[name]
       TS_DEBUG_OMIT_LOCAL_ADDRS = "true"
       TS_DEBUG_PRETENDPOINT     = "${container.address}:${local.talos_tailscale_port}"
       TS_HOSTNAME               = container.device_name
@@ -186,8 +181,6 @@ locals {
       TS_USERSPACE              = "false"
     }
   }
-
-  talos_container_tailscale_state_directory = "/var/lib/tailscale"
 
   # Setting evictionHard replaces every default signal, so all of them are listed.
   talos_kubelet_eviction_hard = {
@@ -233,7 +226,7 @@ locals {
         kind       = "ExtensionServiceConfig"
         name       = "tailscale"
         environment = compact([
-          "TS_AUTHKEY=${tailscale_tailnet_key.server[name].key}",
+          "TS_AUTHKEY=${data.terraform_remote_state.cloud.outputs.tailscale_node_auth_keys[name]}",
           # Keep Cilium's address out of the advertised endpoints: the firewall rule below is
           # stateful, so two nodes probing each other at once still open a path through the tunnel.
           "TS_DEBUG_OMIT_LOCAL_ADDRS=true",
@@ -372,21 +365,6 @@ locals {
     ]
   }
 
-  talos_nodes = merge([
-    for cluster_name, cluster in local.clusters : {
-      for node_name, node in cluster.nodes : node_name => merge(node, {
-        address               = try(node.address, local.machine_private_ipv4_addresses[node_name])
-        cluster               = cluster_name
-        configuration         = try(node.configuration, [])
-        dedicated             = try(node.dedicated, null)
-        install_disk_selector = try(node.install_disk_selector, null)
-        sysctls               = try(node.sysctls, {})
-        tailscale_tag         = node.configuration_delivery == "container" ? "tag:cluster-${cluster_name}" : "tag:${local.machines[node_name].type}"
-        time_servers          = try(node.time_servers, [])
-      })
-    }
-  ]...)
-
   talos_nodes_installed = {
     for name, node in local.talos_nodes : name => node
     if node.configuration_delivery != "container"
@@ -401,6 +379,40 @@ locals {
     kind       = "UserVolumeConfig"
     name       = "local-path-provisioner"
     volumeType = "directory"
+  }
+
+  truenas_talos_container_kubelet_configurations = {
+    for name, container in local.truenas_talos_containers : name => {
+      machine = {
+        kubelet = {
+          image = "ghcr.io/siderolabs/kubelet:${local.clusters[container.cluster].kubernetes_version}"
+          extraMounts = [
+            {
+              destination = local.talos_dataset_root
+              options     = ["rbind", "rslave", "rw"]
+              source      = local.talos_dataset_root
+              type        = "bind"
+            },
+          ]
+          extraConfig = {
+            # Unused images age out; the dataset is shared, so its usage never triggers GC.
+            imageGCHighThresholdPercent = 100
+            imageGCLowThresholdPercent  = 98
+            imageMaximumGCAge           = "168h"
+
+            # A larger node filesystem reserve takes too much of the shared model disk.
+            evictionHard = merge(local.talos_kubelet_eviction_hard, { "nodefs.available" = "1%" })
+
+            kubeReserved = {
+              memory = "1Gi"
+            }
+            systemReserved = {
+              memory = "${floor(local.machines[name].memory_bytes / 1024) - container.memory_gib * 1024 * 1024}Ki"
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -482,9 +494,12 @@ resource "talos_machine_configuration_apply" "container" {
     reset    = false
   }
 
-  depends_on = [truenas_app.controlplane]
-
   lifecycle {
+    precondition {
+      condition     = can(data.terraform_remote_state.lan.outputs.talos_container_apps[each.key])
+      error_message = "Apply the lan stack to create this node's TrueNAS container before configuring it."
+    }
+
     precondition {
       condition     = onepassword_item.talos_recovery[each.value.cluster].uuid != ""
       error_message = "Store this cluster's Talos recovery material before applying container configuration."

@@ -21,11 +21,6 @@ terraform {
       version = "~> 0.0.7"
     }
 
-    oci = {
-      source  = "oracle/oci"
-      version = "~> 10.0"
-    }
-
     onepassword = {
       source  = "1Password/onepassword"
       version = "~> 3.3"
@@ -44,21 +39,6 @@ terraform {
     tailscale = {
       source  = "tailscale/tailscale"
       version = "~> 0.30.0"
-    }
-
-    talos = {
-      source  = "siderolabs/talos"
-      version = "~> 0.12.0"
-    }
-
-    truenas = {
-      source  = "truenas/truenas"
-      version = "~> 1.12.0"
-    }
-
-    unifi = {
-      source  = "ubiquiti-community/unifi"
-      version = "~> 0.70.0"
     }
   }
 }
