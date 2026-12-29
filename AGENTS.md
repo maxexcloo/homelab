@@ -13,12 +13,13 @@ validation and dispatches `flylab` monitoring refreshes).
 
 ## Invariants
 
-- `scripts/read_inventory.sh` derives `inventory.json`, which OpenTofu
-  reads; regenerate with `hk fix`.
-- Machine `butane` is install-only; Ansible manages `sync`.
+- `scripts/read_inventory.sh` derives `inventory.json` for OpenTofu;
+  regenerate with `hk fix`.
+- Machine `butane` is install-only; Ansible manages `sync` and Mercury's
+  rootful Connect Quadlets.
 - Installable Ignition must derive the `core` password hash from the machine's
-  1Password login. Never install `--check` output: the image disables
-  passwordless sudo and `--check` locks the password.
+  1Password login. Never install `--check` output: it locks the
+  password and the image disables passwordless sudo.
 - `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Homelab/OpenTofu`
   credential item; OpenTofu never manages it. Resolve credentials only inside
   Mise tasks with `fnox exec`.
@@ -37,10 +38,10 @@ validation and dispatches `flylab` monitoring refreshes).
   sensitivity, quotas, share identities or backup schedules; leave system
   datasets, app-managed children and replication receivers native. Never let
   routine destroys reset Talos nodes or retained substrate.
-- Let the 1Password vault carry scope: omit tags in the `Homelab` vault, use
-  only the configured ownership tag in cluster and Flylab vaults, and omit
+- Scope by 1Password vault: omit tags in `Homelab`, use only
+  the configured ownership tag in cluster and Flylab vaults, and omit
   cluster names from titles inside cluster vaults. Use plain `password` for
-  managed secrets; use `password_wo` with constant `password_wo_version = 1`
+  managed secrets; `password_wo` with constant `password_wo_version = 1`
   only for ephemeral `random_password` values.
 
 ## Pending Updates
