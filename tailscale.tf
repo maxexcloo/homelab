@@ -106,7 +106,7 @@ locals {
     if machine.type != null && can(local.machine_tailscale_names[name])
   }
 
-  tailscale_monitoring_sources = ["tag:cluster-monitoring", "tag:monitoring", "tag:vm"]
+  tailscale_monitoring_sources = ["tag:monitoring", "tag:vm"]
 
   tailscale_monitoring_types = toset([
     for name in keys(local.tailscale_monitoring_machine_ports) : local.machines[name].type
@@ -227,17 +227,6 @@ resource "tailscale_oauth_client" "fly" {
   description = "Fly"
   scopes      = ["auth_keys"]
   tags        = ["tag:monitoring"]
-
-  depends_on = [tailscale_acl.default]
-}
-
-resource "tailscale_oauth_client" "monitoring" {
-  for_each = local.clusters
-
-  # Replace this client when changing tags; successful updates may not persist them.
-  description = "Kubelab ${each.key} Monitoring"
-  scopes      = ["auth_keys"]
-  tags        = ["tag:cluster-monitoring"]
 
   depends_on = [tailscale_acl.default]
 }

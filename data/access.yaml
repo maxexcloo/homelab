@@ -99,7 +99,6 @@ tailscale:
         - tcp:443
       src:
         - tag:ci
-        - tag:cluster-monitoring
         - tag:monitoring
         - tag:vm
     - cluster: syd
@@ -108,13 +107,6 @@ tailscale:
         - tcp:443
       src:
         - tag:monitoring
-    # In-cluster monitoring sidecars reach the API server at its node's Tailscale address.
-    - dst:
-        - tag:cluster-syd
-      ip:
-        - tcp:6443
-      src:
-        - tag:cluster-monitoring
     - dst:
         - "*"
         - autogroup:internet
@@ -130,7 +122,6 @@ tailscale:
     - tag:appliance
     - tag:backup
     - tag:ci
-    - tag:cluster-monitoring
     - tag:monitoring
     - tag:router
     - tag:server
