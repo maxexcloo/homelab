@@ -36,6 +36,7 @@ locals {
       for interface_index, interface in try(machine.interfaces, []) : {
         address   = try(interface.disabled, false) ? null : try(interface.address, null)
         bridge    = try(interface.bridge, null)
+        disabled  = try(interface.disabled, false)
         local_dns = try(interface.local_dns, true)
         mac       = lower(interface.mac_address)
         machine   = machine_name

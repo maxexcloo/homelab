@@ -18,7 +18,7 @@ locals {
       mac      = interface.mac
       name     = local.machines[interface.machine].name
     }
-    if local.machines[interface.machine].network == local.unifi_network
+    if !interface.disabled && local.machines[interface.machine].network == local.unifi_network
   }
 
   unifi_network = one([for machine in values(local.machines) : machine.network if machine.platform == "unifi"])
