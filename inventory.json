@@ -103,6 +103,19 @@
       "tailscale": true,
       "type": "workstation"
     },
+    "minibook-x": {
+      "beszel": false,
+      "fqdn": "minibook-x.mbk.excloo.net",
+      "location": "minibook-x",
+      "login_title": null,
+      "monitoring": true,
+      "name": "MiniBook X",
+      "network": "mbk",
+      "platform": "macos",
+      "public_fqdn": null,
+      "tailscale": true,
+      "type": null
+    },
     "nanokvm": {
       "beszel": false,
       "fqdn": "nanokvm.mbk.excloo.net",
