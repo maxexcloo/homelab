@@ -119,11 +119,6 @@ machines:
           path: /app/5c53de3b_esphome
           port: 443
           scheme: https
-        espresense-companion:
-          name: ESPresense Companion
-          path: /app/f32ea98b_espresense-companion
-          port: 443
-          scheme: https
         management:
           group: Smart Home
           monitoring: true
@@ -133,11 +128,6 @@ machines:
         matter-hub:
           name: Home Assistant Matter Hub
           path: /app/3fd9e6b0_hamh
-          port: 443
-          scheme: https
-        matter-server:
-          name: Matter Server
-          path: /app/core_matter_server
           port: 443
           scheme: https
         roborock:
