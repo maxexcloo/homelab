@@ -22,6 +22,8 @@ read -r image_hash _ < <(printf '%s' "${image_url}" | openssl dgst -sha256 -r)
 image_directory="${cache_dir}/images/${image_hash}"
 image_path="${image_directory}/$(basename "${image_url%%[?#]*}")"
 mkdir -p "${image_directory}"
-curl --fail --location --output "${image_path}.part" --retry 3 "${image_url}"
-mv "${image_path}.part" "${image_path}"
+if [[ ! -f "${image_path}" ]]; then
+  curl --fail --location --output "${image_path}.part" --retry 3 "${image_url}"
+  mv "${image_path}.part" "${image_path}"
+fi
 printf 'Prepared %s\nExport before planning the upload:\n  export TF_VAR_oci_talos_image_path="%s"\n' "${image_path}" "${image_path}"
