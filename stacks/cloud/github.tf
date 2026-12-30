@@ -1,0 +1,28 @@
+locals {
+  # The Gatus workflow reads these, so CI needs no 1Password access.
+  github_actions_secrets = merge(
+    {
+      CLOUDFLARE_ACCESS_CLIENT_ID     = cloudflare_zero_trust_access_service_token.fly.client_id
+      CLOUDFLARE_ACCESS_CLIENT_SECRET = cloudflare_zero_trust_access_service_token.fly.client_secret
+      FLY_API_TOKEN                   = data.onepassword_item.fly.password
+      RESEND_API_KEY                  = resend_api_key.fly.token
+      TAILSCALE_OAUTH_CLIENT_SECRET   = tailscale_oauth_client.fly.key
+    },
+    # An empty field gets no secret, which switches Gatus to email alerts.
+    {
+      for name, value in {
+        PUSHOVER_APPLICATION_TOKEN = data.onepassword_item.pushover.password
+        PUSHOVER_USER_KEY          = data.onepassword_item.pushover.username
+      } : name => value
+      if nonsensitive(value != null && value != "")
+    },
+  )
+}
+
+resource "github_actions_secret" "gatus" {
+  for_each = local.github_actions_secrets
+
+  repository  = "homelab"
+  secret_name = each.key
+  value       = each.value
+}

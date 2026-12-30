@@ -23,7 +23,8 @@ OpenTofu stacks in `stacks/` apply locally in order:
 - `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Automation/OpenTofu`
   credential item; OpenTofu never manages it. Resolve credentials only inside
   Mise tasks with `fnox exec`.
-- Resolve Gatus credentials only in GitHub Actions.
+- `stacks/cloud` writes Gatus credentials as Actions secrets; CI never reads
+  1Password.
 - Generated host credential files use mode `0600` and declare `user` metadata
   when read by a service user.
 - Keep consumer settings beside their owner in `data/` without app-name
@@ -41,8 +42,8 @@ OpenTofu stacks in `stacks/` apply locally in order:
   datasets, app-managed children and replication receivers native. Never let
   routine destroys reset Talos nodes or retained substrate.
 - Scope by 1Password vault: omit tags in `Homelab`, use only
-  the configured ownership tag in cluster and Flylab vaults, and omit
-  cluster names from titles inside cluster vaults. Use plain `password` for
+  the configured ownership tag in cluster vaults, and omit
+  cluster names from their titles. Use plain `password` for
   managed secrets; `password_wo` with constant `password_wo_version = 1`
   only for ephemeral `random_password` values.
 

@@ -11,6 +11,7 @@ on:
       - inventory.json
       - scripts/read_inventory.sh
       - tests/test_fly.py
+      - tests/test_render.py
   push:
     branches:
       - main
@@ -45,7 +46,7 @@ jobs:
         with:
           # check:inventory formats with Oxfmt, which runs on Node; nothing here runs check:base.
           base-tools: false
-          tools: 1password-cli flux2 flyctl fnox hk jq kubectl node oxfmt python ruff shellcheck uv yq
+          tools: flux2 flyctl hk jq kubectl node oxfmt python ruff shellcheck uv yq
       - name: Run Checks
         run: >-
           mise run check:inventory ::: check:python ::: check:shell ::: test:python
@@ -54,8 +55,14 @@ jobs:
       - if: github.ref == 'refs/heads/main'
         name: Deploy
         env:
+          CLOUDFLARE_ACCESS_CLIENT_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
+          CLOUDFLARE_ACCESS_CLIENT_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
           FLYLAB_SKIP_UNCHANGED: ${{ !inputs.force }}
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          PUSHOVER_APPLICATION_TOKEN: ${{ secrets.PUSHOVER_APPLICATION_TOKEN }}
+          PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          TAILSCALE_OAUTH_CLIENT_SECRET: ${{ secrets.TAILSCALE_OAUTH_CLIENT_SECRET }}
         run: |
-          : "${OP_SERVICE_ACCOUNT_TOKEN:?Set the OP_SERVICE_ACCOUNT_TOKEN Actions secret}"
-          fnox --config gatus/deploy.fnox.toml --profile default exec -- python .github/scripts/fly.py
+          : "${FLY_API_TOKEN:?Apply stacks/cloud to set the Actions secrets}"
+          python .github/scripts/fly.py

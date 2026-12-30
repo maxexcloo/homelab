@@ -1,7 +1,6 @@
 # /// script
 # dependencies = ["pyyaml"]
 # ///
-import hashlib
 import json
 import os
 import subprocess
@@ -12,13 +11,16 @@ from pathlib import Path
 
 import yaml
 
+# Maps each 1Password reference a route header may use to the Actions secret that
+# supplies it. Add the secret to stacks/cloud/github.tf and gatus.yaml too.
+ACTIONS_SECRETS = {}
+
 # Gatus reaches public routes through Cloudflare, so Access-protected ones need
 # Homelab's monitoring service token.
 CLOUDFLARE_ACCESS_HEADERS = {
-    "cf-access-client-id": "op://Flylab/Cloudflare Access Service Token/username",
-    "cf-access-client-secret": "op://Flylab/Cloudflare Access Service Token/password",
+    "cf-access-client-id": "CLOUDFLARE_ACCESS_CLIENT_ID",
+    "cf-access-client-secret": "CLOUDFLARE_ACCESS_CLIENT_SECRET",
 }
-
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
@@ -49,22 +51,25 @@ def source_repository(name, default=None):
 
 def monitoring_credentials(inventory):
     headers = {}
-    secrets = {}
+    secrets = set()
     for entry in inventory:
-        entry_headers = dict(entry["headers"])
+        entry_headers = {}
+        for header, reference in entry["headers"].items():
+            if reference not in ACTIONS_SECRETS:
+                raise ValueError(
+                    f"No Actions secret supplies {reference}, used by the {header} "
+                    f"header for {entry['monitor']}; map it in ACTIONS_SECRETS"
+                )
+            entry_headers[header] = ACTIONS_SECRETS[reference]
         if entry.get("cloudflareAccess"):
             entry_headers.update(CLOUDFLARE_ACCESS_HEADERS)
-        for header, reference in entry_headers.items():
-            name = (
-                "GATUS_HEADER_"
-                + hashlib.sha256(reference.encode()).hexdigest()[:16].upper()
-            )
+        for header, name in entry_headers.items():
             value = "${" + name + "}"
             endpoint_headers = headers.setdefault(entry["monitor"], {})
             if endpoint_headers.get(header.lower(), value) != value:
                 raise ValueError(f"Conflicting monitoring header: {entry['monitor']}")
             endpoint_headers[header.lower()] = value
-            secrets[name] = reference
+            secrets.add(name)
     return headers, secrets
 
 
@@ -191,14 +196,10 @@ def provider_endpoints(providers):
     return sorted(probes, key=lambda probe: probe["name"].casefold())
 
 
-def write_fnox_secrets(path, secrets):
+def declare_secrets(path, secrets):
     with path.open("a") as file:
-        for name, reference in sorted(secrets.items()):
-            file.write(
-                f"\n[secrets.{name}]\n"
-                'provider = "flylab"\n'
-                f"value = {json.dumps(reference)}\n"
-            )
+        for name in sorted(secrets):
+            file.write(f"\n[secrets.{name}]\n")
 
 
 def render(kubelab, homelab, output):
@@ -242,7 +243,7 @@ def render(kubelab, homelab, output):
             # A rejected token redirects to the Access login page, which would pass.
             if "cf-access-client-id" in probe["headers"]:
                 probe["client"] = {"ignore-redirect": True}
-    write_fnox_secrets(output / "fnox.toml", secrets)
+    declare_secrets(output / "secrets.toml", secrets)
     infrastructure = infrastructure_endpoints(machines)
     providers = provider_endpoints(homelab_inventory["providers"])
     for name, entries in {

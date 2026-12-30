@@ -1,7 +1,0 @@
-# Only the deploy step reads this; every secret in fnox.toml is sent to Fly.
-[providers.flylab]
-type = "1password"
-vault = "Flylab"
-
-[secrets]
-FLY_API_TOKEN = { provider = "flylab", value = "Fly.io/password" }

@@ -52,7 +52,7 @@ if [ -n "${FLYLAB_RENDER_DIRECTORY:-}" ]; then
 else
   output=$(mktemp -d)
 fi
-cp -R gatus/app gatus/Dockerfile gatus/fly.toml gatus/fnox.toml gatus/start.sh "$output"
+cp -R gatus/app gatus/Dockerfile gatus/fly.toml gatus/secrets.toml gatus/start.sh "$output"
 uv run --script gatus/render.py "$output"
 echo "$output"
 '''
