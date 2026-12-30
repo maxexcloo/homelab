@@ -60,7 +60,8 @@ output "tailscale_node_auth_keys" {
 output "tailscale_node_ipv4_addresses" {
   description = "Tailscale IPv4 addresses of joined Talos nodes, read by the clusters stack."
   value = {
-    for name in keys(local.talos_nodes) : name => local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4
-    if try(local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4, null) != null
+    for name, node in local.talos_nodes : name => local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4
+    # A container node shares its machine name with the TrueNAS host, whose address this would be.
+    if node.configuration_delivery != "container" && try(local.tailscale_device_addresses[local.machine_tailscale_names[name]].ipv4, null) != null
   }
 }

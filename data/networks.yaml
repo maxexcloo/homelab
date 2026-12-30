@@ -1,8 +1,5 @@
 networks:
-  fre:
-    name: Fremont
   mbk:
-    name: Meadowbank
     subnets:
       default:
         cidr: 10.0.0.1/22
@@ -11,7 +8,6 @@ networks:
       iot:
         cidr: 10.3.0.1/22
   syd:
-    name: Sydney
     oci:
       cidr: 10.20.0.0/16
       dns_label: excloo

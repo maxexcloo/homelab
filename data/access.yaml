@@ -1,7 +1,6 @@
 oidc_issuer_url: https://id.excloo.com
 cloudflare_access:
   name: Excloo ID
-  policy_key: excloo_id
 onepassword:
   cluster_vault_prefix: "Kubelab "
   ownership_tag: Homelab

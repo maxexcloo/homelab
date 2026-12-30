@@ -4,6 +4,7 @@ locals {
   root = "${path.module}/../.."
 
   access              = yamldecode(file("${local.root}/data/access.yaml"))
+  cluster_settings    = yamldecode(file("${local.root}/data/clusters.yaml"))
   domains             = yamldecode(file("${local.root}/data/domains.yaml")).domains
   inventory           = jsondecode(file("${local.root}/inventory.json"))
   machines_by_network = yamldecode(file("${local.root}/data/machines.yaml")).machines
@@ -13,7 +14,7 @@ locals {
   versions            = yamldecode(file("${local.root}/data/versions.yaml"))
 
   clusters = {
-    for name, cluster in yamldecode(file("${local.root}/data/clusters.yaml")).clusters : name => merge(cluster, {
+    for name, cluster in local.cluster_settings.clusters : name => merge(cluster, {
       kubernetes_version = local.versions.kubernetes
       talos_version      = local.versions.talos
     })
@@ -115,7 +116,7 @@ locals {
 
   talos_container_tailscale_state_directory = "/var/lib/tailscale"
 
-  talos_dataset_root = yamldecode(file("${local.root}/data/clusters.yaml")).dataset_root
+  talos_dataset_root = local.cluster_settings.dataset_root
 
   talos_nodes = merge([
     for cluster_name, cluster in local.clusters : {

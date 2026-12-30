@@ -1,10 +1,8 @@
 locals {
   dns_machine_services = {
     for service_key, service in local.machine_services : service_key => {
-      content  = try(service.dns_lan, false) ? local.machine_private_ipv4_addresses[service.machine] : local.machine_fqdns[service.machine]
       hostname = service.hostname
       machine  = service.machine
-      type     = try(service.dns_lan, false) ? "A" : "CNAME"
       zone     = one([for zone in local.cloudflare_zones : zone if endswith(".${service.hostname}", ".${zone}")])
     }
     if try(service.dns_record, false)
@@ -110,9 +108,9 @@ locals {
     },
     {
       for service_key, service in local.dns_machine_services : "service/${service_key}" => {
-        content = service.content
+        content = local.machine_fqdns[service.machine]
         name    = service.hostname
-        type    = service.type
+        type    = "CNAME"
         zone    = service.zone
       }
     },
