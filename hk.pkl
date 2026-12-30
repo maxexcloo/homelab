@@ -4,6 +4,10 @@ import "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Builtin
 
 // Shared Mise check tasks cover Actions, formatting, Python, shell and whitespace.
 steps {
+  ["ansible"] = new Step {
+    glob = List("ansible/**")
+    check = "ansible-playbook --inventory localhost, --syntax-check ansible/sync_hosts.yaml"
+  }
   ["butane"] = new Step {
     glob = List("data/**", "templates/hosts/**", "scripts/read_inventory.sh", "scripts/render_hosts.sh")
     check = "scripts/render_hosts.sh --check"
