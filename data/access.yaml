@@ -6,6 +6,7 @@ onepassword:
   cluster_vault_prefix: "Kubelab "
   ownership_tag: Homelab
   vaults:
+    automation: Automation
     flylab: Flylab
     homelab: Homelab
 ssh:

@@ -2,9 +2,9 @@
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-references="$(yq -p toml -oy -r '.secrets[] | select(.provider == "homelab") | .value' "${repo_dir}/fnox.toml")"
+references="$(yq -p toml -oy -r '.secrets[] | select(.provider == "automation") | .value' "${repo_dir}/fnox.toml")"
 title="$(cut -d/ -f1 <<<"${references}" | sort -u)"
-vault="$(yq -er '.onepassword.vaults.homelab' "${repo_dir}/data/access.yaml")"
+vault="$(yq -er '.onepassword.vaults.automation' "${repo_dir}/data/access.yaml")"
 
 set --
 while IFS= read -r reference; do
