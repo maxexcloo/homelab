@@ -8,7 +8,7 @@ and boot settings), Kubernetes cluster substrate and Gatus
 Kubernetes API resources, `bluemax` owns OS packages and image defaults, and
 `dotfiles` owns user configuration, application runtimes and rootless ingress.
 
-OpenTofu stacks in `stacks/` apply locally in order:
+OpenTofu stacks in `stacks/` apply from the Mac in order:
 `cloud`, `lan`, `clusters`. CI validates and deploys Gatus.
 
 ## Invariants
@@ -19,22 +19,23 @@ OpenTofu stacks in `stacks/` apply locally in order:
   rootful Connect Quadlets.
 - Installable Ignition must derive the `core` password hash from the machine's
   1Password login. Never install `--check` output: it locks the
-  password and the image disables passwordless sudo.
+  password and sudo needs one.
 - `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Automation/OpenTofu: Homelab`
   credential item; OpenTofu never manages it. Resolve credentials only inside
   Mise tasks with `fnox exec`.
 - `stacks/cloud` writes Gatus credentials as Actions secrets; CI never reads
   1Password.
 - Generated host credential files use mode `0600` and declare `user` metadata
-  when read by a service user.
+  when service users read them.
 - Keep consumer settings beside their owner in `data/` without app-name
   wrappers; Homepage UI belongs in `kubelab`.
 
 ## OpenTofu & State Safety
 
-- `mise run plan [stack]` is read-only.
+- `mise run plan [stack]` is read-only; only `mise run apply` gets the Connect
+  write token, with no fallback.
 - Stacks read only earlier stacks' outputs and share `modules/inventory`.
-- Keep temporary `moved`, `removed` and `import` blocks in the stack's
+- Keep `moved`, `removed` and `import` blocks in the stack's
   `migrations.tf`; remove once verified.
 - Commit `.terraform.lock.hcl` with `darwin_arm64` and `linux_amd64` checksums.
 - Adopt existing TrueNAS resources without altering live ACLs, case
@@ -49,15 +50,14 @@ OpenTofu stacks in `stacks/` apply locally in order:
 
 ## Pending Updates
 
-A full update check installs nothing and covers:
+Full update checks install nothing and cover:
 
 - **Home Assistant**: every update entity.
-- **Hosts**: every machine in `data/machines.yaml` not covered elsewhere,
-  including staged `bluemax` images, containers, Flatpaks, side-loaded
-  binaries and device firmware. Wake Mars through Home Assistant and also check
-  its AppImages against their dotfiles pins, Steam, the game launchers, game
-  mods and the distrobox.
+- **Hosts**: other machines in `data/machines.yaml`, including staged `bluemax`
+  images, containers, Flatpaks, side-loaded binaries and device firmware. Wake
+  Mars through Home Assistant and check its AppImages against dotfiles pins,
+  Steam, game launchers, game mods and distrobox.
 - **Platforms**: Talos, Kubernetes, TrueNAS and its apps, and UniFi.
-- **Renovate**: open update PRs and dependency dashboards.
+- **Renovate**: open PRs and dependency dashboards.
 - **TRMNL Panels**: firmware, using `mise run upload --check` in
   `~/Projects/trmnl-builds`.

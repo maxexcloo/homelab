@@ -60,6 +60,11 @@ Each stack also owns the 1Password items for its credentials. Name a stack to wo
 on it alone, for example `mise run plan cloud`; without one, tasks run every stack
 in the order above. OpenTofu options go last: `mise run plan cloud -refresh-only`.
 
+Plans use the workstation's own 1Password Connect token, which only needs to read.
+Applies run on the Mac: `mise run apply` asks the 1Password desktop app for the
+write token in `Ops/Connect Token: OpenTofu Apply`, passes it only to OpenTofu
+and stops if it cannot read it.
+
 Outputs change only on apply, so apply `cloud` before planning a stack that needs
 its change. After a Talos node first joins or rejoins Tailscale, apply `cloud`,
 then `clusters`, to use its new address.
