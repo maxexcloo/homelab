@@ -26,6 +26,11 @@ install_config() {
   install -m 600 "${source}" "${destination}"
 }
 
+# Secret references reject the colon in item titles, so notes are read by title.
+read_note() {
+  op item get "$1" --fields label=notesPlain --format json --vault "$2" | jq -er '.value'
+}
+
 talosconfig_path=""
 
 yq -r '.clusters | keys | .[]' "${inventory_path}" >"${temporary_directory}/clusters"
@@ -38,13 +43,13 @@ while IFS= read -r cluster; do
 
   echo "  - Fetching ${cluster} from vault '${vault}'..."
 
-  op read "op://${vault}/Kubernetes Client Configuration/notesPlain" >"${kube_file}"
+  read_note "Platform: Kubernetes Client Configuration" "${vault}" >"${kube_file}"
   context="$(kubectl --kubeconfig "${kube_file}" config current-context)"
   if [[ "${context}" != "${cluster}" ]]; then
     kubectl --kubeconfig "${kube_file}" config rename-context "${context}" "${cluster}" >/dev/null
   fi
 
-  op read "op://${vault}/Talos Client Configuration/notesPlain" >"${talos_file}"
+  read_note "Platform: Talos Client Configuration" "${vault}" >"${talos_file}"
   talosctl --talosconfig "${talos_file}" config contexts >/dev/null
   if [[ -z "${talosconfig_path}" ]]; then
     talosconfig_path="${temporary_directory}/talosconfig"

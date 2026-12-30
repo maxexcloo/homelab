@@ -20,7 +20,7 @@ OpenTofu stacks in `stacks/` apply locally in order:
 - Installable Ignition must derive the `core` password hash from the machine's
   1Password login. Never install `--check` output: it locks the
   password and the image disables passwordless sudo.
-- `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Automation/OpenTofu`
+- `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Automation/OpenTofu: Homelab`
   credential item; OpenTofu never manages it. Resolve credentials only inside
   Mise tasks with `fnox exec`.
 - `stacks/cloud` writes Gatus credentials as Actions secrets; CI never reads
@@ -41,9 +41,9 @@ OpenTofu stacks in `stacks/` apply locally in order:
   sensitivity, quotas, share identities or backup schedules; leave system
   datasets, app-managed children and replication receivers native. Never let
   routine destroys reset Talos nodes or retained substrate.
-- Scope by 1Password vault: omit tags in `Homelab`, use only
-  the configured ownership tag in cluster vaults, and omit
-  cluster names from their titles. Use plain `password` for
+- Title 1Password items `<Kind>: <Subject>`: untagged in `Homelab`;
+  `Platform: <Subject>` in cluster vaults, with only the configured
+  ownership tag and no cluster name. Use plain `password` for
   managed secrets; `password_wo` with constant `password_wo_version = 1`
   only for ephemeral `random_password` values.
 

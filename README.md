@@ -15,11 +15,12 @@ mise run setup
 mise run check
 ```
 
-Setup creates the `Automation/OpenTofu` credential item if missing; fill in its
-fields and rerun setup. `truenas_connections` is a JSON map keyed by machine
-name with each TrueNAS API's `api_key` and `url`. `github_token` is a
-fine-grained GitHub token limited to this repository with **Secrets: Read and
-write**; renew it before it expires, or `cloud` plans fail.
+Setup creates the `Automation/OpenTofu: Homelab` credential item if missing; set
+the ID it prints in `fnox.toml`, fill in the fields and rerun setup.
+`truenas_connections` is a JSON map keyed by machine name with each TrueNAS
+API's `api_key` and `url`. `github_token` is a fine-grained GitHub token limited
+to this repository with **Secrets: Read and write**; renew it before it expires,
+or `cloud` plans fail.
 
 The `Homelab` and cluster vaults hold only items OpenTofu or the cluster
 reconciler creates. Hand-made items go in `Automation` when a token reads them
@@ -91,8 +92,8 @@ RetroDECK library is recoverable from Syncthing or backup.
    if `tailscale ip -4` changed.
 2. Restore `~/.local/share/webstation` (including `.config` and saves) from
    backup, and `~/retrodeck/{bios,roms}` from Syncthing or backup.
-3. As the Mars user, pipe `streaming-broker-secret` from `Kubelab SYD/RoMM` into
-   `podman secret create romm-streaming-broker -`.
+3. As the Mars user, pipe `streaming-broker-secret` from `Kubelab SYD/App: RoMM`
+   into `podman secret create romm-streaming-broker -`.
 4. Run `mise run sync:hosts mars` from Homelab, then run `mise trust`,
    `mise run setup` and `mise run setup:finish` from
    [Dotfiles](https://github.com/maxexcloo/dotfiles) on Mars.
@@ -101,7 +102,7 @@ RetroDECK library is recoverable from Syncthing or backup.
    `systemctl --user start traefik.service romm-streaming.service`. Install the
    SyncThingy Flatpak, enable `syncthingy.service`, and set the Syncthing GUI
    login to the Mars workstation login from 1Password.
-6. Reset the Punktfunk console password from `Homelab/Punktfunk` using
+6. Reset the Punktfunk console password from `Homelab/Service: Punktfunk` using
    [Punktfunk's password reset procedure](https://docs.punktfunk.unom.io/docs/troubleshooting-startup),
    pair a client, and launch a game from RoMM to verify streaming and saves.
 7. Set up `beszel-agent.service` against `/usr/bin/beszel-agent` with the
@@ -135,10 +136,11 @@ changed or Gatus is unhealthy. It removes Fly secrets not declared in the
 rendered `secrets.toml`.
 
 The workflow never reads 1Password: the `cloud` stack writes its credentials as
-GitHub Actions secrets. After rotating one or changing `Automation/Fly.io` or
-`Automation/Pushover`, run `mise run apply cloud`, then run the workflow manually
-with `force`, as the rendered configuration is unchanged. Gatus alerts through
-Pushover, or by Resend email when either Pushover field is empty.
+GitHub Actions secrets. After rotating one or changing
+`Automation/Fly.io: Gatus Deploy` or `Automation/Pushover: Gatus`, run
+`mise run apply cloud`, then run the workflow manually with `force`, as the
+rendered configuration is unchanged. Gatus alerts through Pushover, or by Resend
+email when either Pushover field is empty.
 
 Rendering fails if a route's monitoring header uses a 1Password reference that
 `ACTIONS_SECRETS` in `gatus/render.py` does not map to an Actions secret.

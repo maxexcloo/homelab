@@ -6,7 +6,7 @@ locals {
         cluster        = cluster_name
         key_name       = "cluster-${cluster_name}-${bucket_name}"
         retention_days = try(bucket.retention_days, null)
-        title          = "Backblaze B2: ${bucket.name}"
+        title          = "Platform: Backblaze B2: ${bucket.name}"
       }
     }
   ]...)
