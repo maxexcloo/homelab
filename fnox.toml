@@ -15,4 +15,5 @@ TF_VAR_oci_private_key_base64 = { provider = "homelab", value = "OpenTofu/oci_pr
 TF_VAR_oci_tenancy_ocid = { provider = "homelab", value = "OpenTofu/oci_tenancy_ocid" }
 TF_VAR_truenas_connections = { provider = "homelab", value = "OpenTofu/truenas_connections" }
 UNIFI_API = { provider = "homelab", value = "OpenTofu/unifi_api" }
-UNIFI_API_KEY = { provider = "homelab", value = "OpenTofu/unifi_api_key" }
+UNIFI_PASSWORD = { provider = "homelab", value = "OpenTofu/unifi_password" }
+UNIFI_USERNAME = { provider = "homelab", value = "OpenTofu/unifi_username" }
