@@ -345,16 +345,6 @@
       "scheme": "https",
       "url": "https://luna.mbk.excloo.net/app/5c53de3b_esphome"
     },
-    "luna/espresense-companion": {
-      "hostnames": ["luna.mbk.excloo.net"],
-      "machine": "luna",
-      "monitoring": false,
-      "name": "ESPresense Companion",
-      "path": "/app/f32ea98b_espresense-companion",
-      "port": 443,
-      "scheme": "https",
-      "url": "https://luna.mbk.excloo.net/app/f32ea98b_espresense-companion"
-    },
     "luna/management": {
       "group": "Smart Home",
       "hostnames": ["luna.mbk.excloo.net"],
@@ -374,16 +364,6 @@
       "port": 443,
       "scheme": "https",
       "url": "https://luna.mbk.excloo.net/app/3fd9e6b0_hamh"
-    },
-    "luna/matter-server": {
-      "hostnames": ["luna.mbk.excloo.net"],
-      "machine": "luna",
-      "monitoring": false,
-      "name": "Matter Server",
-      "path": "/app/core_matter_server",
-      "port": 443,
-      "scheme": "https",
-      "url": "https://luna.mbk.excloo.net/app/core_matter_server"
     },
     "luna/roborock": {
       "credentials": {
