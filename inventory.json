@@ -389,6 +389,7 @@
       "credentials": {
         "username": "max@excloo.com"
       },
+      "dns_lan": true,
       "dns_tailscale": true,
       "group": "Smart Home",
       "hostname": "api-rr.m8s.day",
