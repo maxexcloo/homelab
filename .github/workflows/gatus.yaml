@@ -35,7 +35,7 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
       group: gatus-${{ github.ref == 'refs/heads/main' && 'deploy' || github.ref }}
     env:
-      FLYLAB_RENDER_DIRECTORY: /tmp/gatus-render
+      GATUS_RENDER_DIRECTORY: /tmp/gatus-render
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -57,8 +57,8 @@ jobs:
         env:
           CLOUDFLARE_ACCESS_CLIENT_ID: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_ID }}
           CLOUDFLARE_ACCESS_CLIENT_SECRET: ${{ secrets.CLOUDFLARE_ACCESS_CLIENT_SECRET }}
-          FLYLAB_SKIP_UNCHANGED: ${{ !inputs.force }}
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          GATUS_SKIP_UNCHANGED: ${{ !inputs.force }}
           PUSHOVER_APPLICATION_TOKEN: ${{ secrets.PUSHOVER_APPLICATION_TOKEN }}
           PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

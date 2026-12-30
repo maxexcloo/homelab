@@ -45,8 +45,8 @@ run = "tofu fmt -recursive"
 description = "Render Gatus Without Resolving Secrets Or Deploying"
 run = '''
 set -eu
-if [ -n "${FLYLAB_RENDER_DIRECTORY:-}" ]; then
-  output=$FLYLAB_RENDER_DIRECTORY
+if [ -n "${GATUS_RENDER_DIRECTORY:-}" ]; then
+  output=$GATUS_RENDER_DIRECTORY
   mkdir -p -- "$(dirname -- "$output")"
   mkdir -- "$output"
 else
