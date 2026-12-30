@@ -389,19 +389,17 @@
       "credentials": {
         "username": "max@excloo.com"
       },
-      "dns_lan": true,
-      "dns_record": true,
       "dns_tailscale": true,
       "group": "Smart Home",
-      "hostname": "api-rr.luna.mbk.excloo.net",
-      "hostnames": ["api-rr.luna.mbk.excloo.net"],
+      "hostname": "api-rr.m8s.day",
+      "hostnames": ["api-rr.m8s.day"],
       "machine": "luna",
       "monitoring": false,
       "name": "Roborock Local Server",
       "path": "/admin",
       "port": 555,
       "scheme": "https",
-      "url": "https://api-rr.luna.mbk.excloo.net:555/admin"
+      "url": "https://api-rr.m8s.day:555/admin"
     },
     "luna/scrypted": {
       "hostnames": ["luna.mbk.excloo.net"],
