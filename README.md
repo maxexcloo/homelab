@@ -75,6 +75,9 @@ Preview host sync with `mise run sync:hosts --dry-run [host...]`, then omit
 `--dry-run` to apply (omit host names to sync all targets). Sudo passwords come
 from each host's 1Password login, which must match the installed password.
 
+Sync restarts a running, enabled service in `sync.units` when its unit, Quadlet
+or drop-in file changes; restart it yourself after changing other files it reads.
+
 Render Mercury's Ignition into `${XDG_CACHE_HOME:-$HOME/.cache}/homelab/ignition/`
 with `mise run hosts:ignition mercury`. Requires an unlocked 1Password CLI,
 OpenSSL (`brew install openssl@3` on macOS) and the

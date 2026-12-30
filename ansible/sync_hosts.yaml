@@ -87,6 +87,7 @@
         src: "{{ managed_files[item].source | default(omit) }}"
       diff: false
       loop: "{{ managed.files }}"
+      register: installed
 
     # Hosts without SELinux tools skip this.
     - name: Restore SELinux Contexts
@@ -110,3 +111,21 @@
       loop_control:
         label: "{{ item.name }}"
       register: unit
+
+    # Each result holds the state before starting, so new starts are skipped.
+    # Timers have no Type: they and one-shots pick up changes on their next run.
+    - name: Restart Changed Services
+      ansible.builtin.systemd_service:
+        name: "{{ item.item.name }}"
+        state: restarted
+      loop: "{{ unit.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      vars:
+        # Matches a template's own file as well as its instance's.
+        stem: "{{ item.item.name | regex_replace('\\.service$') | regex_escape | regex_replace('@(.+)$', '@(\\1)?') }}"
+      when:
+        - item.item.enabled
+        - item.status.ActiveState | default('') in ['activating', 'active']
+        - item.status.Type | default('oneshot') != 'oneshot'
+        - installed.results | selectattr('changed') | map(attribute='item') | select('search', '/' ~ stem ~ '\.(container|service)(\.d/.+)?$') | length > 0
