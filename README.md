@@ -17,7 +17,9 @@ mise run check
 
 Setup creates the `Automation/OpenTofu` credential item if missing; fill in its
 fields and rerun setup. `truenas_connections` is a JSON map keyed by machine
-name with each TrueNAS API's `api_key` and `url`.
+name with each TrueNAS API's `api_key` and `url`. `github_token` is a
+fine-grained GitHub token limited to this repository with **Secrets: Read and
+write**; renew it before it expires, or `cloud` plans fail.
 
 The `Homelab` and cluster vaults hold only items OpenTofu or the cluster
 reconciler creates. Hand-made items go in `Automation` when a token reads them
@@ -47,11 +49,11 @@ After a provider update, run `mise run init`, then refresh lockfile checksums wi
 Each directory in `stacks/` is an OpenTofu root with its own state. They share
 `modules/inventory`, which reads `data/` and `inventory.json`.
 
-| Stack      | Owns                                                             | Reads Outputs From |
-| ---------- | ---------------------------------------------------------------- | ------------------ |
-| `cloud`    | Backblaze B2, Cloudflare, Control D, Resend, Tailscale and hosts | None               |
-| `lan`      | TrueNAS and UniFi                                                | `cloud`            |
-| `clusters` | OCI, Talos and the DNS records for OCI's public addresses        | `cloud`, `lan`     |
+| Stack      | Owns                                                                                     | Reads Outputs From |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------ |
+| `cloud`    | Backblaze B2, Cloudflare, Control D, GitHub Actions secrets, Resend, Tailscale and hosts | None               |
+| `lan`      | TrueNAS and UniFi                                                                        | `cloud`            |
+| `clusters` | OCI, Talos and the DNS records for OCI's public addresses                                | `cloud`, `lan`     |
 
 Each stack also owns the 1Password items for its credentials. Name a stack to work
 on it alone, for example `mise run plan cloud`; without one, tasks run every stack
@@ -130,15 +132,16 @@ from this repository's `inventory.json` and Kubelab's routes.
 [gatus.yaml](.github/workflows/gatus.yaml) deploys it after relevant pushes to
 `main` and when Kubelab dispatches it, but only if the rendered configuration
 changed or Gatus is unhealthy. It removes Fly secrets not declared in the
-rendered `fnox.toml`.
+rendered `secrets.toml`.
 
-Run the workflow manually with `force` after rotating a secret or changing
-`Flylab/Pushover`, as the rendered configuration is unchanged. Gatus alerts
-through Pushover, or by Resend email when either Pushover field is empty.
+The workflow never reads 1Password: the `cloud` stack writes its credentials as
+GitHub Actions secrets. After rotating one or changing `Automation/Fly.io` or
+`Automation/Pushover`, run `mise run apply cloud`, then run the workflow manually
+with `force`, as the rendered configuration is unchanged. Gatus alerts through
+Pushover, or by Resend email when either Pushover field is empty.
 
-GitHub Actions needs `OP_SERVICE_ACCOUNT_TOKEN` with read-only access to the
-Flylab vault and the application vaults Gatus reads. Keep the service account's
-recovery copy in `Ops/Service Account: flylab`.
+Rendering fails if a route's monitoring header uses a 1Password reference that
+`ACTIONS_SECRETS` in `gatus/render.py` does not map to an Actions secret.
 
 `mise run gatus:render` resolves no secrets, clones Kubelab's `main` and prints
 its output directory. To use a local checkout or choose an unused output path:

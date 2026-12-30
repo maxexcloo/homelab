@@ -22,35 +22,18 @@ def fly_json(*arguments):
 
 def reconcile_secrets(app, deployment_path):
     if os.environ.get("GITHUB_ACTIONS") != "true":
-        raise RuntimeError("Resolve 1Password references only in GitHub Actions")
-    config_path = deployment_path / "fnox.toml"
-    secrets = tomllib.loads(config_path.read_text())["secrets"]
-    desired = sorted(secrets)
-    values = json.loads(
-        subprocess.check_output(
-            [
-                "fnox",
-                "--config",
-                str(config_path),
-                # Homelab's Mise configuration selects a profile this file lacks.
-                "--profile",
-                "default",
-                "export",
-                "--format",
-                "json",
-                *desired,
-            ],
-            text=True,
-        )
-    )["secrets"]
+        raise RuntimeError("Set Fly secrets only in GitHub Actions")
+    secrets = tomllib.loads((deployment_path / "secrets.toml").read_text())["secrets"]
+    # GitHub passes an unset Actions secret as an empty string.
+    values = {name: os.environ.get(name) for name in sorted(secrets)}
     missing = [
         name
-        for name in desired
-        if not values.get(name) and secrets[name].get("if_missing") != "ignore"
+        for name, value in values.items()
+        if not value and not secrets[name].get("optional")
     ]
     if missing:
-        raise ValueError(f"Unresolved secrets: {', '.join(missing)}")
-    desired = [name for name in desired if values.get(name)]
+        raise ValueError(f"Missing Actions secrets: {', '.join(missing)}")
+    desired = [name for name, value in values.items() if value]
     for name in desired:
         if '"' in values[name]:
             raise ValueError(f"Secret {name} contains a double quote")

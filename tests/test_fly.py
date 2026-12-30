@@ -15,29 +15,55 @@ SPEC.loader.exec_module(fly)
 
 
 class DeploymentTests(unittest.TestCase):
-    def test_import_secrets_in_one_call(self):
+    def reconcile(self, declarations, environment, current):
         with tempfile.TemporaryDirectory() as directory:
             deployment = Path(directory)
-            (deployment / "fnox.toml").write_text(
-                '[secrets]\nB = { value = "b" }\nA = { value = "a" }\n'
-                'C = { value = "c", if_missing = "ignore" }\n'
-            )
-            outputs = [
-                json.dumps({"secrets": {"A": "one#two", "B": "three", "C": ""}}),
-                json.dumps([{"name": "A"}]),
-            ]
+            (deployment / "secrets.toml").write_text(f"[secrets]\n{declarations}")
             with (
-                patch.dict(os.environ, GITHUB_ACTIONS="true"),
-                patch.object(fly.subprocess, "check_output", side_effect=outputs),
+                patch.dict(
+                    os.environ, {"GITHUB_ACTIONS": "true", **environment}, clear=True
+                ),
+                patch.object(
+                    fly.subprocess,
+                    "check_output",
+                    return_value=json.dumps([{"name": name} for name in current]),
+                ),
                 patch.object(fly.subprocess, "run") as run,
             ):
                 fly.reconcile_secrets("app", deployment)
+        return run
+
+    def test_import_secrets_in_one_call(self):
+        run = self.reconcile(
+            "B = {}\nA = {}\nC = { optional = true }\n",
+            {"A": "one#two", "B": "three", "C": "", "UNDECLARED": "four"},
+            ["A"],
+        )
         run.assert_called_once_with(
             ["flyctl", "secrets", "import", "--app", "app", "--stage"],
             check=True,
             input='A="""one#two"""\nB="""three"""\n',
             text=True,
         )
+
+    def test_unset_undeclared_and_emptied_secrets(self):
+        run = self.reconcile(
+            "A = {}\nC = { optional = true }\n",
+            {"A": "one", "C": ""},
+            ["A", "C", "OLD"],
+        )
+        self.assertEqual(
+            run.call_args.args[0],
+            ["flyctl", "secrets", "unset", "C", "OLD", "--app", "app", "--stage"],
+        )
+
+    def test_missing_required_secrets_fail(self):
+        for environment in ({}, {"A": ""}):
+            with (
+                self.subTest(environment=environment),
+                self.assertRaisesRegex(ValueError, "Missing Actions secrets: A"),
+            ):
+                self.reconcile("A = {}\n", environment, [])
 
     def test_only_skip_healthy_matching_deployments(self):
         with tempfile.TemporaryDirectory() as directory:

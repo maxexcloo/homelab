@@ -1,9 +1,0 @@
-[providers.flylab]
-type = "1password"
-vault = "Flylab"
-
-[secrets]
-PUSHOVER_APPLICATION_TOKEN = { provider = "flylab", value = "Pushover/password", if_missing = "ignore" }
-PUSHOVER_USER_KEY = { provider = "flylab", value = "Pushover/username", if_missing = "ignore" }
-RESEND_API_KEY = { provider = "flylab", value = "Resend/password" }
-TAILSCALE_OAUTH_CLIENT_SECRET = { provider = "flylab", value = "Tailscale OAuth Client/password" }

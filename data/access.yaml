@@ -7,7 +7,6 @@ onepassword:
   ownership_tag: Homelab
   vaults:
     automation: Automation
-    flylab: Flylab
     homelab: Homelab
 ssh:
   authorized_keys:

@@ -4,6 +4,12 @@ data "onepassword_item" "fly" {
   vault = data.onepassword_vault.configured["automation"].uuid
 }
 
+# Kept by hand: Pushover issues its application token and user key.
+data "onepassword_item" "pushover" {
+  title = "Pushover"
+  vault = data.onepassword_vault.configured["automation"].uuid
+}
+
 # Restic owns its existing repository password.
 data "onepassword_item" "s3_backups" {
   for_each = local.clusters
@@ -134,10 +140,9 @@ resource "onepassword_item" "cloudflare_access_applications" {
 resource "onepassword_item" "cloudflare_access_fly" {
   category = "login"
   password = cloudflare_zero_trust_access_service_token.fly.client_secret
-  tags     = [local.access.onepassword.ownership_tag]
   title    = "Cloudflare Access Service Token"
   username = cloudflare_zero_trust_access_service_token.fly.client_id
-  vault    = data.onepassword_vault.configured["flylab"].uuid
+  vault    = data.onepassword_vault.configured["homelab"].uuid
 }
 
 resource "onepassword_item" "cloudflare_acme" {
@@ -194,10 +199,9 @@ resource "onepassword_item" "control_d" {
 resource "onepassword_item" "fly" {
   category = "login"
   password = data.onepassword_item.fly.password
-  tags     = [local.access.onepassword.ownership_tag]
   title    = "Fly.io"
   url      = local.provider_settings.providers.fly.url
-  vault    = data.onepassword_vault.configured["flylab"].uuid
+  vault    = data.onepassword_vault.configured["homelab"].uuid
 }
 
 resource "onepassword_item" "infrastructure_inventory" {
@@ -238,11 +242,10 @@ resource "onepassword_item" "resend" {
 resource "onepassword_item" "resend_fly" {
   category = "login"
   password = resend_api_key.fly.token
-  tags     = [local.access.onepassword.ownership_tag]
   title    = "Resend"
   url      = local.resend_api_keys_url
   username = resend_api_key.fly.id
-  vault    = data.onepassword_vault.configured["flylab"].uuid
+  vault    = data.onepassword_vault.configured["homelab"].uuid
 }
 
 resource "onepassword_item" "resend_host" {
@@ -325,9 +328,8 @@ resource "onepassword_item" "tailscale_device_monitoring" {
 resource "onepassword_item" "tailscale_fly" {
   category = "login"
   password = tailscale_oauth_client.fly.key
-  tags     = [local.access.onepassword.ownership_tag]
   title    = "Tailscale OAuth Client"
   url      = "https://login.tailscale.com/admin/settings/oauth"
   username = tailscale_oauth_client.fly.id
-  vault    = data.onepassword_vault.configured["flylab"].uuid
+  vault    = data.onepassword_vault.configured["homelab"].uuid
 }
