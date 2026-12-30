@@ -251,6 +251,13 @@ machines:
             name: onepassword-connect-sync.service
           - enabled: true
             name: syncthing@core.service
+    minibook-x:
+      name: MiniBook X
+      platform: macos
+      username: max.schaefer
+      interfaces:
+        - address: 10.0.0.214
+          mac_address: bc:cd:99:cf:fd:78
     nanokvm:
       monitoring: false
       name: NanoKVM
