@@ -1,0 +1,8 @@
+name: m8s.day
+records:
+  - type: A
+    name: api-rr
+    content: 10.3.0.2
+  - type: A
+    name: rr
+    content: 10.3.0.2
