@@ -43,7 +43,9 @@ jobs:
       - name: Set Up Shared Tools & Tasks
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
-          tools: 1password-cli flux2 flyctl fnox hk jq kubectl oxfmt python ruff shellcheck uv yq
+          # check:inventory formats with Oxfmt, which runs on Node; nothing here runs check:base.
+          base-tools: false
+          tools: 1password-cli flux2 flyctl fnox hk jq kubectl node oxfmt python ruff shellcheck uv yq
       - name: Run Checks
         run: >-
           mise run check:inventory ::: check:python ::: check:shell ::: test:python
