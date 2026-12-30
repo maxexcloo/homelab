@@ -46,7 +46,7 @@ locals {
         if service.machine == name && (
           service.hostnames[0] == local.machine_fqdns[name] ||
           try(service.dns_tailscale, false) ||
-          (try(service.dns_record, false) && !try(service.dns_lan, false))
+          try(service.dns_record, false)
         )
       ])) : tonumber(port)
     ]

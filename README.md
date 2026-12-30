@@ -186,7 +186,6 @@ Managed natively outside OpenTofu:
 
 - Kubernetes: `kubectl --kubeconfig ~/.kube/homelab/syd.yaml` (or set `KUBECONFIG`) after `mise run sync:clusters`.
 - SSH: add `Include config.d/homelab` near the start of `~/.ssh/config` after `mise run sync:ssh`.
-- mTLS tunnels: activate and verify the Cloudflare WAF rule in Kubelab before enabling `mtls: true`.
 
 ## State Recovery
 
