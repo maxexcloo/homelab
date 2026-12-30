@@ -64,21 +64,21 @@ def rendered_digest(deployment_path):
 
 
 def main():
-    deployment_path = Path(os.environ["FLYLAB_RENDER_DIRECTORY"])
+    deployment_path = Path(os.environ["GATUS_RENDER_DIRECTORY"])
     app = tomllib.loads((deployment_path / "fly.toml").read_text())["app"]
 
     if not any(candidate["Name"] == app for candidate in fly_json("apps", "list")):
         subprocess.run(["flyctl", "apps", "create", app], check=True)
 
     digest = rendered_digest(deployment_path)
-    if os.environ["FLYLAB_SKIP_UNCHANGED"] == "true":
+    if os.environ["GATUS_SKIP_UNCHANGED"] == "true":
         machines = fly_json("machines", "list", "--app", app)
         # Fly stores the digest before deployment health checks have passed.
         if machines and all(
             machine["state"] == "started"
             and machine.get("checks")
             and all(check["status"] == "passing" for check in machine["checks"])
-            and machine["config"]["env"].get("FLYLAB_RENDER_DIGEST") == digest
+            and machine["config"]["env"].get("GATUS_RENDER_DIGEST") == digest
             for machine in machines
         ):
             print(f"Rendered configuration {digest} is already deployed and healthy")
@@ -92,7 +92,7 @@ def main():
             "deploy",
             str(deployment_path),
             "--env",
-            f"FLYLAB_RENDER_DIGEST={digest}",
+            f"GATUS_RENDER_DIGEST={digest}",
             "--ha=false",
         ],
         check=True,

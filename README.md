@@ -148,7 +148,7 @@ its output directory. To use a local checkout or choose an unused output path:
 
 ```shell
 KUBELAB_DIRECTORY=../kubelab mise run gatus:render
-FLYLAB_RENDER_DIRECTORY=/tmp/gatus-render mise run gatus:render
+GATUS_RENDER_DIRECTORY=/tmp/gatus-render mise run gatus:render
 ```
 
 ## NanoKVM

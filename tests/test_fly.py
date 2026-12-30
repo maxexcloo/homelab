@@ -75,7 +75,7 @@ class DeploymentTests(unittest.TestCase):
             healthy = {
                 "state": "started",
                 "checks": [{"status": "passing"}],
-                "config": {"env": {"FLYLAB_RENDER_DIGEST": digest}},
+                "config": {"env": {"GATUS_RENDER_DIGEST": digest}},
             }
             failing = healthy | {"checks": [{"status": "critical"}]}
             cases = [
@@ -99,7 +99,7 @@ class DeploymentTests(unittest.TestCase):
                 ("stopped", [healthy | {"state": "stopped"}], "true", True),
                 (
                     "new configuration",
-                    [healthy | {"config": {"env": {"FLYLAB_RENDER_DIGEST": "old"}}}],
+                    [healthy | {"config": {"env": {"GATUS_RENDER_DIGEST": "old"}}}],
                     "true",
                     True,
                 ),
@@ -112,8 +112,8 @@ class DeploymentTests(unittest.TestCase):
                     self.subTest(name=name),
                     patch.dict(
                         os.environ,
-                        FLYLAB_RENDER_DIRECTORY=directory,
-                        FLYLAB_SKIP_UNCHANGED=skip,
+                        GATUS_RENDER_DIRECTORY=directory,
+                        GATUS_SKIP_UNCHANGED=skip,
                     ),
                     patch.object(
                         fly.subprocess,
