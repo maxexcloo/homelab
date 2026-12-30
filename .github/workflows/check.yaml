@@ -26,7 +26,7 @@ jobs:
       - name: Set Up Shared Tools & Tasks
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
-          tools: aqua:coreos/butane hk jq opentofu python ruff shellcheck yq
+          tools: ansible-core aqua:coreos/butane hk jq opentofu python ruff shellcheck yq
       - name: Initialise Providers
         run: mise run init:offline
       - name: Run Checks
