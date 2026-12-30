@@ -29,7 +29,7 @@ resource "onepassword_item" "kubeconfig" {
   category   = "secure_note"
   note_value = local.onepassword_kubeconfig_note_values[each.key]
   tags       = [local.access.onepassword.ownership_tag]
-  title      = "Kubernetes Client Configuration"
+  title      = "Platform: Kubernetes Client Configuration"
   vault      = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
@@ -58,6 +58,6 @@ resource "onepassword_item" "talosconfig" {
   category   = "secure_note"
   note_value = data.talos_client_configuration.cluster[each.key].talos_config
   tags       = [local.access.onepassword.ownership_tag]
-  title      = "Talos Client Configuration"
+  title      = "Platform: Talos Client Configuration"
   vault      = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }

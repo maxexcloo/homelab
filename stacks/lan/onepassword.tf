@@ -24,7 +24,7 @@ resource "onepassword_item" "s3_backup_access_key" {
   category = "login"
   password = truenas_s3_access_key.backups[each.key].secret
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "S3 Backup Access Key"
+  title    = "Platform: S3 Backup Access Key"
   username = truenas_s3_access_key.backups[each.key].access_key
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
@@ -37,7 +37,7 @@ resource "onepassword_item" "truenas_monitoring" {
   category = "login"
   password = truenas_api_key.monitoring[each.value.machine].key
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "TrueNAS Monitoring"
+  title    = "Platform: TrueNAS Monitoring"
   url      = each.value.url
   username = truenas_user.monitoring[each.value.machine].username
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
@@ -49,7 +49,7 @@ resource "onepassword_item" "truenas_smb" {
   category            = "login"
   password_wo         = ephemeral.random_password.truenas_smb[each.key].result
   password_wo_version = 1
-  title               = "${each.value.full_name}: ${local.machine_fqdns[each.value.target]}"
+  title               = "SMB User: ${each.value.full_name} (${local.machine_fqdns[each.value.target]})"
   url                 = "smb://${local.machine_fqdns[each.value.target]}"
   username            = each.value.username
   vault               = data.onepassword_vault.configured["homelab"].uuid

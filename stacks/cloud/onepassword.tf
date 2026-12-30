@@ -1,12 +1,12 @@
 # Kept by hand: Fly.io issues its deploy token outside OpenTofu.
 data "onepassword_item" "fly" {
-  title = "Fly.io"
+  title = "Fly.io: Gatus Deploy"
   vault = data.onepassword_vault.configured["automation"].uuid
 }
 
 # Kept by hand: Pushover issues its application token and user key.
 data "onepassword_item" "pushover" {
-  title = "Pushover"
+  title = "Pushover: Gatus"
   vault = data.onepassword_vault.configured["automation"].uuid
 }
 
@@ -133,14 +133,14 @@ resource "onepassword_item" "cloudflare_access_applications" {
   category = "login"
   password = cloudflare_account_token.access_applications[each.key].value
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "Cloudflare Access Applications"
+  title    = "Platform: Cloudflare Access Applications"
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
 resource "onepassword_item" "cloudflare_access_fly" {
   category = "login"
   password = cloudflare_zero_trust_access_service_token.fly.client_secret
-  title    = "Cloudflare Access Service Token"
+  title    = "Cloudflare Access Service Token: Gatus"
   username = cloudflare_zero_trust_access_service_token.fly.client_id
   vault    = data.onepassword_vault.configured["homelab"].uuid
 }
@@ -151,7 +151,7 @@ resource "onepassword_item" "cloudflare_acme" {
   category = "login"
   password = cloudflare_account_token.acme[each.key].value
   tags     = can(local.machines[each.key]) ? [] : [local.access.onepassword.ownership_tag]
-  title    = can(local.machines[each.key]) ? "Cloudflare ACME DNS: ${local.machine_fqdns[each.key]}" : "Cloudflare ACME DNS"
+  title    = can(local.machines[each.key]) ? "Cloudflare ACME DNS: ${local.machine_fqdns[each.key]}" : "Platform: Cloudflare ACME DNS"
   vault    = data.onepassword_vault.configured[can(local.machines[each.key]) ? "homelab" : "cluster/${each.key}"].uuid
 }
 
@@ -161,7 +161,7 @@ resource "onepassword_item" "cloudflare_external_dns" {
   category = "login"
   password = cloudflare_account_token.external_dns[each.key].value
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "Cloudflare ExternalDNS"
+  title    = "Platform: Cloudflare ExternalDNS"
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
@@ -171,7 +171,7 @@ resource "onepassword_item" "cloudflare_tunnel" {
   category = "login"
   password = data.cloudflare_zero_trust_tunnel_cloudflared_token.cluster[each.key].token
   tags     = can(local.machines[each.key]) ? [] : [local.access.onepassword.ownership_tag]
-  title    = can(local.machines[each.key]) ? "Cloudflare Tunnel: ${local.machine_fqdns[each.key]}" : "Cloudflare Tunnel"
+  title    = can(local.machines[each.key]) ? "Cloudflare Tunnel: ${local.machine_fqdns[each.key]}" : "Platform: Cloudflare Tunnel"
   vault    = data.onepassword_vault.configured[can(local.machines[each.key]) ? "homelab" : "cluster/${each.key}"].uuid
 }
 
@@ -181,7 +181,7 @@ resource "onepassword_item" "cloudflare_tunnel_monitoring" {
   category = "login"
   password = cloudflare_account_token.tunnel_monitoring[each.key].value
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "Cloudflare Tunnel Monitoring"
+  title    = "Platform: Cloudflare Tunnel Monitoring"
   url      = local.cloudflare.url
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
@@ -192,14 +192,14 @@ resource "onepassword_item" "control_d" {
   category = "login"
   password = var.control_d_api_key
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "Control D"
+  title    = "Platform: Control D"
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
 resource "onepassword_item" "fly" {
   category = "login"
   password = data.onepassword_item.fly.password
-  title    = "Fly.io"
+  title    = "Fly.io: Gatus"
   url      = local.provider_settings.providers.fly.url
   vault    = data.onepassword_vault.configured["homelab"].uuid
 }
@@ -211,7 +211,7 @@ resource "onepassword_item" "infrastructure_inventory" {
   category   = "secure_note"
   note_value = jsonencode(local.onepassword_infrastructure_inventory)
   tags       = [local.access.onepassword.ownership_tag]
-  title      = "Infrastructure Inventory"
+  title      = "Platform: Infrastructure Inventory"
   vault      = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
@@ -233,7 +233,7 @@ resource "onepassword_item" "resend" {
   category = "login"
   password = resend_api_key.cluster[each.key].token
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "Resend"
+  title    = "Platform: Resend"
   url      = local.resend_api_keys_url
   username = resend_api_key.cluster[each.key].id
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
@@ -242,7 +242,7 @@ resource "onepassword_item" "resend" {
 resource "onepassword_item" "resend_fly" {
   category = "login"
   password = resend_api_key.fly.token
-  title    = "Resend"
+  title    = "Resend: Gatus"
   url      = local.resend_api_keys_url
   username = resend_api_key.fly.id
   vault    = data.onepassword_vault.configured["homelab"].uuid
@@ -266,7 +266,7 @@ resource "onepassword_item" "s3_backups" {
   category = "login"
   password = ""
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "S3 Backups"
+  title    = "Platform: S3 Backups"
   username = ""
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 
@@ -288,7 +288,7 @@ resource "onepassword_item" "service_access" {
   category            = "login"
   password_wo         = ephemeral.random_password.service_access[each.key].result
   password_wo_version = 1
-  title               = each.value.name
+  title               = "Service: ${each.value.name}"
   url                 = each.value.url
   username            = each.value.username
   vault               = data.onepassword_vault.configured["homelab"].uuid
@@ -300,7 +300,7 @@ resource "onepassword_item" "sidestore_vpn" {
   category = "login"
   password = tailscale_tailnet_key.sidestore_vpn[each.key].key
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "SideStore VPN"
+  title    = "Platform: SideStore VPN"
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
 }
 
@@ -319,7 +319,7 @@ resource "onepassword_item" "tailscale_device_monitoring" {
   category = "login"
   password = tailscale_oauth_client.device_monitoring[each.key].key
   tags     = [local.access.onepassword.ownership_tag]
-  title    = "Tailscale Device Monitoring"
+  title    = "Platform: Tailscale Device Monitoring"
   url      = "https://login.tailscale.com/admin/settings/oauth"
   username = tailscale_oauth_client.device_monitoring[each.key].id
   vault    = data.onepassword_vault.configured["cluster/${each.key}"].uuid
@@ -328,7 +328,7 @@ resource "onepassword_item" "tailscale_device_monitoring" {
 resource "onepassword_item" "tailscale_fly" {
   category = "login"
   password = tailscale_oauth_client.fly.key
-  title    = "Tailscale OAuth Client"
+  title    = "Tailscale OAuth Client: Gatus"
   url      = "https://login.tailscale.com/admin/settings/oauth"
   username = tailscale_oauth_client.fly.id
   vault    = data.onepassword_vault.configured["homelab"].uuid
