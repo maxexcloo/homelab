@@ -20,7 +20,7 @@ OpenTofu stacks in `stacks/` apply locally in order:
 - Installable Ignition must derive the `core` password hash from the machine's
   1Password login. Never install `--check` output: it locks the
   password and the image disables passwordless sudo.
-- `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Homelab/OpenTofu`
+- `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Automation/OpenTofu`
   credential item; OpenTofu never manages it. Resolve credentials only inside
   Mise tasks with `fnox exec`.
 - Resolve Gatus credentials only in GitHub Actions.

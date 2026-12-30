@@ -108,4 +108,4 @@ run = [
 
 [tasks."setup:credentials"]
 description = "Create Missing OpenTofu 1Password Fields"
-run = "fnox exec --only OP_CONNECT_TOKEN -- scripts/setup_opentofu_item.sh"
+run = "env -u OP_CONNECT_HOST -u OP_CONNECT_TOKEN scripts/setup_opentofu_item.sh"

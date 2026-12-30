@@ -15,9 +15,13 @@ mise run setup
 mise run check
 ```
 
-Setup creates the `Homelab/OpenTofu` credential item if missing; fill in its
+Setup creates the `Automation/OpenTofu` credential item if missing; fill in its
 fields and rerun setup. `truenas_connections` is a JSON map keyed by machine
 name with each TrueNAS API's `api_key` and `url`.
+
+The `Homelab` and cluster vaults hold only items OpenTofu or the cluster
+reconciler creates. Hand-made items go in `Automation` when a token reads them
+and in `Ops` otherwise; grant `Ops` to no Connect token or service account.
 
 ## Usage
 
@@ -134,7 +138,7 @@ through Pushover, or by Resend email when either Pushover field is empty.
 
 GitHub Actions needs `OP_SERVICE_ACCOUNT_TOKEN` with read-only access to the
 Flylab vault and the application vaults Gatus reads. Keep the service account's
-recovery copy in `Homelab/Service Account: flylab`.
+recovery copy in `Ops/Service Account: flylab`.
 
 `mise run gatus:render` resolves no secrets, clones Kubelab's `main` and prints
 its output directory. To use a local checkout or choose an unused output path:

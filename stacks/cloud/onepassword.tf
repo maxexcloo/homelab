@@ -1,7 +1,7 @@
 # Kept by hand: Fly.io issues its deploy token outside OpenTofu.
 data "onepassword_item" "fly" {
   title = "Fly.io"
-  vault = data.onepassword_vault.configured["homelab"].uuid
+  vault = data.onepassword_vault.configured["automation"].uuid
 }
 
 # Restic owns its existing repository password.
@@ -9,7 +9,7 @@ data "onepassword_item" "s3_backups" {
   for_each = local.clusters
 
   title = "S3 Backups: ${each.key}"
-  vault = data.onepassword_vault.configured["homelab"].uuid
+  vault = data.onepassword_vault.configured["automation"].uuid
 }
 
 data "onepassword_vault" "configured" {
