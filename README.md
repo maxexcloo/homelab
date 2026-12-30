@@ -92,8 +92,8 @@ RetroDECK library is recoverable from Syncthing or backup.
    if `tailscale ip -4` changed.
 2. Restore `~/.local/share/webstation` (including `.config` and saves) from
    backup, and `~/retrodeck/{bios,roms}` from Syncthing or backup.
-3. As the Mars user, pipe `streaming-broker-secret` from `Kubelab SYD/RoMM` into
-   `podman secret create romm-streaming-broker -`.
+3. As the Mars user, pipe `streaming-broker-secret` from `Kubelab SYD/App: RoMM`
+   into `podman secret create romm-streaming-broker -`.
 4. Run `mise run sync:hosts mars` from Homelab, then run `mise trust`,
    `mise run setup` and `mise run setup:finish` from
    [Dotfiles](https://github.com/maxexcloo/dotfiles) on Mars.
