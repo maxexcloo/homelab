@@ -141,6 +141,7 @@ machines:
           port: 443
           scheme: https
         roborock:
+          dns_lan: true
           dns_tailscale: true
           group: Smart Home
           hostname: api-rr.m8s.day
