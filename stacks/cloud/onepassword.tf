@@ -225,6 +225,10 @@ resource "onepassword_item" "machine_access" {
   url                 = each.value.url
   username            = each.value.username
   vault               = data.onepassword_vault.configured["homelab"].uuid
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "onepassword_item" "resend" {
@@ -292,6 +296,10 @@ resource "onepassword_item" "service_access" {
   url                 = each.value.url
   username            = each.value.username
   vault               = data.onepassword_vault.configured["homelab"].uuid
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "onepassword_item" "sidestore_vpn" {

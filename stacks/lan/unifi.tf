@@ -49,6 +49,10 @@ resource "unifi_client" "talos_container" {
   mac              = each.value.mac
   name             = "${local.machines[each.key].name} (Talos)"
   note             = local.managed_comment
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "unifi_firewall_policy" "configured" {
