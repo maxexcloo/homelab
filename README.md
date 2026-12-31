@@ -69,6 +69,11 @@ Outputs change only on apply, so apply `cloud` before planning a stack that need
 its change. After a Talos node first joins or rejoins Tailscale, apply `cloud`,
 then `clusters`, to use its new address.
 
+Talos bootstrap keys work once and expire after 90 days. Before a node rejoins,
+issue a new one with
+`mise run apply cloud '-replace=tailscale_tailnet_key.server["<node>"]'`, or
+`talos_container` for a container node, then apply `clusters`.
+
 ## Hosts
 
 Preview host sync with `mise run sync:hosts --dry-run [host...]`, then omit

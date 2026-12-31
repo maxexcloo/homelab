@@ -35,7 +35,8 @@ locals {
 
   tailscale_key_machines = {
     for name, machine in local.machines : name => machine
-    if can(local.machine_tailscale_names[name]) && machine.type != null
+    # Only a Talos node reads its key; a container node has its own below.
+    if try(local.talos_nodes[name].configuration_delivery != "container", false)
   }
 
   # Gatus pings managed machines and probes their monitored or certificate-bearing services.
