@@ -19,8 +19,9 @@ Setup creates the `Automation/OpenTofu: Homelab` credential item if missing; set
 the ID it prints in `fnox.toml`, fill in the fields and rerun setup.
 `truenas_connections` is a JSON map keyed by machine name with each TrueNAS
 API's `api_key` and `url`. `github_token` is a fine-grained GitHub token limited
-to this repository with **Secrets: Read and write**; renew it before it expires,
-or `cloud` plans fail.
+to this repository and Kubelab with **Actions: Read-only** and **Administration**,
+**Environments** and **Secrets: Read and write**; renew it before it expires, or
+`cloud` plans fail.
 
 The `Homelab` and cluster vaults hold only items OpenTofu or the cluster
 reconciler creates. Hand-made items go in `Automation` when a token reads them
@@ -148,7 +149,8 @@ changed or Gatus is unhealthy. It removes Fly secrets not declared in the
 rendered `secrets.toml`.
 
 The workflow never reads 1Password: the `cloud` stack writes its credentials as
-GitHub Actions secrets. After rotating one or changing
+GitHub Actions secrets, and copies them to Kubelab's `gatus` environment for jobs on
+its `main` branch. After rotating one or changing
 `Automation/Fly.io: Gatus Deploy` or `Automation/Pushover: Gatus`, run
 `mise run apply cloud`, then run the workflow manually with `force`, as the
 rendered configuration is unchanged. Gatus alerts through Pushover, or by Resend
