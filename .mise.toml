@@ -4,9 +4,6 @@ FNOX_PROFILE = "connect"
 [tools]
 ansible-core = "latest"
 "aqua:coreos/butane" = "latest"
-# Kubelab's service inventory renderer runs flux and kubectl for Gatus.
-flux2 = "latest"
-flyctl = "latest"
 kubectl = "{{ exec(command=\"awk '/^kubernetes:/ { print substr($2, 2); found = 1 } END { exit !found }' data/versions.yaml\") }}"
 talosctl = "{{ exec(command=\"awk '/^talos:/ { print substr($2, 2); found = 1 } END { exit !found }' data/versions.yaml\") }}"
 
@@ -40,22 +37,6 @@ run = "hk check --all --step inventory"
 [tasks.fmt]
 depends = ["fmt:mise", "fmt:oxfmt", "fmt:python"]
 run = "tofu fmt -recursive"
-
-[tasks."gatus:render"]
-description = "Render Gatus Without Resolving Secrets Or Deploying"
-run = '''
-set -eu
-if [ -n "${GATUS_RENDER_DIRECTORY:-}" ]; then
-  output=$GATUS_RENDER_DIRECTORY
-  mkdir -p -- "$(dirname -- "$output")"
-  mkdir -- "$output"
-else
-  output=$(mktemp -d)
-fi
-cp -R gatus/app gatus/Dockerfile gatus/fly.toml gatus/secrets.toml gatus/start.sh "$output"
-uv run --script gatus/render.py "$output"
-echo "$output"
-'''
 
 # Scripts
 [tasks."hosts:ignition"]

@@ -35,7 +35,6 @@ Run `mise tasks` for the full task list. Common workflows:
 | ------------------------------------------- | --------------------------------------------- |
 | `mise run plan` / `mise run apply [stack]`  | Preview or apply local infrastructure changes |
 | `mise run check`                            | Validate config and generated files           |
-| `mise run gatus:render`                     | Render the Gatus status page configuration    |
 | `mise run init:offline`                     | Initialise providers without credentials      |
 | `mise run hosts:ignition [host...]`         | Render host installation Ignition files       |
 | `mise run oci:image <cluster-or-image-url>` | Download a Talos OCI installation image       |
@@ -141,28 +140,18 @@ the installer does not upgrade running nodes):
 
 ## Gatus
 
-[status.excloo.com](https://status.excloo.com) runs Gatus on Fly.io, configured
-from this repository's `inventory.json` and Kubelab's routes.
-[gatus.yaml](.github/workflows/gatus.yaml) deploys it after relevant pushes to
-`main` and when Kubelab dispatches it, but only if the rendered configuration
-changed or Gatus is unhealthy. It removes Fly secrets not declared in the
-rendered `secrets.toml`.
+[status.excloo.com](https://status.excloo.com) runs Gatus on Fly.io. Kubelab
+renders and deploys it from its own routes and its pinned copy of this
+repository's `inventory.json`, so inventory changes reach Gatus only when that
+pin moves.
 
-The workflow never reads 1Password: the `cloud` stack writes its credentials as
-GitHub Actions secrets, and copies them to Kubelab's `gatus` environment for jobs on
-its `main` branch. After rotating one or changing
-`Automation/Fly.io: Gatus Deploy` or `Automation/Pushover: Gatus`, run
-`mise run apply cloud`, then run the workflow manually with `force`, as the
-rendered configuration is unchanged. Gatus alerts through Pushover, or by Resend
-email when either Pushover field is empty.
-
-`mise run gatus:render` resolves no secrets, clones Kubelab's `main` and prints
-its output directory. To use a local checkout or choose an unused output path:
-
-```shell
-KUBELAB_DIRECTORY=../kubelab mise run gatus:render
-GATUS_RENDER_DIRECTORY=/tmp/gatus-render mise run gatus:render
-```
+Kubelab's workflow never reads 1Password: the `cloud` stack writes its
+credentials as secrets in Kubelab's `gatus` environment, for jobs on its `main`
+branch. After rotating one or changing `Automation/Fly.io: Gatus Deploy` or
+`Automation/Pushover: Gatus`, run `mise run apply cloud`, then run Kubelab's
+Gatus workflow manually with `force`, as the rendered configuration is
+unchanged. Gatus alerts through Pushover, or by Resend email when either
+Pushover field is empty.
 
 ## NanoKVM
 
