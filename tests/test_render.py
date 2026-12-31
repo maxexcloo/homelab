@@ -15,7 +15,6 @@ with patch.dict(sys.modules, yaml=MagicMock()):
     SPEC.loader.exec_module(render)
 
 ALERTS = [{"type": "${GATUS_ALERT_TYPE}"}]
-REFERENCE = "op://vault/item/token"
 URL = "https://example.com"
 
 
@@ -23,8 +22,8 @@ class CredentialTests(unittest.TestCase):
     def test_access_routes_use_actions_secrets(self):
         headers, secrets = render.monitoring_credentials(
             [
-                {"cloudflareAccess": True, "headers": {}, "monitor": URL},
-                {"headers": {}, "monitor": "https://public.example.com"},
+                {"cloudflareAccess": True, "monitor": URL},
+                {"monitor": "https://public.example.com"},
             ]
         )
         self.assertEqual(
@@ -37,20 +36,6 @@ class CredentialTests(unittest.TestCase):
             },
         )
         self.assertEqual(secrets, set(render.CLOUDFLARE_ACCESS_HEADERS.values()))
-
-    def test_mapped_reference_uses_its_actions_secret(self):
-        with patch.dict(render.ACTIONS_SECRETS, {REFERENCE: "EXAMPLE_TOKEN"}):
-            headers, secrets = render.monitoring_credentials(
-                [{"headers": {"X-Token": REFERENCE}, "monitor": URL}]
-            )
-        self.assertEqual(headers, {URL: {"x-token": "${EXAMPLE_TOKEN}"}})
-        self.assertEqual(secrets, {"EXAMPLE_TOKEN"})
-
-    def test_unmapped_reference_fails(self):
-        with self.assertRaisesRegex(ValueError, f"No Actions secret.*{REFERENCE}"):
-            render.monitoring_credentials(
-                [{"headers": {"X-Token": REFERENCE}, "monitor": URL}]
-            )
 
     def test_declared_secrets_extend_the_base_file(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -68,7 +53,6 @@ class CredentialTests(unittest.TestCase):
         expected = {
             "FLY_API_TOKEN",
             *declared,
-            *render.ACTIONS_SECRETS.values(),
             *render.CLOUDFLARE_ACCESS_HEADERS.values(),
         }
         workflow = (ROOT / ".github/workflows/gatus.yaml").read_text()

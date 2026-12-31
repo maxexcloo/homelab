@@ -11,10 +11,6 @@ from pathlib import Path
 
 import yaml
 
-# Maps each 1Password reference a route header may use to the Actions secret that
-# supplies it. Add the secret to stacks/cloud/github.tf and gatus.yaml too.
-ACTIONS_SECRETS = {}
-
 # Gatus reaches public routes through Cloudflare, so Access-protected ones need
 # Homelab's monitoring service token.
 CLOUDFLARE_ACCESS_HEADERS = {
@@ -50,27 +46,15 @@ def source_repository(name, default=None):
 
 
 def monitoring_credentials(inventory):
-    headers = {}
-    secrets = set()
-    for entry in inventory:
-        entry_headers = {}
-        for header, reference in entry["headers"].items():
-            if reference not in ACTIONS_SECRETS:
-                raise ValueError(
-                    f"No Actions secret supplies {reference}, used by the {header} "
-                    f"header for {entry['monitor']}; map it in ACTIONS_SECRETS"
-                )
-            entry_headers[header] = ACTIONS_SECRETS[reference]
-        if entry.get("cloudflareAccess"):
-            entry_headers.update(CLOUDFLARE_ACCESS_HEADERS)
-        for header, name in entry_headers.items():
-            value = "${" + name + "}"
-            endpoint_headers = headers.setdefault(entry["monitor"], {})
-            if endpoint_headers.get(header.lower(), value) != value:
-                raise ValueError(f"Conflicting monitoring header: {entry['monitor']}")
-            endpoint_headers[header.lower()] = value
-            secrets.add(name)
-    return headers, secrets
+    headers = {
+        entry["monitor"]: {
+            header: "${" + name + "}"
+            for header, name in CLOUDFLARE_ACCESS_HEADERS.items()
+        }
+        for entry in inventory
+        if entry.get("cloudflareAccess")
+    }
+    return headers, set(CLOUDFLARE_ACCESS_HEADERS.values()) if headers else set()
 
 
 def alerts(enabled=True):
@@ -241,8 +225,7 @@ def render(kubelab, homelab, output):
         if probe["url"] in headers:
             probe["headers"] = headers[probe["url"]]
             # A rejected token redirects to the Access login page, which would pass.
-            if "cf-access-client-id" in probe["headers"]:
-                probe["client"] = {"ignore-redirect": True}
+            probe["client"] = {"ignore-redirect": True}
     declare_secrets(output / "secrets.toml", secrets)
     infrastructure = infrastructure_endpoints(machines)
     providers = provider_endpoints(homelab_inventory["providers"])

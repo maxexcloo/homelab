@@ -154,9 +154,6 @@ GitHub Actions secrets. After rotating one or changing
 rendered configuration is unchanged. Gatus alerts through Pushover, or by Resend
 email when either Pushover field is empty.
 
-Rendering fails if a route's monitoring header uses a 1Password reference that
-`ACTIONS_SECRETS` in `gatus/render.py` does not map to an Actions secret.
-
 `mise run gatus:render` resolves no secrets, clones Kubelab's `main` and prints
 its output directory. To use a local checkout or choose an unused output path:
 
