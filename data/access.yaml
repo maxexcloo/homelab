@@ -37,7 +37,6 @@ tailscale:
         - "*"
       src:
         - tag:appliance
-        - tag:backup
         - tag:router
         - tag:server
         - tag:workstation
@@ -97,6 +96,7 @@ tailscale:
       ip:
         - tcp:443
       src:
+        - tag:backup
         - tag:ci
         - tag:monitoring
         - tag:vm
