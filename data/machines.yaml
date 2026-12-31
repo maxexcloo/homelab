@@ -200,6 +200,9 @@ machines:
         trees:
           - local: data/hosts/mars/var
             path: /var
+        units:
+          - enabled: true
+            name: beszel-agent.service
     mercury:
       beszel: true
       platform: ucore

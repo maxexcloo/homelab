@@ -8,7 +8,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../data"
 # yq cannot encode the unsigned 64-bit limits in Talos node configuration.
 # shellcheck disable=SC2016
 yq -o=json -I=0 'del(.clusters[].nodes[].configuration) | {(filename | sub("\.yaml$", "")): .}' access.yaml clusters.yaml domains.yaml machines.yaml providers.yaml versions.yaml |
-  jq -cSs '
+  jq -cSs --rawfile beszel_agent ../templates/hosts/beszel-agent.service '
     def title: gsub("(?<start>^|[^\\p{L}\\p{N}_])(?<letter>\\p{Ll})"; .start + (.letter | ascii_upcase));
     def one: if length > 1 then error("expected at most one value") else .[0] end;
 
@@ -21,7 +21,16 @@ yq -o=json -I=0 'del(.clusters[].nodes[].configuration) | {(filename | sub("\.ya
         {name: ($name | title), services: {}, type: null} + .value + {network: $network} |
         .hostname = $name |
         .fqdn = "\($name).\($network).\($domain)" |
-        .login_title = (if .type then "\(.type | title): \(.fqdn)" else null end)
+        .location = (if .type then "\(.network)-\(.hostname)" else .hostname end) |
+        .login_title = (if .type then "\(.type | title): \(.fqdn)" else null end) |
+        # Host sync and Ignition install these beside the machine trees.
+        if any(.sync.units[]?; .name == "beszel-agent.service") then
+          .location as $location |
+          .sync.files["/etc/systemd/system/beszel-agent.service"] = {
+            content: ($beszel_agent | sub("@SYSTEM_NAME@"; $location)),
+            mode: "0644"
+          }
+        else . end
       )
     }] | add) as $machines |
 
@@ -53,7 +62,7 @@ yq -o=json -I=0 'del(.clusters[].nodes[].configuration) | {(filename | sub("\.ya
         machines: ($machines | map_values({
           beszel: (.beszel // false),
           fqdn,
-          location: (if .type then "\(.network)-\(.hostname)" else .hostname end),
+          location,
           login_title,
           monitoring: (.monitoring != false),
           name,
