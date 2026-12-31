@@ -33,6 +33,9 @@ locals {
         excloo_id = { for policy in data.cloudflare_zero_trust_access_policies.configured.result : policy.name => policy.id }[local.access.cloudflare_access.name]
         gatus     = cloudflare_zero_trust_access_policy.fly.id
       }
+      access_service_tokens = {
+        gatus = cloudflare_zero_trust_access_service_token.fly.id
+      }
       tunnels = { for name, tunnel in cloudflare_zero_trust_tunnel_cloudflared.cluster : name => tunnel.id }
     }
     tailscale = {
