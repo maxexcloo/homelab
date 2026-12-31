@@ -7,7 +7,7 @@ After=network-online.target
 Environment="DISABLE_SSH=true"
 Environment="HUB_URL=https://systems.excloo.com"
 Environment="KEY=ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPkxnKuxsVqSVZVXQ3OGHjZZFMAAclU/xLrEDdwOyRt+"
-Environment="SYSTEM_NAME=mbk-mercury"
+Environment="SYSTEM_NAME=@SYSTEM_NAME@"
 # Holds TOKEN from the hub's Tokens page; placed by hand, not synced.
 EnvironmentFile=/etc/homelab/beszel-agent.env
 ExecStart=/usr/bin/beszel-agent

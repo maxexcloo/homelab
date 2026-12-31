@@ -107,7 +107,9 @@ RetroDECK library is recoverable from Syncthing or backup.
    backup, and `~/retrodeck/{bios,roms}` from Syncthing or backup.
 3. As the Mars user, pipe `streaming-broker-secret` from `Kubelab SYD/App: RoMM`
    into `podman secret create romm-streaming-broker -`.
-4. Run `mise run sync:hosts mars` from Homelab, then run `mise trust`,
+4. On Mars, create the `beszel` system user and add the Beszel hub's token to
+   the root-only file `beszel-agent.service` reads. Run
+   `mise run sync:hosts mars` from Homelab, then run `mise trust`,
    `mise run setup` and `mise run setup:finish` from
    [Dotfiles](https://github.com/maxexcloo/dotfiles) on Mars.
 5. On Mars, run `sudo tailscale serve --bg --tcp=443 tcp://127.0.0.1:8443`, then
@@ -118,9 +120,6 @@ RetroDECK library is recoverable from Syncthing or backup.
 6. Reset the Punktfunk console password from `Homelab/Service: Punktfunk` using
    [Punktfunk's password reset procedure](https://docs.punktfunk.unom.io/docs/troubleshooting-startup),
    pair a client, and launch a game from RoMM to verify streaming and saves.
-7. Set up `beszel-agent.service` against `/usr/bin/beszel-agent` with the
-   `beszel` system user and root-only `/etc/homelab/beszel-agent.env` token
-   file from the Beszel hub.
 
 ## Cluster Upgrades
 

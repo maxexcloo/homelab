@@ -35,9 +35,9 @@ def tracked(source, mode="100644"):
 
 
 class InventoryTests(unittest.TestCase):
-    def render(self, hosts=None, files=()):
+    def render(self, hosts=None, files=(), inventory=INVENTORY):
         # The script slurps each document, so the filter reads single-item arrays.
-        documents = {"hosts": hosts or {}, "inventory": INVENTORY, "tracked": files}
+        documents = {"hosts": hosts or {}, "inventory": inventory, "tracked": files}
         arguments = [
             argument
             for name, document in documents.items()
@@ -111,6 +111,37 @@ class InventoryTests(unittest.TestCase):
                 },
             },
         )
+
+    def test_beszel_agent_is_rendered_for_each_synced_host(self):
+        inventory = json.loads(
+            subprocess.check_output([ROOT / "scripts/read_inventory.sh"], text=True)
+        )
+        generated = {"/etc/example": {"content": "", "mode": "0600"}}
+        rendered = self.hosts(hosts={"mars": {"files": generated}}, inventory=inventory)
+        path = "/etc/systemd/system/beszel-agent.service"
+        template = (ROOT / "templates/hosts/beszel-agent.service").read_text()
+        names = {"mars": "mbk-mars", "mercury": "mbk-mercury", "pluto": "fre-pluto"}
+        self.assertEqual(
+            {name for name, host in rendered.items() if path in host["managed_files"]},
+            set(names),
+        )
+        for name, system_name in names.items():
+            with self.subTest(host=name):
+                unit = template.replace("@SYSTEM_NAME@", system_name)
+                self.assertIn(f'"SYSTEM_NAME={system_name}"', unit)
+                self.assertEqual(
+                    rendered[name]["managed_files"][path],
+                    {
+                        "content": base64.b64encode(unit.encode()).decode(),
+                        "mode": "0644",
+                        "owner": "root",
+                    },
+                )
+                self.assertIn(
+                    {"enabled": True, "name": "beszel-agent.service"},
+                    rendered[name]["managed_units"],
+                )
+        self.assertIn("/etc/example", rendered["mars"]["managed_files"])
 
     def test_unsupported_modes_fail(self):
         result = self.render(files=[tracked("data/hosts/trees/link", "120000")])
