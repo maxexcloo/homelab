@@ -254,6 +254,8 @@ machines:
             name: onepassword-connect-sync.service
           - enabled: true
             name: syncthing@core.service
+          - enabled: true
+            name: systemd-oomd.service
     minibook-x:
       name: MiniBook X
       platform: macos
