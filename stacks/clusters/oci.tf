@@ -402,5 +402,11 @@ resource "oci_objectstorage_object" "talos_image" {
     # The local upload path differs between workstations.
     create_before_destroy = true
     ignore_changes        = [source]
+
+    # State keeps the uploaded path, so this fails only when a new upload has none.
+    postcondition {
+      condition     = self.source != null
+      error_message = "Uploading ${self.object} needs its local image, or OCI gets an empty one. Run `mise run oci:image <image-factory-qcow2-url>` and export the TF_VAR_oci_talos_image_path it prints."
+    }
   }
 }
