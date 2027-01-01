@@ -32,6 +32,7 @@ locals {
         bypass    = cloudflare_zero_trust_access_policy.bypass.id
         excloo_id = { for policy in data.cloudflare_zero_trust_access_policies.configured.result : policy.name => policy.id }[local.access.cloudflare_access.name]
         gatus     = cloudflare_zero_trust_access_policy.fly.id
+        koreader  = cloudflare_zero_trust_access_policy.koreader.id
       }
       access_service_tokens = {
         gatus = cloudflare_zero_trust_access_service_token.fly.id
@@ -145,6 +146,14 @@ resource "onepassword_item" "cloudflare_access_fly" {
   password = cloudflare_zero_trust_access_service_token.fly.client_secret
   title    = "Cloudflare Access Service Token: Gatus"
   username = cloudflare_zero_trust_access_service_token.fly.client_id
+  vault    = data.onepassword_vault.configured["homelab"].uuid
+}
+
+resource "onepassword_item" "cloudflare_access_koreader" {
+  category = "login"
+  password = cloudflare_zero_trust_access_service_token.koreader.client_secret
+  title    = "Cloudflare Access Service Token: KOReader"
+  username = cloudflare_zero_trust_access_service_token.koreader.client_id
   vault    = data.onepassword_vault.configured["homelab"].uuid
 }
 
