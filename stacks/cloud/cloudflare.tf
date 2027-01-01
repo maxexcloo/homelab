@@ -321,10 +321,30 @@ resource "cloudflare_zero_trust_access_policy" "fly" {
   ]
 }
 
+resource "cloudflare_zero_trust_access_policy" "koreader" {
+  account_id = data.cloudflare_account.default.id
+  decision   = "non_identity"
+  name       = "KOReader"
+
+  include = [
+    {
+      service_token = {
+        token_id = cloudflare_zero_trust_access_service_token.koreader.id
+      }
+    },
+  ]
+}
+
 resource "cloudflare_zero_trust_access_service_token" "fly" {
   account_id = data.cloudflare_account.default.id
   duration   = "forever"
   name       = "fly"
+}
+
+resource "cloudflare_zero_trust_access_service_token" "koreader" {
+  account_id = data.cloudflare_account.default.id
+  duration   = "forever"
+  name       = "koreader"
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "cluster" {
