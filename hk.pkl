@@ -1,6 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.20.0/hk@2.20.0#/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.20.0/hk@2.20.0#/Builtins.pkl"
 
 // Shared Mise check tasks cover Actions, formatting, Python, shell and whitespace.
 steps {
