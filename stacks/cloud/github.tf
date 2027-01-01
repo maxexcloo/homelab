@@ -1,5 +1,5 @@
 locals {
-  # The Gatus workflow reads these, so CI needs no 1Password access.
+  # Kubelab's Gatus workflow reads these, so CI needs no 1Password access.
   github_actions_secrets = merge(
     {
       CLOUDFLARE_ACCESS_CLIENT_ID     = cloudflare_zero_trust_access_service_token.fly.client_id
@@ -19,20 +19,12 @@ locals {
   )
 }
 
-# Kubelab holds the same credentials, readable only by jobs on its `main` branch.
+# Only jobs on Kubelab's `main` branch can read these.
 resource "github_actions_environment_secret" "gatus" {
   for_each = local.github_actions_secrets
 
   environment = github_repository_environment.gatus.environment
   repository  = github_repository_environment.gatus.repository
-  secret_name = each.key
-  value       = each.value
-}
-
-resource "github_actions_secret" "gatus" {
-  for_each = local.github_actions_secrets
-
-  repository  = "homelab"
   secret_name = each.key
   value       = each.value
 }

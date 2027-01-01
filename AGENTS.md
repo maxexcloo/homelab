@@ -3,13 +3,13 @@
 ## Scope & Boundaries
 
 Owns homelab infrastructure, host provisioning (OS, hardware, access, network
-and boot settings), Kubernetes cluster substrate and Gatus
-(`status.excloo.com`). Sibling ownership: `kubelab` owns Flux-reconciled
-Kubernetes API resources, `bluemax` owns OS packages and image defaults, and
+and boot settings) and Kubernetes cluster substrate. Sibling ownership:
+`kubelab` owns Flux-reconciled Kubernetes API resources and Gatus
+(`status.excloo.com`), `bluemax` owns OS packages and image defaults, and
 `dotfiles` owns user configuration, application runtimes and rootless ingress.
 
 OpenTofu stacks in `stacks/` apply from the Mac in order:
-`cloud`, `lan`, `clusters`. CI validates and deploys Gatus.
+`cloud`, `lan`, `clusters`. CI only validates.
 
 ## Invariants
 
@@ -23,8 +23,8 @@ OpenTofu stacks in `stacks/` apply from the Mac in order:
 - `fnox.toml` and `scripts/setup_opentofu_item.sh` own the `Automation/OpenTofu: Homelab`
   credential item; OpenTofu never manages it. Resolve credentials only inside
   Mise tasks with `fnox exec`.
-- `stacks/cloud` writes Gatus credentials as Actions secrets; CI never reads
-  1Password.
+- `stacks/cloud` writes Gatus credentials to Kubelab's `gatus` environment; CI
+  never reads 1Password.
 - Generated host credential files use mode `0600` and declare `user` metadata
   when service users read them.
 - Keep consumer settings beside their owner in `data/` without app-name
